@@ -197,6 +197,15 @@ export function FileListView({
     }
   }
 
+  const handleThumbnailDoubleClick = (
+    file: FileItem,
+    event: React.MouseEvent<HTMLDivElement>
+  ) => {
+    if (!file.thumbnailUrl) return
+    event.stopPropagation()
+    if (canRead) onPreview(file)
+  }
+
   const handleHeaderSort = (field: string) => {
     const nextDirection: SortOrder =
       orderBy === field
@@ -342,7 +351,12 @@ export function FileListView({
                       />
                     </TableCell>
                     <TableCell className='min-h-[48px] align-middle px-4 py-1.5'>
-                      <div className='flex min-w-0 items-center gap-2'>
+                      <div
+                        className='flex min-w-0 items-center gap-2'
+                        onDoubleClick={(event) =>
+                          handleThumbnailDoubleClick(file, event)
+                        }
+                      >
                         <div className='flex size-8 shrink-0 items-center justify-center rounded-md bg-muted/40'>
                           {file.thumbnailUrl && file.suffix?.toLowerCase() === 'gif' ? (
                             <GifThumbnail

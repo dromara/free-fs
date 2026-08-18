@@ -156,6 +156,15 @@ export function FileGridView({
     }
   }
 
+  const handleThumbnailDoubleClick = (
+    file: FileItem,
+    event: React.MouseEvent<HTMLDivElement>
+  ) => {
+    if (!file.thumbnailUrl) return
+    event.stopPropagation()
+    if (canRead) onPreview(file)
+  }
+
   /** 已全部拉取且无加载中时展示（与常见网盘底部提示一致） */
   const showNoMoreHint =
     !hasMore && !loadingMore && fileList.length > 0
@@ -352,7 +361,12 @@ export function FileGridView({
                   </div>
 
                   {/* 缩略图 95×75；文件夹同宽，略增高以容纳 Folder 顶部标签（勿 overflow-hidden） */}
-                  <div className='mb-3 flex min-h-[90px] items-center justify-center overflow-visible pt-1'>
+                  <div
+                    className='mb-3 flex min-h-[90px] items-center justify-center overflow-visible pt-1'
+                    onDoubleClick={(event) =>
+                      handleThumbnailDoubleClick(file, event)
+                    }
+                  >
                     {file.thumbnailUrl && file.suffix?.toLowerCase() === 'gif' ? (
                       <GifThumbnail
                         src={file.thumbnailUrl}

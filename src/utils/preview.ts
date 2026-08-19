@@ -14,6 +14,23 @@ function getPreviewCategory(file: FileItem): 'image' | 'video' | null {
   return null
 }
 
+function createNavigationSessionId() {
+  const cryptoApi = globalThis.crypto
+
+  if (typeof cryptoApi?.randomUUID === 'function') {
+    return cryptoApi.randomUUID()
+  }
+
+  // randomUUID is unavailable on the HTTP origin used by the local server.
+  if (typeof cryptoApi?.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16)
+    cryptoApi.getRandomValues(bytes)
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+  }
+
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+
 function createNavigationSession(currentFile: FileItem, files: FileItem[]) {
   const category = getPreviewCategory(currentFile)
   if (!category) return null
@@ -23,11 +40,15 @@ function createNavigationSession(currentFile: FileItem, files: FileItem[]) {
     .map((file) => file.id)
   if (ids.length < 2 || !ids.includes(currentFile.id)) return null
 
-  const sessionId = crypto.randomUUID()
-  localStorage.setItem(
-    `${PREVIEW_NAVIGATION_PREFIX}${sessionId}`,
-    JSON.stringify({ ids, createdAt: Date.now() })
-  )
+  const sessionId = createNavigationSessionId()
+  try {
+    localStorage.setItem(
+      `${PREVIEW_NAVIGATION_PREFIX}${sessionId}`,
+      JSON.stringify({ ids, createdAt: Date.now() })
+    )
+  } catch {
+    // Preview still works when browser storage is unavailable.
+  }
   return sessionId
 }
 

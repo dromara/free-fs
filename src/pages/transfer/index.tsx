@@ -25,7 +25,7 @@ export default function TransferPage() {
   const {
     getUploadingTasks,
     getCompletedTasks,
-    fetchTasks,
+    syncTasks,
     pauseTask,
     resumeTask,
     cancelTask,
@@ -36,14 +36,13 @@ export default function TransferPage() {
     useShallow((state) => ({
       getUploadingTasks: state.getUploadingTasks,
       getCompletedTasks: state.getCompletedTasks,
-      fetchTasks: state.fetchTasks,
+      syncTasks: state.syncTasks,
       pauseTask: state.pauseTask,
       resumeTask: state.resumeTask,
       cancelTask: state.cancelTask,
       retryTask: state.retryTask,
       clearCompletedTasks: state.clearCompletedTasks,
       sseConnected: state.sseConnected,
-      tasks: state.tasks,
     }))
   )
 
@@ -60,9 +59,11 @@ export default function TransferPage() {
   useEffect(() => {
     const initTransfer = async () => {
       if (sseConnected) {
-        setLoading(true)
+        const hasCachedTasks = useTransferStore.getState().tasks.size > 0
+        // 已有任务时先显示 Zustand 缓存，避免切回页面时出现全屏加载空白。
+        setLoading(!hasCachedTasks)
         try {
-          await fetchTasks()
+          await syncTasks()
         } catch (error) {
           console.error('获取传输列表失败:', error)
         } finally {
@@ -72,15 +73,17 @@ export default function TransferPage() {
     }
 
     initTransfer()
-  }, [sseConnected])
+  }, [sseConnected, syncTasks])
 
   // 监听tab切换，刷新数据
   useEffect(() => {
     if (sseConnected && activeTab === 'completed') {
       const refreshData = async () => {
-        setLoading(true)
+        const hasCachedTasks = useTransferStore.getState().tasks.size > 0
+        // 后台同步时保留当前列表，只有没有任何缓存数据时才显示加载状态。
+        setLoading(!hasCachedTasks)
         try {
-          await fetchTasks()
+          await syncTasks()
         } catch (error) {
           console.error('刷新数据失败:', error)
         } finally {
@@ -89,14 +92,13 @@ export default function TransferPage() {
       }
       refreshData()
     }
-  }, [activeTab, sseConnected, fetchTasks])
+  }, [activeTab, sseConnected, syncTasks])
 
   const handleRefresh = async () => {
-    setLoading(true)
     try {
-      await fetchTasks()
-    } finally {
-      setLoading(false)
+      await syncTasks()
+    } catch (error) {
+      console.error('刷新数据失败:', error)
     }
   }
 

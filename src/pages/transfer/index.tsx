@@ -23,8 +23,7 @@ export default function TransferPage() {
   const [loading, setLoading] = useState(false)
 
   const {
-    getUploadingTasks,
-    getCompletedTasks,
+    tasks,
     syncTasks,
     pauseTask,
     resumeTask,
@@ -34,8 +33,8 @@ export default function TransferPage() {
     sseConnected,
   } = useTransferStore(
     useShallow((state) => ({
-      getUploadingTasks: state.getUploadingTasks,
-      getCompletedTasks: state.getCompletedTasks,
+      // 订阅任务 Map，确保上传进度变化时页面实时重新渲染。
+      tasks: state.tasks,
       syncTasks: state.syncTasks,
       pauseTask: state.pauseTask,
       resumeTask: state.resumeTask,
@@ -46,8 +45,19 @@ export default function TransferPage() {
     }))
   )
 
-  const uploadingTasks = getUploadingTasks()
-  const completedTasks = getCompletedTasks()
+  const uploadingTasks = Array.from(tasks.values()).filter((task) =>
+    [
+      'idle',
+      'initialized',
+      'checking',
+      'uploading',
+      'paused',
+      'merging',
+    ].includes(task.status)
+  )
+  const completedTasks = Array.from(tasks.values()).filter((task) =>
+    ['completed', 'failed', 'cancelled'].includes(task.status)
+  )
 
   const currentDisplayTasks =
     activeTab === 'uploading'

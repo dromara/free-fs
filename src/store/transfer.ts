@@ -56,7 +56,8 @@ interface TransferStore {
   ) => Promise<string>
   createTasksWithDirectory: (
     files: File[],
-    parentId?: string
+    parentId?: string,
+    sessionId?: string
   ) => Promise<void>
   pauseTask: (taskId: string) => Promise<void>
   resumeTask: (taskId: string) => Promise<void>
@@ -549,7 +550,7 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     return taskId
   },
 
-  createTasksWithDirectory: async (files, parentId) => {
+  createTasksWithDirectory: async (files, parentId, sessionId) => {
     interface FileWithPath {
       webkitRelativePath?: string
     }
@@ -711,7 +712,7 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
         const targetParentId = dirPath ? dirMap.get(dirPath) : parentId
         
         dirFiles.forEach((file) => {
-          uploadPromises.push(get().createTask(file, targetParentId))
+          uploadPromises.push(get().createTask(file, targetParentId, sessionId))
         })
       })
 

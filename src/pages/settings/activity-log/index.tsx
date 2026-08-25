@@ -152,9 +152,9 @@ export function SettingsLogs() {
       <div className='mt-6 flex flex-1 flex-col'>
         <form
           onSubmit={handleSearch}
-          className='mb-4 flex flex-wrap items-center gap-2'
+          className='mb-4 flex w-full flex-wrap items-center gap-2'
         >
-          <div className='relative min-w-[180px] flex-1 sm:max-w-[340px]'>
+          <div className='relative min-w-[180px] flex-1'>
             <Search className='absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
             <Input
               value={keywordInput}
@@ -211,17 +211,20 @@ export function SettingsLogs() {
           </Button>
         </form>
 
-        <div className='rounded-md border'>
-          <Table containerClassName='overflow-visible'>
+        <div className='max-w-full overflow-hidden rounded-md border'>
+          <Table
+            className='min-w-[760px] table-fixed'
+            containerClassName='max-w-full overflow-x-auto'
+          >
             <TableHeader>
               <TableRow>
-                <TableHead className='w-[150px]'>{t('logs.colTime')}</TableHead>
-                <TableHead className='w-[120px]'>{t('logs.colOperator')}</TableHead>
-                <TableHead className='w-[150px]'>{t('logs.colOperation')}</TableHead>
-                <TableHead>{t('logs.colTarget')}</TableHead>
-                <TableHead className='w-[130px]'>{t('logs.colIp')}</TableHead>
-                <TableHead>{t('logs.colDetail')}</TableHead>
-                <TableHead className='w-[80px]'>{t('logs.colStatus')}</TableHead>
+                <TableHead className='w-[17%]'>{t('logs.colTime')}</TableHead>
+                <TableHead className='w-[12%]'>{t('logs.colOperator')}</TableHead>
+                <TableHead className='w-[15%]'>{t('logs.colOperation')}</TableHead>
+                <TableHead className='w-[19%]'>{t('logs.colTarget')}</TableHead>
+                <TableHead className='w-[13%]'>{t('logs.colIp')}</TableHead>
+                <TableHead className='w-[16%]'>{t('logs.colDetail')}</TableHead>
+                <TableHead className='w-[8%] text-center'>{t('logs.colStatus')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -268,8 +271,11 @@ export function SettingsLogs() {
                         {displayValue(formatOperationLogDetail(log.detail || log.errorMessage))}
                       </div>
                     </TableCell>
-                    <TableCell>
-                      <Badge variant={log.status === 0 ? 'secondary' : 'destructive'}>
+                    <TableCell className='text-center'>
+                      <Badge
+                        className='whitespace-nowrap'
+                        variant={log.status === 0 ? 'secondary' : 'destructive'}
+                      >
                         {log.status === 0 ? t('logs.success') : t('logs.failure')}
                       </Badge>
                     </TableCell>

@@ -254,10 +254,7 @@ export function SettingsLogs() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div
-                        className='w-full min-w-0 truncate text-sm'
-                        title={operationLabel(log.operationType, log.operationName)}
-                      >
+                      <div className='max-w-[140px] truncate text-sm' title={operationLabel(log.operationType, log.operationName)}>
                         {operationLabel(log.operationType, log.operationName)}
                       </div>
                     </TableCell>

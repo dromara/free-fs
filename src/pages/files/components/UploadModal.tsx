@@ -180,7 +180,7 @@ export default function UploadModal({
     }
   }, [isDirectoryMode, t])
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (fileList.length === 0) {
       toast.warning(
         isDirectoryMode ? t('upload.pickFolder') : t('upload.pickFile')
@@ -188,29 +188,45 @@ export default function UploadModal({
       return
     }
 
-    // 开始新的上传批次
-    startUploadSession()
+    const selectedFiles = [...fileList]
+    const sessionId = startUploadSession()
 
-    if (isDirectoryMode) {
-      // 目录模式：解析目录结构并上传
-      await createTasksWithDirectory(fileList, parentId)
-    } else {
-      // 文件模式：直接上传
-      await Promise.all(fileList.map((file) => createTask(file, parentId)))
-    }
-
-    // 关闭弹窗
+    // 先关闭弹窗并让浏览器完成一帧渲染，避免大量文件的路径解析和
+    // 上传任务初始化阻塞弹窗关闭动画。
     onOpenChange(false)
 
-    // 显示通知
-    toast.success(
-      isDirectoryMode
-        ? t('operations.uploadFolderAdded')
-        : t('operations.uploadFileAdded'),
-      {
-        description: t('operations.uploadCheckProgress'),
-      }
-    )
+    requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        void (async () => {
+          try {
+            if (isDirectoryMode) {
+              await createTasksWithDirectory(selectedFiles, parentId, sessionId)
+            } else {
+              await Promise.all(
+                selectedFiles.map((file) =>
+                  createTask(file, parentId, sessionId)
+                )
+              )
+            }
+
+            toast.success(
+              isDirectoryMode
+                ? t('operations.uploadFolderAdded')
+                : t('operations.uploadFileAdded'),
+              {
+                description: t('operations.uploadCheckProgress'),
+              }
+            )
+          } catch (error) {
+            console.error('添加上传任务失败:', error)
+            toast.error('添加到上传列表失败', {
+              description:
+                error instanceof Error ? error.message : '请稍后重试',
+            })
+          }
+        })()
+      }, 0)
+    })
   }
 
   // 获取显示的文件名

@@ -321,6 +321,11 @@ export default function FilesPage() {
     operations.openRenameModal(selectedFiles[0])
   }
 
+  const handleBatchDetail = () => {
+    if (selectedFiles.length !== 1) return
+    operations.openDetail(selectedFiles[0])
+  }
+
   const handleBatchShare = () => {
     if (selectedFiles.length === 0) return
     operations.openBatchShareModal(selectedFiles)
@@ -714,6 +719,7 @@ export default function FilesPage() {
         onDownload={handleBatchDownload}
         onCopy={handleBatchCopy}
         onRename={handleBatchRename}
+        onDetail={handleBatchDetail}
         onShare={handleBatchShare}
         onCollect={
           selectedFiles.length === 1 && selectedFiles[0].isDir

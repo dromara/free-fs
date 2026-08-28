@@ -67,6 +67,7 @@ import UploadPanel from './components/UploadPanel'
 import FolderDownloadPanel from './components/FolderDownloadPanel'
 import { useFileList } from './hooks/useFileList'
 import { useFileOperations } from './hooks/useFileOperations'
+import { useTransferStore } from '@/store/transfer'
 
 type ViewMode = 'list' | 'grid'
 
@@ -99,6 +100,10 @@ export default function FilesPage() {
   const fileScrollAreaRef = useRef<HTMLDivElement>(null)
 
   const fileList = useFileList()
+  const fileListRefreshVersion = useTransferStore(
+    (state) => state.fileListRefreshVersion
+  )
+  const lastHandledRefreshVersionRef = useRef(0)
 
   /**
    * 清空选中
@@ -245,6 +250,23 @@ export default function FilesPage() {
     }
   }, [fileList.currentParentId, fileList.refresh])
 
+  // 上传在其他页面完成时，补偿文件页未监听到的完成事件。
+  useEffect(() => {
+    if (
+      fileListRefreshVersion === 0 ||
+      fileListRefreshVersion === lastHandledRefreshVersionRef.current
+    ) {
+      return
+    }
+
+    lastHandledRefreshVersionRef.current = fileListRefreshVersion
+    const timer = window.setTimeout(() => {
+      fileList.refresh()
+    }, 500)
+
+    return () => window.clearTimeout(timer)
+  }, [fileListRefreshVersion, fileList.refresh])
+
   /**
    * 打开上传弹窗
    */
@@ -319,6 +341,11 @@ export default function FilesPage() {
     if (!canWrite) return
     if (selectedFiles.length !== 1) return
     operations.openRenameModal(selectedFiles[0])
+  }
+
+  const handleBatchDetail = () => {
+    if (selectedFiles.length !== 1) return
+    operations.openDetail(selectedFiles[0])
   }
 
   const handleBatchShare = () => {
@@ -714,6 +741,7 @@ export default function FilesPage() {
         onDownload={handleBatchDownload}
         onCopy={handleBatchCopy}
         onRename={handleBatchRename}
+        onDetail={handleBatchDetail}
         onShare={handleBatchShare}
         onCollect={
           selectedFiles.length === 1 && selectedFiles[0].isDir

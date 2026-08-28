@@ -33,6 +33,8 @@ interface TransferStore {
   fileCache: Map<string, File>
   completedActionsTriggered: Set<string>
   errorNotificationTriggered: Set<string>
+  /** 文件上传完成后递增，供文件列表跨页面感知刷新 */
+  fileListRefreshVersion: number
 
   // Getters
   getTaskList: () => TransferTask[]
@@ -127,6 +129,7 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
   fileCache: new Map(),
   completedActionsTriggered: new Set(),
   errorNotificationTriggered: new Set(),
+  fileListRefreshVersion: 0,
 
   getTaskList: () => Array.from(get().tasks.values()),
 
@@ -192,8 +195,10 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
   },
 
   triggerCompletedActions: (task: TransferTask) => {
-    const { completedActionsTriggered, fileCache } = get()
+    const { completedActionsTriggered, fileCache, fileListRefreshVersion } =
+      get()
     completedActionsTriggered.add(task.taskId)
+    set({ fileListRefreshVersion: fileListRefreshVersion + 1 })
 
     toast.success(
       i18n.t('files:uploadPanel.toastFileComplete', { name: task.fileName })

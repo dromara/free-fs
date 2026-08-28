@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import {
   Download,
+  Info,
   Edit,
   Share2,
   Inbox,
@@ -24,6 +25,7 @@ interface FileBulkSelectionBarProps {
   onDownload: () => void
   onCopy: () => void
   onRename: () => void
+  onDetail: () => void
   onShare: () => void
   onCollect?: () => void
   onFavorite: () => void
@@ -38,6 +40,7 @@ export function FileBulkSelectionBar({
   onDownload,
   onCopy,
   onRename,
+  onDetail,
   onShare,
   onCollect,
   onFavorite,
@@ -94,6 +97,25 @@ export function FileBulkSelectionBar({
 
       {selectedCount === 1 ? (
         <>
+          <RequirePermission code='file:read'>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='icon'
+                  className='size-8 shrink-0'
+                  onClick={onDetail}
+                  aria-label={t('rowMenu.detail')}
+                >
+                  <Info />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{t('rowMenu.detail')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </RequirePermission>
           <RequirePermission code='file:write'>
             <Tooltip>
               <TooltipTrigger asChild>

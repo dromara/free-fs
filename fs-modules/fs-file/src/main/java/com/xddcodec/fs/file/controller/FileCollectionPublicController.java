@@ -3,7 +3,7 @@ package com.xddcodec.fs.file.controller;
 import com.xddcodec.fs.file.domain.FileInfo;
 import com.xddcodec.fs.file.domain.dto.CheckUploadCmd;
 import com.xddcodec.fs.file.domain.dto.CreateFileCollectionSubmissionCmd;
-import com.xddcodec.fs.file.domain.dto.InitUploadCmd;
+import com.xddcodec.fs.file.domain.dto.CollectionUploadInitCmd;
 import com.xddcodec.fs.file.domain.vo.CheckUploadResultVO;
 import com.xddcodec.fs.file.domain.vo.FileCollectionPublicVO;
 import com.xddcodec.fs.file.domain.vo.FileCollectionSubmissionSessionVO;
@@ -58,7 +58,7 @@ public class FileCollectionPublicController {
             @PathVariable String collectionId,
             @PathVariable String submissionId,
             @RequestHeader(UPLOAD_TOKEN_HEADER) String uploadToken,
-            @RequestBody @Validated InitUploadCmd cmd) {
+            @RequestBody @Validated CollectionUploadInitCmd cmd) {
         return Result.ok(uploadService.initUpload(
                 collectionId, submissionId, uploadToken, cmd));
     }

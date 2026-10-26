@@ -10,17 +10,20 @@ import com.xddcodec.fs.file.domain.FileCollectionSubmission;
 import com.xddcodec.fs.file.domain.FileInfo;
 import com.xddcodec.fs.file.domain.FileTransferTask;
 import com.xddcodec.fs.file.domain.dto.CheckUploadCmd;
+import com.xddcodec.fs.file.domain.dto.CollectionUploadInitCmd;
 import com.xddcodec.fs.file.domain.dto.InitUploadCmd;
 import com.xddcodec.fs.file.domain.vo.CheckUploadResultVO;
 import com.xddcodec.fs.file.domain.vo.FileCollectionUploadContext;
 import com.xddcodec.fs.file.enums.TransferTaskStatus;
 import com.xddcodec.fs.file.enums.TransferTaskType;
 import com.xddcodec.fs.file.mapper.FileTransferTaskMapper;
+import com.xddcodec.fs.file.mapper.FileCollectionSubmissionMapper;
 import com.xddcodec.fs.file.service.FileCollectionService;
 import com.xddcodec.fs.file.service.FileCollectionUploadService;
 import com.xddcodec.fs.file.service.FileInfoService;
 import com.xddcodec.fs.file.service.FileObjectReferenceService;
 import com.xddcodec.fs.file.service.FileTransferTaskService;
+import com.xddcodec.fs.file.util.CollectionUploadPath;
 import com.xddcodec.fs.framework.common.exception.BusinessException;
 import com.xddcodec.fs.framework.common.exception.StorageOperationException;
 import com.xddcodec.fs.framework.common.utils.FileUtils;
@@ -46,6 +49,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import static com.xddcodec.fs.file.domain.table.FileTransferTaskTableDef.FILE_TRANSFER_TASK;
+import static com.xddcodec.fs.file.domain.table.FileInfoTableDef.FILE_INFO;
 
 @Slf4j
 @Service
@@ -60,6 +64,7 @@ public class FileCollectionUploadServiceImpl implements FileCollectionUploadServ
     private final FileCollectionService fileCollectionService;
     private final FileTransferTaskService transferTaskService;
     private final FileTransferTaskMapper transferTaskMapper;
+    private final FileCollectionSubmissionMapper submissionMapper;
     private final FileInfoService fileInfoService;
     private final FileObjectReferenceService objectReferenceService;
     private final TransferTaskCacheManager cacheManager;
@@ -72,12 +77,14 @@ public class FileCollectionUploadServiceImpl implements FileCollectionUploadServ
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String initUpload(String collectionId, String submissionId,
-                             String uploadToken, InitUploadCmd cmd) {
+                             String uploadToken, CollectionUploadInitCmd cmd) {
+        fileCollectionService.authorizeUpload(collectionId, submissionId, uploadToken);
+        if (submissionMapper.lockForUpload(submissionId) == null) {
+            throw new BusinessException(400, "本次提交不存在或已经完成");
+        }
         FileCollectionUploadContext context = fileCollectionService.authorizeUpload(
                 collectionId, submissionId, uploadToken);
         FileCollection collection = context.getCollection();
-        FileCollectionSubmission submission = context.getSubmission();
-
         long existingTasks = transferTaskService.count(new QueryWrapper()
                 .where(FILE_TRANSFER_TASK.COLLECTION_SUBMISSION_ID.eq(submissionId)));
         if (existingTasks >= MAX_FILES_PER_SUBMISSION) {
@@ -86,6 +93,9 @@ public class FileCollectionUploadServiceImpl implements FileCollectionUploadServ
 
         String fileName = sanitizeFileName(cmd.getFileName());
         validateUploadMetadata(collection, fileName, cmd);
+        List<String> directories = CollectionUploadPath.directories(
+                cmd.getRelativePath(), cmd.getFileName());
+        String parentId = resolveParentDirectory(context, directories);
         String suffix = FileUtils.getSuffix(fileName);
         String objectName = IdUtil.fastSimpleUUID()
                 + (StrUtil.isBlank(suffix) ? "" : "." + suffix);
@@ -98,7 +108,7 @@ public class FileCollectionUploadServiceImpl implements FileCollectionUploadServ
         task.setWorkspaceId(collection.getWorkspaceId());
         task.setCollectionId(collectionId);
         task.setCollectionSubmissionId(submissionId);
-        task.setParentId(submission.getFolderId());
+        task.setParentId(parentId);
         task.setObjectKey(objectKey);
         task.setFileName(fileName);
         task.setFileSize(cmd.getFileSize());
@@ -395,10 +405,71 @@ public class FileCollectionUploadServiceImpl implements FileCollectionUploadServ
         if (!Objects.equals(task.getCollectionId(), collectionId)
                 || !Objects.equals(task.getCollectionSubmissionId(), submissionId)
                 || !Objects.equals(task.getWorkspaceId(), context.getCollection().getWorkspaceId())
-                || !Objects.equals(task.getParentId(), context.getSubmission().getFolderId())) {
+                || !Objects.equals(task.getUserId(), context.getCollection().getUserId())
+                || !Objects.equals(task.getStoragePlatformSettingId(), context.getCollection().getStoragePlatformSettingId())
+                || !isSubmissionDirectory(context, task.getParentId())) {
             throw new BusinessException(403, "无权访问该上传任务");
         }
         return new AuthorizedCollectionTask(context, task);
+    }
+
+    private String resolveParentDirectory(FileCollectionUploadContext context, List<String> directories) {
+        FileCollection collection = context.getCollection();
+        String parentId = context.getSubmission().getFolderId();
+        if (!isSubmissionDirectory(context, parentId)) {
+            throw new BusinessException(400, "本次提交的目标文件夹已不存在");
+        }
+        for (String directoryName : directories) {
+            FileInfo directory = fileInfoService.getOne(new QueryWrapper()
+                    .where(FILE_INFO.PARENT_ID.eq(parentId))
+                    .and(FILE_INFO.WORKSPACE_ID.eq(collection.getWorkspaceId()))
+                    .and(FILE_INFO.STORAGE_PLATFORM_SETTING_ID.eq(collection.getStoragePlatformSettingId()))
+                    .and(FILE_INFO.ORIGINAL_NAME.eq(directoryName))
+                    .and(FILE_INFO.IS_DIR.eq(true))
+                    .and(FILE_INFO.IS_DELETED.eq(false))
+                    .forUpdate());
+            if (directory == null) {
+                LocalDateTime now = LocalDateTime.now();
+                directory = new FileInfo();
+                directory.setId(IdUtil.fastSimpleUUID());
+                directory.setOriginalName(directoryName);
+                directory.setDisplayName(fileInfoService.generateUniqueName(
+                        collection.getWorkspaceId(), parentId, directoryName, true,
+                        null, collection.getStoragePlatformSettingId()));
+                directory.setParentId(parentId);
+                directory.setWorkspaceId(collection.getWorkspaceId());
+                directory.setUserId(collection.getUserId());
+                directory.setStoragePlatformSettingId(collection.getStoragePlatformSettingId());
+                directory.setIsDir(true);
+                directory.setIsDeleted(false);
+                directory.setUploadTime(now);
+                directory.setUpdateTime(now);
+                fileInfoService.save(directory);
+            }
+            parentId = directory.getId();
+        }
+        return parentId;
+    }
+
+    private boolean isSubmissionDirectory(FileCollectionUploadContext context, String parentId) {
+        FileCollection collection = context.getCollection();
+        for (int depth = 0; depth <= CollectionUploadPath.MAX_DIRECTORY_DEPTH; depth++) {
+            if (StrUtil.isBlank(parentId)) {
+                return false;
+            }
+            FileInfo directory = fileInfoService.getById(parentId);
+            if (directory == null || !Boolean.TRUE.equals(directory.getIsDir())
+                    || Boolean.TRUE.equals(directory.getIsDeleted())
+                    || !Objects.equals(directory.getWorkspaceId(), collection.getWorkspaceId())
+                    || !Objects.equals(directory.getStoragePlatformSettingId(), collection.getStoragePlatformSettingId())) {
+                return false;
+            }
+            if (Objects.equals(directory.getId(), context.getSubmission().getFolderId())) {
+                return true;
+            }
+            parentId = directory.getParentId();
+        }
+        return false;
     }
 
     private FileTransferTask getTask(String taskId) {

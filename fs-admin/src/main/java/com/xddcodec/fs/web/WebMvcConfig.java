@@ -3,6 +3,7 @@ package com.xddcodec.fs.web;
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.stp.StpUtil;
 import com.xddcodec.fs.framework.security.properties.SecurityProperties;
+import com.xddcodec.fs.interceptor.ArchivePreviewTokenInterceptor;
 import com.xddcodec.fs.interceptor.PreviewInterceptor;
 import com.xddcodec.fs.interceptor.StoragePlatformInterceptor;
 import com.xddcodec.fs.interceptor.WorkspaceInterceptor;
@@ -35,6 +36,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
     private WorkspaceInterceptor workspaceInterceptor;
 
     @Autowired
+    private ArchivePreviewTokenInterceptor archivePreviewTokenInterceptor;
+
+    @Autowired
     private LocalStorageProperties storageProperties;
 
     @Override
@@ -49,7 +53,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        String[] previewTokenPaths = {"/preview/token/**", "/archive/preview/token/**"};
+        String[] previewTokenPaths = {"/preview/token/**"};
+
+        // 压缩包内文件预览，previewToken 鉴权
+        registry.addInterceptor(archivePreviewTokenInterceptor)
+                .addPathPatterns("/archive/preview/token/**")
+                .order(1);
 
         // 工作空间上下文拦截器（在登录校验之后）
         registry.addInterceptor(workspaceInterceptor)

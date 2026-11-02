@@ -702,11 +702,11 @@ public class FileInfoServiceImpl extends ServiceImpl<FileInfoMapper, FileInfo> i
             wrapper.orderBy(FILE_INFO.IS_DIR.desc());
             if ("display_name".equals(orderByField)) {
                 // 逐段按数值比较名称中的数字，避免 1、10、2，以及 2 (1)、2 (10)、2 (2)。
-                wrapper.orderBy("CASE WHEN display_name REGEXP '[0-9]' THEN 0 ELSE 1 END", isAsc)
+                wrapper.orderBy("CASE WHEN REGEXP_LIKE(display_name, '[0-9]') THEN 0 ELSE 1 END", isAsc)
                         .orderBy("LOWER(REGEXP_SUBSTR(display_name, '^[^0-9]*'))", isAsc)
-                        .orderBy("CAST(REGEXP_SUBSTR(display_name, '[0-9]+', 1, 1) AS UNSIGNED)", isAsc)
-                        .orderBy("CAST(REGEXP_SUBSTR(display_name, '[0-9]+', 1, 2) AS UNSIGNED)", isAsc)
-                        .orderBy("CAST(REGEXP_SUBSTR(display_name, '[0-9]+', 1, 3) AS UNSIGNED)", isAsc)
+                        .orderBy("COALESCE(CAST(LEFT(REGEXP_SUBSTR(display_name, '[0-9]+', 1, 1), 18) AS DECIMAL(18, 0)), 0)", isAsc)
+                        .orderBy("COALESCE(CAST(LEFT(REGEXP_SUBSTR(display_name, '[0-9]+', 1, 2), 18) AS DECIMAL(18, 0)), 0)", isAsc)
+                        .orderBy("COALESCE(CAST(LEFT(REGEXP_SUBSTR(display_name, '[0-9]+', 1, 3), 18) AS DECIMAL(18, 0)), 0)", isAsc)
                         .orderBy("LOWER(display_name)", isAsc);
             } else {
                 wrapper.orderBy(orderByField, isAsc);

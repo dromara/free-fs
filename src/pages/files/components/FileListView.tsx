@@ -48,6 +48,7 @@ import { FileIcon } from '@/components/file-icon'
 import { GifThumbnail } from '@/components/gif-thumbnail'
 import { resolveResourceUrl } from '@/utils/resource-url'
 import { useFileDragDrop } from '../hooks/useFileDragDrop'
+import { useFileSelection } from '../hooks/useFileSelection'
 import { FileListScrollSentinel } from './FileListScrollSentinel'
 
 export function FileListRowActionIcon() {
@@ -169,26 +170,11 @@ export function FileListView({
     }
   }
 
-  const handleRowClick = (file: FileItem, event: React.MouseEvent) => {
-    const isMultiSelect = event.ctrlKey || event.metaKey
-    const newSelectedKeys = [...selectedKeys]
-    const isCurrentlySelected = selectedKeys.includes(file.id)
-
-    if (isMultiSelect) {
-      // CTRL + Click: 切换当前项状态
-      if (isCurrentlySelected) {
-        const index = newSelectedKeys.indexOf(file.id)
-        if (index > -1) newSelectedKeys.splice(index, 1)
-      } else {
-        newSelectedKeys.push(file.id)
-      }
-    } else {
-      // 普通左键点击: 仅选中当前项
-      newSelectedKeys.splice(0, newSelectedKeys.length, file.id)
-    }
-
-    onSelectionChange(newSelectedKeys)
-  }
+  const { handleSelectClick: handleRowClick } = useFileSelection(
+    selectedKeys,
+    fileList,
+    onSelectionChange
+  )
 
   const handleDoubleClick = (file: FileItem) => {
     if (file.isDir) {
@@ -322,7 +308,7 @@ export function FileListView({
                     data-file-id={file.id}
                     style={{ contentVisibility: 'auto', containIntrinsicSize: '48px' }}
                     className={cn(
-                      'group min-h-[48px] border-b-0 transition-colors duration-150',
+                      'group min-h-[48px] border-b-0 transition-colors duration-150 select-none',
                       'hover:bg-primary/[0.06]',
                       isSelected &&
                         !isDropTarget &&

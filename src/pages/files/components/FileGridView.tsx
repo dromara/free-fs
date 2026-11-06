@@ -37,6 +37,7 @@ import { FileIcon } from '@/components/file-icon'
 import { GifThumbnail } from '@/components/gif-thumbnail'
 import { resolveResourceUrl } from '@/utils/resource-url'
 import { useFileDragDrop } from '../hooks/useFileDragDrop'
+import { useFileSelection } from '../hooks/useFileSelection'
 import { FileListScrollSentinel } from './FileListScrollSentinel'
 
 interface FileGridViewProps {
@@ -128,26 +129,11 @@ export function FileGridView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragState.dropTargetName, dragState.draggedItems.length])
 
-  const handleItemClick = (file: FileItem, event: React.MouseEvent) => {
-    const isMultiSelect = event.ctrlKey || event.metaKey
-    const newSelectedKeys = [...selectedKeys]
-    const isCurrentlySelected = selectedKeys.includes(file.id)
-
-    if (isMultiSelect) {
-      // CTRL + Click: 切换当前项状态
-      if (isCurrentlySelected) {
-        const index = newSelectedKeys.indexOf(file.id)
-        if (index > -1) newSelectedKeys.splice(index, 1)
-      } else {
-        newSelectedKeys.push(file.id)
-      }
-    } else {
-      // 普通左键点击: 仅选中当前项
-      newSelectedKeys.splice(0, newSelectedKeys.length, file.id)
-    }
-
-    onSelectionChange(newSelectedKeys)
-  }
+  const { handleSelectClick: handleItemClick } = useFileSelection(
+    selectedKeys,
+    fileList,
+    onSelectionChange
+  )
 
   const handleDoubleClick = (file: FileItem) => {
     if (file.isDir) {
@@ -189,7 +175,7 @@ export function FileGridView({
                   data-file-id={file.id}
                   style={{ contentVisibility: 'auto', containIntrinsicSize: '150px 150px' }}
                   className={cn(
-                    'group relative cursor-pointer rounded-lg p-4 pb-2 text-center transition-all',
+                    'group relative cursor-pointer rounded-lg p-4 pb-2 text-center transition-all select-none',
                     'hover:bg-accent',
                     isSelected && 'bg-primary/10 selected',
                     isDragging && 'cursor-move opacity-50',

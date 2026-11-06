@@ -51,6 +51,7 @@ public class IpUtils {
             if (index != -1) {
                 ip = ip.substring(0, index);
             }
+            ip = ip.trim();
         }
 
         if (!isValidIp(ip)) {

@@ -299,7 +299,10 @@
         console.log('预览文件:', innerPath);
         
         // 先获取 token
-        fetch('/archive/preview/token/' + archiveFileId + '?innerPath=' + encodeURIComponent(innerPath), {
+        var previewToken = new URLSearchParams(window.location.search).get('previewToken') || '';
+        fetch('/archive/preview/token/' + archiveFileId
+            + '?innerPath=' + encodeURIComponent(innerPath)
+            + '&previewToken=' + encodeURIComponent(previewToken), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -317,8 +320,8 @@
                 // 在新窗口打开预览
                 window.open(previewUrl, '_blank');
             } else {
-                console.error('获取预览 token 失败:', result.message);
-                alert('获取预览 token 失败: ' + (result.message || '未知错误'));
+                console.error('获取预览 token 失败:', result.msg);
+                alert('获取预览 token 失败: ' + (result.msg || '未知错误'));
             }
         })
         .catch(error => {

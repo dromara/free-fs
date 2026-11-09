@@ -1,5 +1,6 @@
 package com.xddcodec.fs.file.controller;
 
+import com.xddcodec.fs.file.domain.FileInfo;
 import com.xddcodec.fs.file.preview.ArchiveFilePreviewService;
 import com.xddcodec.fs.file.service.FileInfoService;
 import com.xddcodec.fs.framework.common.constant.RedisKey;
@@ -38,9 +39,17 @@ public class ArchivePreviewController {
     public Result<String> previewToken(
             @PathVariable String archiveFileId,
             @RequestParam String innerPath) {
-        
-        fileInfoService.getAuthorizedFile(archiveFileId);
 
+        String workspaceId = WorkspaceContext.getWorkspaceId();
+        FileInfo archiveFile;
+        if (workspaceId != null && !workspaceId.isBlank()) {
+            archiveFile = fileInfoService.getAuthorizedFile(archiveFileId);
+        } else {
+            archiveFile = fileInfoService.getById(archiveFileId);
+            if (archiveFile == null || Boolean.TRUE.equals(archiveFile.getIsDeleted())) {
+                return Result.error(I18nUtils.getMessage("file.not.found"));
+            }
+        }
         // 生成 token
         String token = UUID.randomUUID().toString().replace("-", "");
         
@@ -53,7 +62,7 @@ public class ArchivePreviewController {
         );
         redisRepository.setExpire(
                 RedisKey.getPreviewWorkspaceKey(token),
-                WorkspaceContext.getWorkspaceId(),
+                archiveFile.getWorkspaceId(),
                 RedisKey.PREVIEW_TOKEN_EXPIRE
         );
 

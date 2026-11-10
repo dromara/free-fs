@@ -53,6 +53,7 @@ public class PreviewService {
                 .fileId(fileId)
                 .fileName(fileInfo.getDisplayName())
                 .streamUrl(BROWSER_PREVIEW_STREAM_PATH + "/" + fileId)
+                .streamSource(() -> fileInfoService.downloadFile(fileId))
                 .fileSize(fileInfo.getSize())
                 .extension(fileInfo.getSuffix())
                 .fileType(fileType)

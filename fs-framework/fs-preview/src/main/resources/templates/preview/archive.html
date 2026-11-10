@@ -254,6 +254,7 @@
     // 获取后端传来的层级树数据
     var treeData = /*[[${archiveTree}]]*/ [];
     var archiveFileId = /*[[${archiveFileId}]]*/ '';
+    var workspaceId = /*[[${workspaceId}]]*/ '';
     
     console.log('原始 treeData:', treeData);
     console.log('archiveFileId:', archiveFileId);
@@ -297,6 +298,12 @@
         }
         
         console.log('预览文件:', innerPath);
+
+        var previewWindow = window.open('', '_blank');
+        if (!previewWindow) {
+            alert('预览窗口被浏览器拦截，请允许弹出窗口后重试');
+            return;
+        }
         
         // 先获取 token
         var previewToken = new URLSearchParams(window.location.search).get('previewToken') || '';
@@ -305,7 +312,8 @@
             + '&previewToken=' + encodeURIComponent(previewToken), {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-Workspace-Id': workspaceId
             }
         })
         .then(response => response.json())
@@ -315,16 +323,18 @@
                 // 构建预览URL，带上 token
                 var previewUrl = '/archive/preview/' + archiveFileId 
                     + '?innerPath=' + encodeURIComponent(innerPath)
-                    + '&previewToken=' + token;
+                    + '&previewToken=' + encodeURIComponent(token);
                 
                 // 在新窗口打开预览
-                window.open(previewUrl, '_blank');
+                previewWindow.location.href = previewUrl;
             } else {
+                previewWindow.close();
                 console.error('获取预览 token 失败:', result.msg);
                 alert('获取预览 token 失败: ' + (result.msg || '未知错误'));
             }
         })
         .catch(error => {
+            previewWindow.close();
             console.error('请求失败:', error);
             alert('获取预览 token 失败，请重试');
         });

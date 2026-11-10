@@ -23,7 +23,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 
 import java.io.*;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
@@ -124,6 +123,7 @@ public class ArchiveFilePreviewService {
                     .fileId(tempId)
                     .fileName(fileName)
                     .streamUrl(streamUrl)
+                    .streamSource(() -> new ByteArrayInputStream(fileContent))
                     .fileSize((long) fileContent.length)
                     .extension(ArchiveUtil.getExtension(fileName))
                     .fileType(fileType)
@@ -142,10 +142,9 @@ public class ArchiveFilePreviewService {
     /**
      * 辅助：下载方法
      */
-    private byte[] downloadFile(String fileId) throws Exception {
-        String streamUrl = previewConfig.getStreamApi() + "/" + fileId;
-        try (InputStream is = new BufferedInputStream(URI.create(streamUrl).toURL().openStream())) {
-            return is.readAllBytes(); // 注意：如果原始文件极大，建议改用临时文件引用而非内存数组
+    private byte[] downloadFile(String fileId) throws IOException {
+        try (InputStream inputStream = fileInfoService.downloadFile(fileId)) {
+            return inputStream.readAllBytes();
         }
     }
 

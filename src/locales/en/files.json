@@ -162,6 +162,7 @@
   },
   "upload": {
     "toastMax": "Up to 10 files per batch",
+    "readFolderFailed": "Failed to read the folder. Try again later",
     "pickFolder": "Choose a folder to upload",
     "pickFile": "Choose files to upload",
     "titleFolder": "Upload folder",

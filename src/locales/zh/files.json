@@ -162,6 +162,7 @@
   },
   "upload": {
     "toastMax": "单次最多上传 10 个文件",
+    "readFolderFailed": "读取文件夹失败，请重试",
     "pickFolder": "请选择要上传的文件夹",
     "pickFile": "请选择要上传的文件",
     "titleFolder": "上传文件夹",

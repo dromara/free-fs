@@ -122,45 +122,61 @@ export default function UploadModal({
     const items = Array.from(e.dataTransfer.items)
     const files: FileWithPath[] = []
 
+    const readAllEntries = (
+      reader: FileSystemDirectoryReader
+    ): Promise<FileSystemEntry[]> =>
+      new Promise((resolve, reject) => {
+        const all: FileSystemEntry[] = []
+        const readBatch = () => {
+          reader.readEntries((batch) => {
+            if (batch.length === 0) {
+              resolve(all)
+              return
+            }
+            all.push(...batch)
+            readBatch()
+          }, reject)
+        }
+        readBatch()
+      })
+
     // 递归读取文件夹，并行处理同级 entries
-    const readEntry = (entry: any, path = ''): Promise<void> => {
+    const readEntry = async (entry: any, path = ''): Promise<void> => {
       if (entry.isFile) {
-        return new Promise((resolve) => {
-          entry.file((file: File) => {
-            // 直接复用原始 File 对象，避免重新构造 blob
-            Object.defineProperty(file, 'webkitRelativePath', {
-              value: path + file.name,
-              writable: false,
-              configurable: true,
-            })
-            files.push(file as FileWithPath)
-            resolve()
-          })
+        const file = await new Promise<File>((resolve, reject) =>
+          (entry as FileSystemFileEntry).file(resolve, reject)
+        )
+        // 直接复用原始 File 对象，避免重新构造 blob
+        Object.defineProperty(file, 'webkitRelativePath', {
+          value: path + file.name,
+          writable: false,
+          configurable: true,
         })
+        files.push(file as FileWithPath)
       } else if (entry.isDirectory) {
-        const dirReader = entry.createReader()
-        return new Promise((resolve) => {
-          dirReader.readEntries(async (entries: any[]) => {
-            // 并行处理同级子项
-            await Promise.all(
-              entries.map((childEntry) =>
-                readEntry(childEntry, path + entry.name + '/')
-              )
-            )
-            resolve()
-          })
-        })
+        const children = await readAllEntries(
+          (entry as FileSystemDirectoryEntry).createReader()
+        )
+        await Promise.all(
+          children.map((childEntry) =>
+            readEntry(childEntry, path + entry.name + '/')
+          )
+        )
       }
-      return Promise.resolve()
     }
 
-    // 并行处理所有顶层拖拽项
     const entries = items
       .map((item) => item.webkitGetAsEntry?.())
-      .filter(Boolean)
+      .filter((entry): entry is FileSystemEntry => Boolean(entry))
 
     if (entries.length > 0) {
-      await Promise.all(entries.map((entry) => readEntry(entry)))
+      try {
+        // 并行处理所有顶层拖拽项
+        await Promise.all(entries.map((entry) => readEntry(entry)))
+      } catch {
+        toast.error(t('upload.readFolderFailed'))
+        return
+      }
       if (files.length > 0) {
         setFileList((prev) => [...prev, ...files])
         return

@@ -1,5 +1,7 @@
 # Docker 部署指南
 
+> 不使用 Docker？请参阅 [手工 Nginx 部署指南（纯前后端分离）](./manual-deploy.md)。
+
 ## 前提条件
 
 - Docker >= 20.10

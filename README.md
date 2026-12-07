@@ -98,6 +98,8 @@ pnpm build
 pnpm preview
 ```
 
+> 部署说明：不使用 Docker 时，请参阅 [手工 Nginx 部署指南（纯前后端分离）](./docker/manual-deploy.md)；注意文档预览所需的 `/lib/`、`/preview/` 等静态资源由**后端**提供，Nginx 需将其代理到后端服务。
+
 ## 📁 项目结构
 
 ```

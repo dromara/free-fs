@@ -1,5 +1,7 @@
 package com.xddcodec.fs.file.service;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import com.mybatisflex.core.service.IService;
 import com.xddcodec.fs.file.domain.FileInfo;
 import com.xddcodec.fs.file.domain.FileTransferTask;
@@ -45,10 +47,10 @@ public interface FileTransferTaskService extends IService<FileTransferTask> {
     /**
      * 上传分片
      *
-     * @param fileBytes 分片文件字节数组
+     * @param file 待校验的分片
      * @param cmd       上传分片命令
      */
-    void uploadChunk(byte[] fileBytes, UploadChunkCmd cmd);
+    void uploadChunk(MultipartFile file, UploadChunkCmd cmd);
 
     /**
      * 暂停传输

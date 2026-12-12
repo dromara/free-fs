@@ -1,5 +1,8 @@
 package com.xddcodec.fs.file.service.impl;
 
+import cn.hutool.crypto.digest.DigestUtil;
+import org.springframework.web.multipart.MultipartFile;
+
 import cn.dev33.satoken.stp.StpUtil;
 
 import cn.hutool.core.util.IdUtil;
@@ -87,6 +90,9 @@ import static com.xddcodec.fs.file.domain.table.FileTransferTaskTableDef.FILE_TR
 @Service
 @RequiredArgsConstructor
 public class FileTransferTaskServiceImpl extends ServiceImpl<FileTransferTaskMapper, FileTransferTask> implements FileTransferTaskService {
+
+    private static final long MAX_UPLOAD_CHUNK_SIZE = 16L * 1024 * 1024;
+    private static final int MAX_UPLOAD_CHUNKS = 10_000;
 
     private final Converter converter;
     private final FileInfoService fileInfoService;
@@ -259,6 +265,7 @@ public class FileTransferTaskServiceImpl extends ServiceImpl<FileTransferTaskMap
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String initUpload(InitUploadCmd cmd) {
+        validateUploadPlan(cmd.getFileSize(), cmd.getChunkSize(), cmd.getTotalChunks());
         String userId = StpUtil.getLoginIdAsString();
         String workspaceId = WorkspaceContext.getWorkspaceId();
         String storagePlatformSettingId = StoragePlatformContextHolder.getConfigId();
@@ -476,17 +483,46 @@ public class FileTransferTaskServiceImpl extends ServiceImpl<FileTransferTaskMap
         }
     }
 
-    /**
-     * 上传分片
-     *
-     * @param fileBytes 分片文件字节数组
-     * @param cmd       上传分片命令
-     */
+    private void validateUploadPlan(Long size, Long chunkSize, Integer count) {
+        if (size == null || size < 0 || chunkSize == null || chunkSize <= 0
+                || chunkSize > MAX_UPLOAD_CHUNK_SIZE) {
+            throw new BusinessException(400, "文件大小不能为负，分片大小须大于0且不超过16 MiB");
+        }
+        // 空文件直接完成。非空文件用整数向上取整，避免加法溢出。
+        long expected = size == 0 ? 0 : (size - 1) / chunkSize + 1;
+        if (count == null || count != expected || expected > MAX_UPLOAD_CHUNKS) {
+            throw new BusinessException(400, "分片数量与文件大小不符或超过10000片");
+        }
+    }
+
     @Override
-    public void uploadChunk(byte[] fileBytes, UploadChunkCmd cmd) {
+    public void uploadChunk(MultipartFile file, UploadChunkCmd cmd) {
         String taskId = cmd.getTaskId();
         Integer chunkIndex = cmd.getChunkIndex();
-        getAuthorizedTask(taskId);
+        FileTransferTask task = getAuthorizedTask(taskId);
+        if (task.getTaskType() != TransferTaskType.upload || task.getStatus() != TransferTaskStatus.uploading) {
+            throw new BusinessException(400, "任务当前不能接收分片");
+        }
+        validateUploadPlan(task.getFileSize(), task.getChunkSize(), task.getTotalChunks());
+        if (chunkIndex == null || chunkIndex < 0 || chunkIndex >= task.getTotalChunks()) {
+            throw new BusinessException(400, "分片序号不正确");
+        }
+        long remaining = task.getFileSize() - chunkIndex * task.getChunkSize();
+        long expectedSize = Math.min(task.getChunkSize(), remaining);
+        if (file == null || file.getSize() != expectedSize) {
+            throw new BusinessException(400, "分片大小不正确");
+        }
+        // 在请求结束前读取并校验，异步任务只持有通过校验的字节。
+        byte[] fileBytes;
+        try {
+            fileBytes = file.getBytes();
+        } catch (IOException e) {
+            throw new StorageOperationException("读取上传分片失败", e);
+        }
+        if (fileBytes.length != expectedSize || StringUtils.isBlank(cmd.getChunkMd5())
+                || !DigestUtil.md5Hex(fileBytes).equalsIgnoreCase(cmd.getChunkMd5().trim())) {
+            throw new BusinessException(400, "分片校验失败，请重新上传该分片");
+        }
         // 异步上传分片
         CompletableFuture.runAsync(() -> {
             try {

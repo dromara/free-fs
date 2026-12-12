@@ -108,8 +108,7 @@ public class FileTransferController {
         cmd.setTaskId(taskId);
         cmd.setChunkIndex(chunkIndex);
         cmd.setChunkMd5(chunkMd5);
-        byte[] fileBytes = file.getBytes();
-        fileTransferTaskService.uploadChunk(fileBytes, cmd);
+        fileTransferTaskService.uploadChunk(file, cmd);
         return Result.ok(null, "分片接收成功，正在处理");
     }
 

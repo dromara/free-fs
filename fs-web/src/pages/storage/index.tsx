@@ -134,7 +134,7 @@ export default function StoragePage() {
             <p className='text-muted-foreground'>{t('page.noMatch')}</p>
           </div>
         ) : (
-          <ul className='faded-bottom no-scrollbar grid grid-cols-2 gap-4 overflow-auto pb-16 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'>
+          <ul className='faded-bottom no-scrollbar grid grid-cols-1 gap-5 overflow-auto pb-16 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4'>
             {filteredSettings.map((setting) => (
               <StorageSettingCard
                 key={setting.id}

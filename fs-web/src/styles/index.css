@@ -43,7 +43,6 @@
     line-height: 1.5;
     font-weight: var(--body-weight);
     letter-spacing: var(--body-letter-spacing);
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     caret-color: var(--primary);
   }
   h1,

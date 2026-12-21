@@ -73,11 +73,11 @@
   --sidebar-border: #eceef2;
   --sidebar-ring: var(--brand-solid);
 
-  /* 6. 字体家族与排版变量 */
+  /* 6. 标准 Web 中文无衬线字体栈（原生清晰渲染，避免中西文字体基线与字重割裂） */
   --font-sans:
-    'Geist Variable', 'Inter Variable', 'Inter', -apple-system,
-    BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei',
-    'Segoe UI', sans-serif;
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
   --font-heading: var(--font-sans);
   --font-serif: Georgia, 'Songti SC', serif;
   --font-mono:

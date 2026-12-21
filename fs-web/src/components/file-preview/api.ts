@@ -1,4 +1,4 @@
-import request from '@/api/request'
+import { request } from '@/api/request'
 import { getCurrentWorkspaceId } from '@/store/workspace'
 import type { ArchiveTreeNode, PreviewMeta } from './types'
 
@@ -26,7 +26,7 @@ export function buildPreviewStreamUrl(streamUrl: string): string {
   const workspaceId = getCurrentWorkspaceId()
   if (!workspaceId) return streamUrl
   const sep = streamUrl.includes('?') ? '&' : '?'
-  return `${streamUrl}${sep}workspaceId=${encodeURIComponent(workspaceId)}`
+  return `${streamUrl}${sep}X-Workspace-Id=${encodeURIComponent(workspaceId)}`
 }
 
 export async function fetchPreviewBlob(

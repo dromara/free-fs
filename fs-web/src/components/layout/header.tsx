@@ -44,21 +44,14 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
   return (
     <header
       className={cn(
-        'z-50 h-16',
+        'z-40 h-12 border-b border-border/70 bg-background/85 backdrop-blur-md transition-colors',
         fixed && 'header-fixed peer/header sticky top-0 w-[inherit]',
-        offset > 10 && fixed ? 'shadow' : 'shadow-none',
+        offset > 8 && fixed && 'border-border bg-background/95',
         className
       )}
       {...props}
     >
-      <div
-        className={cn(
-          'relative flex h-full w-full items-center gap-3 px-4',
-          offset > 10 &&
-            fixed &&
-            'after:absolute after:inset-0 after:-z-10 after:bg-background/95 after:backdrop-blur supports-[backdrop-filter]:after:bg-background/60'
-        )}
-      >
+      <div className='relative flex h-full w-full items-center gap-3 px-4'>
         <div className='flex min-w-0 flex-1 items-center gap-3'>
           <div className='flex shrink-0 items-center gap-2'>
             <SidebarTrigger className='-ml-1' />

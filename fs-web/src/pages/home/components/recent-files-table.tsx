@@ -11,6 +11,7 @@ import type { FileItem } from '@/types/file'
 import { formatFileListDisplayTime, formatFileSize } from '@/utils/format'
 import { openFilePreviewWithToken } from '@/utils/preview'
 import { resolveResourceUrl } from '@/utils/resource-url'
+import { Eye } from 'lucide-react'
 import { FileIcon } from '@/components/file-icon'
 import { GifThumbnail } from '@/components/gif-thumbnail'
 import { Button } from '@/components/ui/button'
@@ -47,29 +48,29 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
 
   return (
     <>
-      <div className='mb-4 flex items-center justify-between gap-3'>
-        <h2 className='text-lg font-semibold tracking-tight'>
+      <div className='mb-3 flex items-center justify-between gap-3'>
+        <h2 className='text-[15px] font-semibold tracking-[-0.01em] text-foreground'>
           {t('recentFiles.title')}
         </h2>
         <Link
           to={`/w/${slug}/files`}
-          className='text-muted-foreground hover:text-foreground text-sm font-medium transition-colors'
+          className='text-primary hover:text-primary/80 text-[13px] font-medium transition-colors'
         >
           {t('recentFiles.manageLink')}
         </Link>
       </div>
 
-      <div className='overflow-hidden rounded-xl bg-background'>
+      <div className='overflow-hidden rounded-xl border border-border bg-card shadow-2xs'>
         <Table containerClassName='overflow-visible'>
-          <TableHeader className='[&_tr]:border-0'>
-            <TableRow className='border-0 hover:bg-transparent'>
-              <TableHead className='text-muted-foreground h-[48px] px-4 text-left text-sm font-medium'>
+          <TableHeader className='bg-muted/40 [&_tr]:border-b [&_tr]:border-border/70'>
+            <TableRow className='hover:bg-transparent'>
+              <TableHead className='text-muted-foreground h-9 px-4 text-left text-xs font-medium'>
                 {t('recentFiles.colName')}
               </TableHead>
-              <TableHead className='text-muted-foreground h-[48px] min-w-[11rem] px-4 text-left text-sm font-medium'>
+              <TableHead className='text-muted-foreground h-9 min-w-[11rem] px-4 text-left text-xs font-medium'>
                 {t('recentFiles.colModified')}
               </TableHead>
-              <TableHead className='text-muted-foreground h-[48px] px-4 text-right text-sm font-medium'>
+              <TableHead className='text-muted-foreground h-9 px-4 text-right text-xs font-medium'>
                 {t('recentFiles.colSize')}
               </TableHead>
             </TableRow>
@@ -79,47 +80,62 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
               files.map((file) => (
                 <TableRow
                   key={file.id}
-                  className='group min-h-[48px] border-b-0 transition-colors duration-150 hover:bg-primary/[0.06] cursor-pointer'
+                  className='group h-[42px] border-b border-border/50 last:border-b-0 transition-colors duration-100 hover:bg-muted/50 cursor-pointer'
                   onDoubleClick={() => void openItem(file)}
                 >
-                  <TableCell className='min-h-[48px] align-middle px-4 py-1.5'>
-                    <div className='flex min-w-0 items-center gap-2'>
-                      <span className='flex size-8 shrink-0 items-center justify-center rounded-md bg-muted/40'>
-                        {file.thumbnailUrl && file.suffix?.toLowerCase() === 'gif' ? (
-                          <GifThumbnail
-                            src={resolveResourceUrl(file.thumbnailUrl)}
-                            alt={file.displayName}
-                            className='size-7 rounded'
-                            width={56}
-                            height={56}
-                          />
-                        ) : file.thumbnailUrl ? (
-                          <img
-                            src={resolveResourceUrl(file.thumbnailUrl)}
-                            alt=''
-                            className='size-7 rounded object-cover'
-                          />
-                        ) : (
-                          <FileIcon
-                            type={
-                              file.isDir ? 'folder' : file.suffix || 'default'
-                            }
-                            size={22}
-                          />
-                        )}
-                      </span>
-                      <span
-                        className='min-w-0 line-clamp-2 break-words text-sm font-medium text-foreground/90 transition-colors group-hover:text-primary'
-                        title={file.displayName}
+                  <TableCell className='h-[42px] align-middle px-4 py-1'>
+                    <div className='flex min-w-0 items-center justify-between gap-3'>
+                      <div className='flex min-w-0 items-center gap-2.5'>
+                        <span className='flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/60'>
+                          {file.thumbnailUrl && file.suffix?.toLowerCase() === 'gif' ? (
+                            <GifThumbnail
+                              src={resolveResourceUrl(file.thumbnailUrl)}
+                              alt={file.displayName}
+                              className='size-6 rounded'
+                              width={48}
+                              height={48}
+                            />
+                          ) : file.thumbnailUrl ? (
+                            <img
+                              src={resolveResourceUrl(file.thumbnailUrl)}
+                              alt=''
+                              className='size-6 rounded object-cover'
+                            />
+                          ) : (
+                            <FileIcon
+                              type={
+                                file.isDir ? 'folder' : file.suffix || 'default'
+                              }
+                              size={18}
+                            />
+                          )}
+                        </span>
+                        <span
+                          className='min-w-0 truncate text-[13px] font-medium text-foreground'
+                          title={file.displayName}
+                        >
+                          {file.displayName}
+                        </span>
+                      </div>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='icon'
+                        className='h-7 w-7 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100'
+                        aria-label={`打开 ${file.displayName}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          void openItem(file)
+                        }}
                       >
-                        {file.displayName}
-                      </span>
+                        <Eye className='size-3.5 text-muted-foreground' />
+                      </Button>
                     </div>
                   </TableCell>
-                  <TableCell className='text-muted-foreground min-h-[48px] align-middle px-4 py-1.5 text-sm tabular-nums transition-colors group-hover:text-primary'>
+                  <TableCell className='text-muted-foreground h-[42px] align-middle px-4 py-1 text-xs tabular-nums'>
                     {formatFileListDisplayTime(file.updateTime)}
                   </TableCell>
-                  <TableCell className='text-muted-foreground min-h-[48px] align-middle px-4 py-1.5 text-right text-sm tabular-nums transition-colors group-hover:text-primary'>
+                  <TableCell className='text-muted-foreground h-[42px] align-middle px-4 py-1 text-right text-xs tabular-nums'>
                     {file.isDir ? '—' : formatFileSize(file.size)}
                   </TableCell>
                 </TableRow>
@@ -174,7 +190,7 @@ export function RecentFilesTable({ unit }: { unit: HomeUsedBytesUnit }) {
 
   return (
     <div className='px-4 lg:px-6'>
-      <Card className='border-border/60 bg-transparent px-4 py-6 shadow-none lg:px-6'>
+      <Card className='border-0 bg-transparent p-0 shadow-none'>
         {isLoading ? (
           <TableSkeleton />
         ) : isError ? (

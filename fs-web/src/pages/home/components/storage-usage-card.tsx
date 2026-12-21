@@ -1,4 +1,4 @@
-import { HardDrive } from 'lucide-react'
+import { ArrowUpRight, HardDrive } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
@@ -13,7 +13,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
-/** 存储概览：仅展示服务端已用空间（无总额度时不造百分比）；unit 与图表联动 */
+/** 存储概览卡：克制清晰的数据层次，拒绝渐变字与装饰光斑 */
 export function StorageOverviewCard({
   className,
   storageUnit,
@@ -38,84 +38,71 @@ export function StorageOverviewCard({
     return (
       <Card
         className={cn(
-          'relative flex min-h-[280px] flex-col overflow-hidden rounded-xl border-border/40 bg-linear-to-br from-card via-card to-card/50 p-5 shadow-sm backdrop-blur-sm sm:min-h-[320px] lg:min-h-0',
+          'flex min-h-[220px] flex-col justify-between rounded-xl border-border bg-card p-5 shadow-2xs lg:min-h-0',
           className
         )}
       >
-        <div className='absolute top-0 right-0 h-32 w-32 rounded-full bg-linear-to-br from-primary/10 to-transparent blur-3xl' />
-        <div className='absolute bottom-0 left-0 h-24 w-24 rounded-full bg-linear-to-tr from-purple-500/10 to-transparent blur-3xl' />
-        <div className='relative space-y-4'>
-          <Skeleton className='h-5 w-28' />
-          <div className='flex flex-col items-center gap-4 py-2'>
-            <Skeleton className='size-20 rounded-full' />
-            <Skeleton className='h-10 w-36' />
-            <Skeleton className='h-4 w-16' />
+        <div className='space-y-4'>
+          <div className='flex items-center justify-between'>
+            <Skeleton className='h-4 w-20' />
+            <Skeleton className='size-8 rounded-lg' />
           </div>
-          <Skeleton className='h-9 w-full rounded-lg' />
+          <div className='space-y-2 pt-4'>
+            <Skeleton className='h-8 w-32' />
+            <Skeleton className='h-3.5 w-16' />
+          </div>
         </div>
+        <Skeleton className='h-8 w-full rounded-lg' />
       </Card>
     )
   }
 
+  const displayValue =
+    isError || usedStorage === undefined
+      ? '—'
+      : formatHomeStorageDisplay(usedStorage, unitLabel, storageUnit)
+
   return (
     <Card
       className={cn(
-        'relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border-border/40 bg-linear-to-br from-card via-card to-card/50 p-5 shadow-sm backdrop-blur-sm lg:min-h-0',
+        'flex h-full min-h-0 min-w-0 flex-col justify-between rounded-xl border-border bg-card p-5 shadow-2xs lg:min-h-0',
         className
       )}
     >
-      <div className='pointer-events-none absolute top-0 right-0 h-32 w-32 rounded-full bg-linear-to-br from-primary/10 to-transparent blur-3xl' />
-      <div className='pointer-events-none absolute bottom-0 left-0 h-24 w-24 rounded-full bg-linear-to-tr from-purple-500/10 to-transparent blur-3xl' />
-
-      <div className='relative flex min-h-0 flex-1 flex-col'>
-        <h3 className='mb-4 text-center text-base font-bold'>
+      <div className='flex items-center justify-between gap-2'>
+        <h3 className='text-[13px] font-medium text-muted-foreground'>
           {t('storageCard.title')}
         </h3>
-
-        <div className='flex flex-1 flex-col items-center justify-center gap-3 py-2'>
-          <div
-            className='flex size-20 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-indigo-500/15 via-violet-500/10 to-blue-500/15 ring-1 ring-sidebar-primary/20'
-            aria-hidden
-          >
-            <HardDrive
-              className='size-9 text-sidebar-primary'
-              strokeWidth={1.5}
-            />
-          </div>
-          <div className='flex min-h-11 flex-col items-center justify-center gap-1 text-center'>
-            <span
-              className='max-w-full break-all bg-linear-to-br from-purple-500 via-blue-500 to-blue-600 bg-clip-text text-2xl font-bold leading-tight text-transparent tabular-nums sm:text-3xl'
-              title={
-                isError || usedStorage === undefined
-                  ? undefined
-                  : formatHomeStorageDisplay(
-                      usedStorage,
-                      unitLabel,
-                      storageUnit
-                    )
-              }
-            >
-              {isError || usedStorage === undefined
-                ? '—'
-                : formatHomeStorageDisplay(
-                    usedStorage,
-                    unitLabel,
-                    storageUnit
-                  )}
-            </span>
-            <span className='text-xs font-medium text-muted-foreground'>
-              {t('storageCard.usedLabel')}
-            </span>
-          </div>
-        </div>
-
-        <Button
-          className='mt-4 h-9 w-full rounded-lg text-sm font-semibold shadow-sm transition-all hover:shadow-md'
-          asChild
+        <span
+          className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'
+          aria-hidden
         >
-          <Link to={`/w/${slug}/storage`}>{t('storageCard.manage')}</Link>
-        </Button>
+          <HardDrive className='size-4' strokeWidth={1.8} />
+        </span>
       </div>
+
+      <div className='my-auto flex flex-col gap-1.5 py-5'>
+        <span
+          className='max-w-full break-all text-[26px] font-semibold leading-tight tracking-[-0.025em] text-foreground tabular-nums'
+          title={displayValue === '—' ? undefined : displayValue}
+        >
+          {displayValue}
+        </span>
+        <span className='text-xs text-muted-foreground'>
+          {t('storageCard.usedLabel')}
+        </span>
+      </div>
+
+      <Button
+        variant='secondary'
+        className='h-8 w-full justify-between rounded-lg px-3 text-[12.5px] font-medium'
+        asChild
+      >
+        <Link to={`/w/${slug}/storage`}>
+          <span>{t('storageCard.manage')}</span>
+          <ArrowUpRight className='size-3.5 text-muted-foreground' />
+        </Link>
+      </Button>
     </Card>
   )
 }

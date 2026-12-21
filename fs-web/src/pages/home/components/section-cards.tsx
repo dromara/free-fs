@@ -1,5 +1,4 @@
 import type { TFunction } from 'i18next'
-import type { LucideIcon } from 'lucide-react'
 import {
   Archive,
   ChevronRight,
@@ -7,6 +6,7 @@ import {
   Film,
   Image,
   Music,
+  type LucideIcon,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
@@ -15,6 +15,8 @@ export type CategoryShortcut = {
   title: string
   href: string
   icon: LucideIcon
+  iconBgClass: string
+  iconColorClass: string
 }
 
 export const buildCategoryShortcuts = (
@@ -25,56 +27,74 @@ export const buildCategoryShortcuts = (
     title: t('category.document'),
     href: `/w/${slug}/files?type=document`,
     icon: FileText,
+    iconBgClass: 'bg-blue-500/10 dark:bg-blue-400/15',
+    iconColorClass: 'text-blue-600 dark:text-blue-400',
   },
   {
     title: t('category.image'),
     href: `/w/${slug}/files?type=image`,
     icon: Image,
+    iconBgClass: 'bg-rose-500/10 dark:bg-rose-400/15',
+    iconColorClass: 'text-rose-600 dark:text-rose-400',
   },
   {
     title: t('category.video'),
     href: `/w/${slug}/files?type=video`,
     icon: Film,
+    iconBgClass: 'bg-indigo-500/10 dark:bg-indigo-400/15',
+    iconColorClass: 'text-indigo-600 dark:text-indigo-400',
   },
   {
     title: t('category.audio'),
     href: `/w/${slug}/files?type=audio`,
     icon: Music,
+    iconBgClass: 'bg-amber-500/10 dark:bg-amber-400/15',
+    iconColorClass: 'text-amber-600 dark:text-amber-400',
   },
   {
     title: t('category.other'),
     href: `/w/${slug}/files?type=other`,
     icon: Archive,
+    iconBgClass: 'bg-slate-500/10 dark:bg-slate-400/15',
+    iconColorClass: 'text-slate-600 dark:text-slate-300',
   },
 ]
 
-/** 自上而下的紫系渐变，与 sidebar-primary 图标、存储图表面积色一致 */
 export function CategoryShortcutLink({
   title,
   href,
   icon: Icon,
+  iconBgClass,
+  iconColorClass,
   className,
 }: CategoryShortcut & { className?: string }) {
   return (
     <Link
       to={href}
       className={cn(
-        'group relative flex h-36 min-h-0 w-full min-w-0 overflow-hidden rounded-2xl border border-sidebar-primary/15 bg-linear-to-b from-sidebar-primary/22 via-sidebar-primary/8 to-background text-foreground shadow-sm transition-[box-shadow,border-color] dark:border-sidebar-primary/25 dark:from-sidebar-primary/30 dark:via-sidebar-primary/12 dark:to-background sm:h-40',
-        'hover:border-sidebar-primary/25 hover:shadow-md',
+        'group flex h-16 w-full min-w-0 items-center justify-between gap-2.5 rounded-xl border border-border bg-card px-3.5 text-foreground shadow-2xs transition-[background-color,border-color,box-shadow] duration-150',
+        'hover:border-foreground/15 hover:bg-muted/45 hover:shadow-xs',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none',
         className
       )}
     >
-      <span className='relative z-10 flex max-w-[78%] items-start gap-0.5 px-3 pt-3 text-sm font-semibold tracking-tight sm:px-4 sm:pt-4'>
-        {title}
-        <ChevronRight
-          className='text-muted-foreground mt-0.5 size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 sm:size-4'
+      <div className='flex min-w-0 items-center gap-3'>
+        <span
+          className={cn(
+            'flex size-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 group-hover:scale-[1.03]',
+            iconBgClass
+          )}
           aria-hidden
-        />
-      </span>
-      <Icon
-        className='pointer-events-none absolute right-3 bottom-0 size-24 shrink-0 translate-y-4 rotate-6 text-sidebar-primary/35 transition-transform group-hover:scale-[1.02] sm:right-6 sm:translate-y-5 sm:size-28 sm:rotate-7'
-        strokeWidth={1.1}
+        >
+          <Icon className={cn('size-[17px]', iconColorClass)} strokeWidth={1.8} />
+        </span>
+        <span className='truncate text-[13px] font-medium text-foreground'>
+          {title}
+        </span>
+      </div>
+      <ChevronRight
+        className='text-muted-foreground/55 size-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground/75'
+        strokeWidth={1.8}
         aria-hidden
       />
     </Link>

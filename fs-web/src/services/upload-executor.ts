@@ -13,6 +13,7 @@ interface UploadTaskContext {
   totalChunks: number
   chunkSize: number
   uploadedChunks: Set<number>
+  inFlightBytes: Map<number, number>
   isPaused: boolean
   isCancelled: boolean
   activeUploads: Map<number, AbortController>
@@ -102,6 +103,7 @@ class UploadExecutor {
       totalChunks,
       chunkSize: taskChunkSize,
       uploadedChunks: new Set(),
+      inFlightBytes: new Map(),
       isPaused: false,
       isCancelled: false,
       activeUploads: new Map(),
@@ -167,6 +169,12 @@ class UploadExecutor {
     const context = this.taskContexts.get(taskId)
     if (!context) return
     context.isPaused = true
+    // 立即中止在途分片请求并清零在途字节，避免暂停后后台继续上传
+    context.activeUploads.forEach((controller) => {
+      controller.abort()
+    })
+    context.activeUploads.clear()
+    context.inFlightBytes.clear()
   }
 
   public async resume(taskId: string): Promise<void> {
@@ -249,7 +257,7 @@ class UploadExecutor {
   private notifyProgress(taskId: string, context: UploadTaskContext): void {
     if (!this.callbacks?.onProgress) return
 
-    const { file, totalChunks, uploadedChunks, chunkSize } = context
+    const { file, totalChunks, uploadedChunks, inFlightBytes, chunkSize } = context
 
     let uploadedBytes = 0
     uploadedChunks.forEach((chunkIndex) => {
@@ -257,6 +265,16 @@ class UploadExecutor {
       const end = Math.min(start + chunkSize, file.size)
       uploadedBytes += end - start
     })
+
+    inFlightBytes.forEach((loaded, chunkIndex) => {
+      if (!uploadedChunks.has(chunkIndex)) {
+        const start = chunkIndex * chunkSize
+        const chunkLen = Math.min(start + chunkSize, file.size) - start
+        uploadedBytes += Math.min(loaded, chunkLen)
+      }
+    })
+
+    uploadedBytes = Math.min(uploadedBytes, file.size)
 
     this.callbacks.onProgress(taskId, {
       uploadedBytes,
@@ -351,18 +369,26 @@ class UploadExecutor {
           taskId,
           chunkIndex,
           chunkMd5,
-          abortController.signal
+          abortController.signal,
+          (loaded) => {
+            if (!context.isPaused && !context.isCancelled) {
+              context.inFlightBytes.set(chunkIndex, loaded)
+              this.notifyProgress(taskId, context)
+            }
+          }
         )
 
         context.activeUploads.delete(chunkIndex)
+        context.inFlightBytes.delete(chunkIndex)
         context.retryCount.delete(chunkIndex)
 
         return { chunkIndex, success: true }
       } catch (error) {
         context.activeUploads.delete(chunkIndex)
+        context.inFlightBytes.delete(chunkIndex)
 
-        if (context.isCancelled) {
-          return { chunkIndex, success: false, error: '任务已取消' }
+        if (context.isCancelled || context.isPaused) {
+          return { chunkIndex, success: false, error: '任务已暂停或取消' }
         }
 
         retryCount += 1

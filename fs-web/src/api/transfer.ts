@@ -43,7 +43,8 @@ export function uploadChunk(
   taskId: string,
   chunkIndex: number,
   chunkMd5: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onUploadProgress?: (loadedBytes: number) => void
 ) {
   const formData = new FormData()
   formData.append('file', file)
@@ -57,6 +58,13 @@ export function uploadChunk(
       'Content-Type': 'multipart/form-data',
     },
     signal,
+    onUploadProgress: onUploadProgress
+      ? (evt: { loaded?: number }) => {
+          if (typeof evt.loaded === 'number') {
+            onUploadProgress(evt.loaded)
+          }
+        }
+      : undefined,
   })
 }
 

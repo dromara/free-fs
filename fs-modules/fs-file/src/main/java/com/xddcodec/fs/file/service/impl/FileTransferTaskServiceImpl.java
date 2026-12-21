@@ -487,18 +487,20 @@ public class FileTransferTaskServiceImpl extends ServiceImpl<FileTransferTaskMap
         String taskId = cmd.getTaskId();
         Integer chunkIndex = cmd.getChunkIndex();
         getAuthorizedTask(taskId);
-        // 异步上传分片
-        CompletableFuture.runAsync(() -> {
-            try {
-                doUploadChunk(fileBytes, cmd);
-
-                // 检查是否所有分片都已上传完成
-                checkAndAutoMerge(taskId);
-            } catch (Exception e) {
-                log.error("分片上传失败: taskId={}, chunkIndex={}", taskId, cmd.getChunkIndex(), e);
-                exceptionHandler.handleChunkUploadFailed(taskId, chunkIndex, e.getMessage(), e);
-            }
-        }, chunkUploadExecutor);
+        // 在 JDK 21 虚拟线程下同步执行分片写入与校验，形成天然背压：
+        // 1) 避免大文件瞬时把所有分片 byte[] 压入线程池队列导致 OOM；
+        // 2) 分片写入存储失败时立即返回非 200，让前端精准重试而不是永久卡在 merging。
+        try {
+            doUploadChunk(fileBytes, cmd);
+            checkAndAutoMerge(taskId);
+        } catch (BusinessException e) {
+            log.warn("分片上传业务校验失败: taskId={}, chunkIndex={}, msg={}", taskId, chunkIndex, e.getMessage());
+            throw e;
+        } catch (Exception e) {
+            log.error("分片上传失败: taskId={}, chunkIndex={}", taskId, chunkIndex, e);
+            throw new StorageOperationException(
+                    "分片 " + chunkIndex + " 上传失败: " + e.getMessage(), e);
+        }
     }
 
     /**
@@ -579,10 +581,18 @@ public class FileTransferTaskServiceImpl extends ServiceImpl<FileTransferTaskMap
         if (!TransferTaskStatus.uploading.equals(task.getStatus())) {
             throw new BusinessException(I18nUtils.getMessage("task.status.incorrect.expected", new Object[]{task.getStatus()}));
         }
-        // 检查分片是否已存在（避免重复上传）
+        // 检查分片是否已存在（避免重复上传与重复计入字节数）
         if (cacheManager.isChunkTransferred(taskId, chunkIndex)) {
             log.info("分片已存在，跳过上传: taskId={}, chunkIndex={}", taskId, chunkIndex);
             return;
+        }
+
+        // 校验分片 MD5，拦截网络传输损坏的分片以便前端触发重试
+        if (StringUtils.isNotBlank(cmd.getChunkMd5())) {
+            String actualMd5 = cn.hutool.crypto.digest.DigestUtil.md5Hex(fileBytes);
+            if (!actualMd5.equalsIgnoreCase(cmd.getChunkMd5().trim())) {
+                throw new BusinessException("分片 " + chunkIndex + " MD5 校验失败，请重试");
+            }
         }
 
         IStorageOperationService storageService =
@@ -600,11 +610,14 @@ public class FileTransferTaskServiceImpl extends ServiceImpl<FileTransferTaskMap
         cacheManager.addTransferredChunk(taskId, chunkIndex, eTag);
         cacheManager.recordTransferredBytes(taskId, fileBytes.length);
 
-        // 推送进度事件
+        // 推送进度事件（上限钳制到 fileSize，避免重试/并发导致进度超 100%）
         Integer uploadedChunks = cacheManager.getTransferredChunks(taskId);
-        long uploadedBytes = cacheManager.getTransferredBytes(taskId);
+        long rawUploadedBytes = cacheManager.getTransferredBytes(taskId);
+        long safeUploadedBytes = task.getFileSize() != null
+                ? Math.min(rawUploadedBytes, task.getFileSize())
+                : rawUploadedBytes;
         transferSseService.sendProgressEvent(task.getUserId(), taskId,
-                uploadedBytes, task.getFileSize(), uploadedChunks, task.getTotalChunks());
+                safeUploadedBytes, task.getFileSize(), uploadedChunks, task.getTotalChunks());
 
         log.info("分片上传成功: taskId={}, chunkIndex={}, progress={}/{}",
                 taskId, chunkIndex, uploadedChunks, task.getTotalChunks());

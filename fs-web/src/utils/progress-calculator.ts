@@ -43,7 +43,7 @@ export class SlidingWindowSpeed {
     const first = this.samples[0]
     const last = this.samples[this.samples.length - 1]
     const timeDiff = (last.timestamp - first.timestamp) / 1000
-    const bytesDiff = last.bytes - first.bytes
+    const bytesDiff = Math.max(0, last.bytes - first.bytes)
 
     return timeDiff > 0 ? bytesDiff / timeDiff : 0
   }
@@ -78,11 +78,16 @@ export class ProgressCalculator {
       this.tasks.set(taskId, taskData)
     }
 
-    taskData.uploadedBytes = uploadedBytes
+    // 忽略乱序/滞后的回退字节数（例如多路 SSE 与本地进度交错时）
+    const safeBytes = Math.min(totalBytes, Math.max(taskData.uploadedBytes, uploadedBytes))
+    taskData.uploadedBytes = safeBytes
     taskData.totalBytes = totalBytes
-    taskData.speedCalculator.addSample(uploadedBytes)
+    taskData.speedCalculator.addSample(safeBytes)
 
-    if (now - taskData.lastUpdateTime < this.throttleInterval) {
+    // 首次更新或达到 100% 时立即放行，防止节流吞掉最终 100% 状态
+    const isCompleted = totalBytes > 0 && safeBytes >= totalBytes
+    const isFirstUpdate = taskData.lastUpdateTime === 0
+    if (!isCompleted && !isFirstUpdate && now - taskData.lastUpdateTime < this.throttleInterval) {
       return false
     }
 

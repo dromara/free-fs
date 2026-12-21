@@ -223,10 +223,17 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     const task = tasks.get(taskId)
     if (task) {
       get().transitionTo(taskId, 'failed')
-      const updatedTask = tasks.get(taskId)
+      // 重新读取最新 tasks，避免用 transitionTo 之前的旧快照把 failed 覆盖回 uploading
+      const latestTasks = get().tasks
+      const updatedTask = latestTasks.get(taskId)
       if (updatedTask) {
-        const newTasks = new Map(tasks)
-        newTasks.set(taskId, { ...updatedTask, errorMessage })
+        const newTasks = new Map(latestTasks)
+        newTasks.set(taskId, {
+          ...updatedTask,
+          status: 'failed',
+          errorMessage,
+          updatedAt: Date.now(),
+        })
         set({ tasks: newTasks })
       }
 
@@ -404,6 +411,9 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       // 确保 taskVOs 是数组
       const taskList = Array.isArray(taskVOs) ? taskVOs : []
 
+      const newlyCompletedTasks: TransferTask[] = []
+      const { completedActionsTriggered } = get()
+
       taskList.forEach((vo) => {
         const existingTask = newTasks.get(vo.taskId)
         const newTask = convertVOToTask(vo)
@@ -433,11 +443,36 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
             newTask.status === 'cancelled'
           ) {
             newTasks.set(vo.taskId, newTask)
+            if (
+              newTask.status === 'completed' &&
+              existingTask.status !== 'completed' &&
+              !completedActionsTriggered.has(vo.taskId)
+            ) {
+              newlyCompletedTasks.push(newTask)
+            }
           } else {
+            const safeBytes = Math.max(
+              existingTask.uploadedBytes,
+              newTask.uploadedBytes
+            )
+            const safeProgress =
+              existingTask.fileSize > 0
+                ? Math.min(
+                    100,
+                    Math.max(
+                      existingTask.progress,
+                      Math.round((safeBytes / existingTask.fileSize) * 100)
+                    )
+                  )
+                : existingTask.progress
             newTasks.set(vo.taskId, {
               ...existingTask,
-              uploadedBytes: newTask.uploadedBytes,
-              uploadedChunks: newTask.uploadedChunks,
+              uploadedBytes: safeBytes,
+              progress: safeProgress,
+              uploadedChunks: Math.max(
+                existingTask.uploadedChunks ?? 0,
+                newTask.uploadedChunks ?? 0
+              ),
               totalChunks: newTask.totalChunks,
             })
           }
@@ -453,6 +488,11 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       })
 
       set({ tasks: newTasks })
+
+      // 轮询兜底感知到完成时（如 SSE 断连期间），同样触发完成通知与文件列表刷新
+      newlyCompletedTasks.forEach((completedTask) => {
+        get().triggerCompletedActions(completedTask)
+      })
     } catch (error) {
       console.error('同步传输任务失败:', error)
       // 静默失败，不抛出错误

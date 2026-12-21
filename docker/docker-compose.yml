@@ -1,54 +1,85 @@
-version: '3.8'
-
 services:
-  # MySQL 数据库
   free-fs-mysql:
     image: mysql:8.0
     container_name: free-fs-mysql
-    restart: always
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: free-fs
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-freefs_root_change_me}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-free-fs}
       TZ: Asia/Shanghai
     ports:
-      - "3306:3306"
+      - "${MYSQL_PORT:-3306}:3306"
     volumes:
-      # 数据持久化，防止容器删了数据库就没了
-      - ./docker/mysql/data:/var/lib/mysql
-      # 关键：自动执行初始化 SQL（根据你的截图路径映射）
-      - ./_sql/mysql/free-fs.sql:/docker-entrypoint-initdb.d/free-fs.sql
+      - mysql_data:/var/lib/mysql
+      - ../_sql/mysql/free-fs.sql:/docker-entrypoint-initdb.d/free-fs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
-  # Redis 缓存
   free-fs-redis:
-    image: redis:7.0
+    image: redis:7.2-alpine
     container_name: free-fs-redis
-    restart: always
-    command: redis-server --requirepass 123456
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD:-freefs_redis_change_me} --appendonly yes
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
-  # free-fs 服务
   free-fs-server:
     build:
-      context: .
+      context: ..
       dockerfile: docker/Dockerfile
     container_name: free-fs-server
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - free-fs-mysql
-      - free-fs-redis
+      free-fs-mysql:
+        condition: service_healthy
+      free-fs-redis:
+        condition: service_healthy
     ports:
-      - "8080:8080"
+      - "${SERVER_PORT:-8080}:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      # 直接通过服务名连接，内部网络互通
-      - SPRING_DATASOURCE_URL=jdbc:mysql://free-fs-mysql:3306/free-fs?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-      - SPRING_DATA_REDIS_HOST=free-fs-redis
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://free-fs-mysql:3306/${MYSQL_DATABASE:-free-fs}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-freefs_root_change_me}
+      SPRING_DATA_REDIS_HOST: free-fs-redis
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-freefs_redis_change_me}
+      SA_TOKEN_JWT_SECRET: ${SA_TOKEN_JWT_SECRET:-free-fs-docker-jwt-secret-please-change}
+      FS_CORS_ALLOWED_ORIGINS: ${FS_CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:80,http://127.0.0.1}
+      FS_FRONTEND_DOMAIN: ${FS_FRONTEND_DOMAIN:-http://localhost}
     volumes:
-      - ./logs:/logs
-      - ./tmp:/tmp
-      # 映射你的 D 盘上传目录
-      - D:/insentek/upload:/data/upload
+      - server_logs:/logs
+      - server_tmp:/tmp
+      - upload_data:/data/upload
+
+  free-fs-web:
+    build:
+      context: ../fs-web
+      dockerfile: docker/Dockerfile
+    container_name: free-fs-web
+    restart: unless-stopped
+    depends_on:
+      - free-fs-server
+    ports:
+      - "${WEB_PORT:-80}:80"
+    environment:
+      API_BASE_URL: http://free-fs-server:8080
+
+volumes:
+  mysql_data:
+  redis_data:
+  server_logs:
+  server_tmp:
+  upload_data:
 
 networks:
   default:

@@ -54,12 +54,12 @@ spring:
     # 开关
     enable: true
     #smtp服务主机  qq邮箱则为smtp.qq.com
-    host: smtp.qq.com
+    host: ${MAIL_HOST:smtp.qq.com}
     #编码集
     default-encoding: UTF-8
     #发送邮件的账户
-    username: 3128788868@qq.com
-    form: Free-Fs <3128788868@qq.com>
+    username: ${MAIL_USERNAME:}
+    form: ${MAIL_FROM:Free-Fs <noreply@example.com>}
     #授权码
     password: ${MAIL_PASSWORD:}
     properties:
@@ -161,8 +161,8 @@ sa-token:
     http-only: true
     secure: ${AUTH_COOKIE_SECURE:false}
     same-site: ${AUTH_COOKIE_SAME_SITE:Strict}
-  # jwt秘钥
-  jwt-secret-key: asdasdasifhueuiwyurfewbfjsdafjk
+  # jwt秘钥（生产环境务必通过环境变量 SA_TOKEN_JWT_SECRET 覆盖）
+  jwt-secret-key: ${SA_TOKEN_JWT_SECRET:free-fs-dev-jwt-secret-please-change-in-prod}
 
 --- #接口文档 配置
 springdoc:

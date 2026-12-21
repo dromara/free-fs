@@ -31,11 +31,9 @@
 
 [GitHub：https://github.com/dromara/free-fs](https://github.com/dromara/free-fs)
 
-## 前端仓库
+## 前端工程
 
-### 🚀 推荐仓库 (最新)
-
-[![Free FS/free-fs-frontend](https://gitee.com/xddcode/free-fs-frontend/widgets/widget_card.svg?colors=393222,ebdfc1,fffae5,d8ca9f,393222,a28b40)](https://gitee.com/xddcode/free-fs-frontend.git)
+前端已正式合并至本仓库的 [`fs-web/`](./fs-web) 目录（基于 React 19 + Vite 8 + Tailwind CSS 4 + TypeScript），支持前后端一体化开发与 Docker Compose 一键部署。原独立仓库 `free-fs-frontend` 后续将归档。
 
 ---
 
@@ -199,6 +197,7 @@ mvn spring-boot:run
 
 ```
 free-fs/
+├── fs-web/                      # 前端工程（React 19 + Vite 8 + Tailwind CSS 4）
 ├── fs-admin/                    # Web 管理模块
 ├── fs-dependencies/             # 依赖版本管理（BOM）
 ├── fs-framework/                # 框架层

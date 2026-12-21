@@ -1,10 +1,10 @@
 spring:
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:mysql://127.0.0.1:3306/free-fs?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai
-    username: root
-    password: root
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3306/free-fs?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:com.mysql.cj.jdbc.Driver}
     # postgresql数据库配置
 #    url: jdbc:postgresql://127.0.0.1:5432/free-fs?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true&stringtype=unspecified
 #    username: postgres
@@ -30,10 +30,10 @@ spring:
       keepaliveTime: 30000
   data:
     redis:
-      host: 127.0.0.1
-      port: 6379
-      password:
-      database: 0
+      host: ${SPRING_DATA_REDIS_HOST:127.0.0.1}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+      database: ${SPRING_DATA_REDIS_DATABASE:0}
       # 连接超时时间
       timeout: 10s
       lettuce:
@@ -62,7 +62,7 @@ fs:
   # 预览配置
   preview:
     # 预览文件流处理地址，默认是本服务地址,端口号
-    stream-api: http://localhost:8080/api/file/stream/preview
+    stream-api: ${FS_PREVIEW_STREAM_API:http://localhost:8080/api/file/stream/preview}
     # 预览文件最大大小（字节），默认500MB
     max-file-size: 524288000
     # 单次Range请求最大大小（字节），默认10MB
@@ -79,7 +79,7 @@ fs:
       # Linux: /usr/lib/libreoffice
       # Windows: C:/Program Files/LibreOffice
       # Mac: /Applications/LibreOffice.app/Contents
-      office-home: C:/Program Files/LibreOffice
+      office-home: ${LIBREOFFICE_HOME:/usr/lib/libreoffice}
       task-execution-timeout: 300000
       task-queue-timeout: 30000
       max-tasks-per-process: 200
@@ -88,8 +88,8 @@ fs:
   # 本地存储配置（默认）
   storage:
     local:
-      base-path: /data/upload
-      base-url: http://localhost:8080/files
+      base-path: ${FS_STORAGE_LOCAL_PATH:/data/upload}
+      base-url: ${FS_STORAGE_LOCAL_URL:http://localhost:8080/files}
 
 mybatis-flex:
   # sql审计

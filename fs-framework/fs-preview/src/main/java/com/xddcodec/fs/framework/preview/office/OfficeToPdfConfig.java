@@ -79,4 +79,23 @@ public class OfficeToPdfConfig {
      * 转换缓存目录
      */
     private String cachePath = "/tmp/office-convert";
+
+    /**
+     * Office 转 PDF 引擎类型：
+     * <ul>
+     *   <li>{@code local}（默认）：调用本机 LibreOffice</li>
+     *   <li>{@code gotenberg}：调用容器化 Gotenberg HTTP 服务，无需在宿主机安装 LibreOffice</li>
+     * </ul>
+     */
+    private String converterType = "local";
+
+    /**
+     * Gotenberg 服务地址（converter-type=gotenberg 时生效）
+     */
+    private String gotenbergUrl = "http://localhost:3000";
+
+    /**
+     * Gotenberg 请求超时（毫秒）
+     */
+    private Long gotenbergTimeout = 120000L;
 }

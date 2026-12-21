@@ -3,7 +3,6 @@ package com.xddcodec.fs.framework.preview.strategy.impl;
 
 import com.xddcodec.fs.framework.common.enums.FileTypeEnum;
 import com.xddcodec.fs.framework.preview.converter.IConverter;
-import com.xddcodec.fs.framework.preview.converter.impl.OfficeToPdfConverter;
 import com.xddcodec.fs.framework.preview.core.PreviewContext;
 import com.xddcodec.fs.framework.preview.strategy.AbstractPreviewStrategy;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +13,7 @@ import org.springframework.ui.Model;
 @RequiredArgsConstructor
 public class OfficePreviewStrategy extends AbstractPreviewStrategy {
 
-    private final OfficeToPdfConverter officeToPdfConverter;
+    private final IConverter officeToPdfConverter;
 
     @Override
     public boolean support(FileTypeEnum fileType) {

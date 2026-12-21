@@ -33,6 +33,11 @@ services:
       timeout: 5s
       retries: 10
 
+  free-fs-gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: free-fs-gotenberg
+    restart: unless-stopped
+
   free-fs-server:
     build:
       context: ..
@@ -44,6 +49,8 @@ services:
         condition: service_healthy
       free-fs-redis:
         condition: service_healthy
+      free-fs-gotenberg:
+        condition: service_started
     ports:
       - "${SERVER_PORT:-8080}:8080"
     environment:
@@ -56,6 +63,8 @@ services:
       SA_TOKEN_JWT_SECRET: ${SA_TOKEN_JWT_SECRET:-free-fs-docker-jwt-secret-please-change}
       FS_CORS_ALLOWED_ORIGINS: ${FS_CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:80,http://127.0.0.1}
       FS_FRONTEND_DOMAIN: ${FS_FRONTEND_DOMAIN:-http://localhost}
+      FS_PREVIEW_OFFICE_CONVERTER_TYPE: ${FS_PREVIEW_OFFICE_CONVERTER_TYPE:-gotenberg}
+      FS_PREVIEW_OFFICE_GOTENBERG_URL: ${FS_PREVIEW_OFFICE_GOTENBERG_URL:-http://free-fs-gotenberg:3000}
     volumes:
       - server_logs:/logs
       - server_tmp:/tmp

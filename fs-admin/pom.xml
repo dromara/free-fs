@@ -36,6 +36,10 @@
             <groupId>com.xddcodec.fs</groupId>
             <artifactId>fs-file</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.xddcodec.fs</groupId>
+            <artifactId>fs-webdav</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>com.zaxxer</groupId>

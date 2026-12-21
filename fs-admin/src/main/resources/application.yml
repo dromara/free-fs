@@ -172,3 +172,9 @@ springdoc:
 fs:
   cors:
     allowed-origins: ${FS_CORS_ALLOWED_ORIGINS:http://localhost,http://127.0.0.1,http://localhost:5173,http://127.0.0.1:5173}
+  preview:
+    office:
+      enabled: ${FS_PREVIEW_OFFICE_ENABLED:true}
+      # local（本机 LibreOffice）或 gotenberg（Docker 容器化转换服务）
+      converter-type: ${FS_PREVIEW_OFFICE_CONVERTER_TYPE:local}
+      gotenberg-url: ${FS_PREVIEW_OFFICE_GOTENBERG_URL:http://localhost:3000}

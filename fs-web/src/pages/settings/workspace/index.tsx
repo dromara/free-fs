@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
+import { copyTextToClipboard } from '@/utils/copy-to-clipboard'
 import { workspaceApi } from '@/api/workspace'
 import { useWorkspaceStore } from '@/store/workspace'
 import { useAuth } from '@/contexts/auth-context'
@@ -40,8 +42,24 @@ export function SettingsWorkspace() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteConfirmText, setDeleteConfirmText] = useState('')
+  const [copiedDav, setCopiedDav] = useState(false)
 
   const isOwner = currentWorkspace?.ownerId === user?.id
+  const webdavUrl = currentWorkspace
+    ? `${window.location.origin}/dav/${currentWorkspace.slug}/`
+    : ''
+
+  const handleCopyWebdavUrl = async () => {
+    if (!webdavUrl) return
+    try {
+      await copyTextToClipboard(webdavUrl)
+      setCopiedDav(true)
+      toast.success('WebDAV 挂载地址已复制')
+      setTimeout(() => setCopiedDav(false), 2000)
+    } catch {
+      toast.error('复制失败，请手动复制')
+    }
+  }
 
   useEffect(() => {
     if (currentWorkspace) {
@@ -181,6 +199,51 @@ export function SettingsWorkspace() {
                 rows={4}
                 className='min-h-[100px] resize-y'
               />
+            </SettingsBlock>
+          </div>
+        </section>
+
+        {/* WebDAV 挂载接入 */}
+        <section className='min-w-0'>
+          <div className='border-b border-border pb-2'>
+            <h3 className='text-xl font-semibold tracking-tight'>
+              WebDAV 挂载接入
+            </h3>
+          </div>
+          <div className='pt-5'>
+            <SettingsBlock
+              className='py-0'
+              label='工作空间 WebDAV 地址'
+              description='支持 macOS 访达（⌘K）、Windows 映射网络驱动器、RaiDrive、Cyberduck 等标准 WebDAV 客户端直连挂载。'
+            >
+              <div className='flex max-w-xl items-center gap-2'>
+                <Input
+                  value={webdavUrl}
+                  readOnly
+                  className='font-mono text-xs bg-muted/40'
+                />
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='h-9 shrink-0 gap-1.5 rounded-lg px-3'
+                  onClick={() => void handleCopyWebdavUrl()}
+                >
+                  {copiedDav ? (
+                    <Check className='size-3.5 text-emerald-600' />
+                  ) : (
+                    <Copy className='size-3.5' />
+                  )}
+                  {copiedDav ? '已复制' : '复制地址'}
+                </Button>
+              </div>
+              <p className='pt-2 text-xs text-muted-foreground'>
+                认证方式：HTTP Basic Auth，账号请使用当前登录用户名（
+                <span className='font-mono text-foreground'>
+                  {user?.username || user?.email || '当前账号'}
+                </span>
+                ）或邮箱，密码为当前账户密码。
+              </p>
             </SettingsBlock>
           </div>
         </section>

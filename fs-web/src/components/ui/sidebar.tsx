@@ -24,7 +24,7 @@ import {
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state'
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = '16rem'
+const SIDEBAR_WIDTH = '14.5rem'
 const SIDEBAR_WIDTH_MOBILE = '18rem'
 const SIDEBAR_WIDTH_ICON = '5.5rem'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
@@ -423,7 +423,7 @@ function SidebarGroupLabel({
       data-slot='sidebar-group-label'
       data-sidebar='group-label'
       className={cn(
-        'mt-2 mb-1 flex h-8 shrink-0 items-center rounded-md px-4 text-[11px] font-medium text-sidebar-foreground/50 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
+        'mt-3 mb-0.5 flex h-7 shrink-0 items-center rounded-md px-2.5 text-xs font-medium text-sidebar-foreground/60 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
         'group-data-[collapsible=icon]:hidden',
         className
       )}
@@ -475,7 +475,7 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<'ul'>) {
       data-slot='sidebar-menu'
       data-sidebar='menu'
       className={cn(
-        'flex w-full min-w-0 flex-col gap-1.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2',
+        'flex w-full min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2',
         className
       )}
       {...props}
@@ -498,7 +498,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button flex w-full items-center gap-3.5 overflow-hidden rounded-lg px-3 py-2 text-start text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding,background-color,color] text-sidebar-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 active:bg-accent active:text-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-primary data-[active=true]:font-semibold data-[active=true]:hover:bg-sidebar-accent data-[active=true]:hover:text-sidebar-primary data-[state=open]:hover:bg-accent data-[state=open]:hover:text-foreground group-data-[collapsible=icon]:min-h-16! group-data-[collapsible=icon]:h-auto! group-data-[collapsible=icon]:max-h-[4.75rem]! group-data-[collapsible=icon]:flex-col! group-data-[collapsible=icon]:w-16! group-data-[collapsible=icon]:p-2! group-data-[collapsible=icon]:gap-1! group-data-[collapsible=icon]:py-1.5! group-data-[collapsible=icon]:text-xs! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:data-[active=true]:bg-sidebar-accent group-data-[collapsible=icon]:data-[active=true]:text-sidebar-primary [&_.sidebar-nav-label]:min-w-0 [&_.sidebar-nav-label]:truncate group-data-[collapsible=icon]:[&_.sidebar-nav-label]:!whitespace-normal group-data-[collapsible=icon]:[&_.sidebar-nav-label]:!overflow-hidden group-data-[collapsible=icon]:[&_.sidebar-nav-label]:line-clamp-2 group-data-[collapsible=icon]:[&_.sidebar-nav-label]:break-words group-data-[collapsible=icon]:[&_.sidebar-nav-label]:text-center group-data-[collapsible=icon]:[&_.sidebar-nav-label]:leading-tight group-data-[collapsible=icon]:[&_.sidebar-nav-label]:text-[11px] group-data-[collapsible=icon]:[&_.sidebar-nav-label]:font-normal [&>svg]:size-5 [&>svg]:shrink-0 group-data-[collapsible=icon]:[&>svg]:size-6',
+  'peer/menu-button flex w-full items-center gap-2.5 overflow-hidden rounded-[var(--radius)] px-2.5 py-1.5 text-start text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding,background-color,color] duration-[var(--transition-duration)] text-sidebar-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 active:bg-accent active:text-foreground disabled:pointer-events-none disabled:opacity-40 group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-40 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-primary data-[active=true]:font-semibold data-[active=true]:hover:bg-sidebar-accent data-[active=true]:hover:text-sidebar-primary data-[state=open]:hover:bg-accent data-[state=open]:hover:text-foreground group-data-[collapsible=icon]:min-h-16! group-data-[collapsible=icon]:h-auto! group-data-[collapsible=icon]:max-h-[4.75rem]! group-data-[collapsible=icon]:flex-col! group-data-[collapsible=icon]:w-16! group-data-[collapsible=icon]:p-2! group-data-[collapsible=icon]:gap-1! group-data-[collapsible=icon]:py-1.5! group-data-[collapsible=icon]:text-xs! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:data-[active=true]:bg-sidebar-accent group-data-[collapsible=icon]:data-[active=true]:text-sidebar-primary [&_.sidebar-nav-label]:min-w-0 [&_.sidebar-nav-label]:truncate group-data-[collapsible=icon]:[&_.sidebar-nav-label]:!whitespace-normal group-data-[collapsible=icon]:[&_.sidebar-nav-label]:!overflow-hidden group-data-[collapsible=icon]:[&_.sidebar-nav-label]:line-clamp-2 group-data-[collapsible=icon]:[&_.sidebar-nav-label]:break-words group-data-[collapsible=icon]:[&_.sidebar-nav-label]:text-center group-data-[collapsible=icon]:[&_.sidebar-nav-label]:leading-tight group-data-[collapsible=icon]:[&_.sidebar-nav-label]:text-[11px] group-data-[collapsible=icon]:[&_.sidebar-nav-label]:font-normal [&>svg]:size-4 [&>svg]:shrink-0 group-data-[collapsible=icon]:[&>svg]:size-5',
   {
     variants: {
       variant: {
@@ -507,9 +507,9 @@ const sidebarMenuButtonVariants = cva(
           'bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-accent hover:text-foreground',
       },
       size: {
-        default: 'h-10 text-sm',
-        sm: 'h-9 text-xs',
-        lg: 'h-12 text-sm group-data-[collapsible=icon]:p-0!',
+        default: 'h-8 text-sm',
+        sm: 'h-7 text-[13px]',
+        lg: 'h-10 text-sm group-data-[collapsible=icon]:p-0!',
       },
     },
     defaultVariants: {

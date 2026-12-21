@@ -47,7 +47,7 @@ function NavItemIcon({
 }) {
   return (
     <Icon
-      size={19}
+      size={16}
       trigger='parent'
       className={cn(
         'shrink-0 transition-colors',
@@ -278,9 +278,14 @@ function SidebarMenuCollapsedDropdown({
 }
 
 function checkIsActive(href: string, item: NavItem, mainNav = false) {
+  if (href === item.url) return true
+  const [hrefPath, hrefQuery] = href.split('?')
+  // 带 ?view= 的特殊文件视图（收藏、最近使用、分享、收集、回收站）不重复点亮“全部文件”
+  if (item.url === '/files' && hrefQuery && /(^|&)view=/.test(hrefQuery)) {
+    return false
+  }
   return (
-    href === item.url ||
-    href.split('?')[0] === item.url ||
+    hrefPath === item.url ||
     !!item?.items?.filter((i) => i.url === href).length ||
     (mainNav &&
       href.split('/')[1] !== '' &&

@@ -30,8 +30,8 @@ if (-not $FrontendOnly) {
         Write-Error "未检测到 Maven，请先安装 Maven 3.8+。"
     }
 
-    Write-Host "[1/2] 正在新窗口启动后端服务 (profile=$Profile, port=8080)..." -ForegroundColor Green
-    $backendCmd = "Set-Location '$RootDir'; mvn -pl fs-admin -am spring-boot:run -Dspring-boot.run.profiles=$Profile"
+    Write-Host "[1/2] 正在新窗口编译并启动后端服务 (profile=$Profile, port=8080)..." -ForegroundColor Green
+    $backendCmd = "Set-Location '$RootDir'; mvn -DskipTests install -pl fs-admin -am; if (`$LASTEXITCODE -eq 0) { mvn -f fs-admin/pom.xml spring-boot:run -Dspring-boot.run.profiles=$Profile }"
     Start-Process powershell -ArgumentList "-NoExit", "-Command", $backendCmd
 }
 

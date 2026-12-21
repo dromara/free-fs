@@ -38,8 +38,8 @@ if [[ "$MODE" == "all" || "$MODE" == "backend" ]]; then
   command -v java >/dev/null 2>&1 || { echo "错误: 未检测到 JDK 21+"; exit 1; }
   command -v mvn  >/dev/null 2>&1 || { echo "错误: 未检测到 Maven 3.8+"; exit 1; }
 
-  echo "[1/2] 启动后端服务 (profile=${PROFILE}, port=8080)..."
-  (cd "$ROOT_DIR" && mvn -pl fs-admin -am spring-boot:run -Dspring-boot.run.profiles="${PROFILE}") &
+  echo "[1/2] 编译并启动后端服务 (profile=${PROFILE}, port=8080)..."
+  (cd "$ROOT_DIR" && mvn -DskipTests install -pl fs-admin -am && mvn -f fs-admin/pom.xml spring-boot:run -Dspring-boot.run.profiles="${PROFILE}") &
   PIDS+=($!)
 fi
 

@@ -44,9 +44,9 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
   return (
     <header
       className={cn(
-        'z-40 h-12 border-b border-border/70 bg-background/85 backdrop-blur-md transition-colors',
+        'z-40 h-14 bg-background/80 backdrop-blur-md transition-colors',
         fixed && 'header-fixed peer/header sticky top-0 w-[inherit]',
-        offset > 8 && fixed && 'border-border bg-background/95',
+        offset > 8 && fixed && 'border-b border-border/60 bg-background/95',
         className
       )}
       {...props}

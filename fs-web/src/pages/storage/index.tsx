@@ -2,8 +2,7 @@ import { type ChangeEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { RefreshCw } from 'lucide-react'
-import { PlusSquare, Search } from 'kubai-icons-react/duotone'
+import { Plus, RefreshCw, Search } from 'lucide-react'
 import { getUserStorageSettings } from '@/api/storage'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -65,12 +64,12 @@ export default function StoragePage() {
   return (
     <div className='flex h-full flex-col'>
       {/* 顶部工具栏 */}
-      <div className='flex items-center gap-4 border-b border-border/70 px-6 py-3.5'>
+      <div className='flex items-center gap-4 px-6 pt-4 pb-2'>
         <SidebarTrigger className='md:hidden' />
 
         {/* 标题 */}
         <div className='min-w-0 flex-1'>
-          <h2 className='text-[16px] font-semibold tracking-[-0.015em]'>
+          <h2 className='text-xl font-semibold tracking-tight text-foreground'>
             {t('page.title')}
           </h2>
         </div>
@@ -78,14 +77,10 @@ export default function StoragePage() {
         {/* 右侧工具栏 */}
         <div className='flex items-center gap-2'>
           <div className='relative'>
-            <Search
-              size={15}
-              variant='soft'
-              className='pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground'
-            />
+            <Search className='pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground' />
             <Input
               placeholder={t('page.searchPlaceholder')}
-              className='h-8 w-[240px] rounded-full border-border/80 bg-muted/50 pl-9 text-[13px] shadow-none focus-visible:bg-background'
+              className='h-8 w-[220px] rounded-lg border-border/80 bg-background pl-8 text-[13px] shadow-none focus-visible:border-foreground/40'
               value={searchTerm}
               onChange={handleSearch}
             />
@@ -101,10 +96,10 @@ export default function StoragePage() {
           <RequirePermission code='storage:manage'>
             <Button
               size='sm'
-              className='h-8 gap-1.5 rounded-lg px-3.5 text-[13px] font-medium'
+              className='h-8 gap-1.5 rounded-lg px-3.5 text-[13px] font-medium shadow-none'
               onClick={() => setAddModalVisible(true)}
             >
-              <PlusSquare size={16} variant='color' trigger='parent' />
+              <Plus className='size-4' />
               {t('page.add')}
             </Button>
           </RequirePermission>
@@ -112,7 +107,7 @@ export default function StoragePage() {
       </div>
 
       {/* 次级工具栏：统计信息 */}
-      <div className='flex items-center justify-between border-b px-6 py-3'>
+      <div className='flex items-center justify-between border-b border-border/60 px-6 py-2'>
         <span className='text-sm text-muted-foreground'>
           {tc('listTotalItems', { count: filteredSettings.length })}
         </span>

@@ -1,42 +1,42 @@
 :root {
-  /* Free FS 3.0 — Harmonized with Kubai Two-tone & macOS Finder / Aliyun Drive clarity */
+  /* Free FS 3.0 — MUI Minimal airiness + Kubai Two-tone sidebar + crisp line actions */
   --background: #ffffff;
-  --foreground: #18181b;
+  --foreground: #1c252e;
   --card: #ffffff;
-  --card-foreground: #18181b;
+  --card-foreground: #1c252e;
   --popover: #ffffff;
-  --popover-foreground: #18181b;
-  /* Crisp charcoal primary action (harmonizes natively with Kubai Two-tone) */
-  --primary: #18181b;
+  --popover-foreground: #1c252e;
+  /* Deep slate charcoal primary button (like MUI Minimal CTA) */
+  --primary: #1c252e;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f5f6f8;
-  --muted-foreground: #71717a;
-  --accent: #f1f2f5;
-  --accent-foreground: #18181b;
-  --destructive: #e11d48;
+  --secondary: #f4f6f8;
+  --secondary-foreground: #1c252e;
+  --muted: #f4f6f8;
+  --muted-foreground: #637381;
+  --accent: rgba(145, 158, 171, 0.08);
+  --accent-foreground: #1c252e;
+  --destructive: #ff5630;
   --destructive-foreground: #ffffff;
-  --border: rgba(24, 24, 27, 0.085);
-  --input: rgba(24, 24, 27, 0.13);
-  --ring: #3b82f6;
+  --border: rgba(145, 158, 171, 0.2);
+  --input: rgba(145, 158, 171, 0.24);
+  --ring: #0068ff;
 
-  /* Soft sky-blue reserved for folders, charts, and subtle accents */
-  --chart-1: #3b82f6;
-  --chart-2: #60a5fa;
-  --chart-3: #93c5fd;
+  /* Soft sky-blue reserved for active nav, folders, charts */
+  --chart-1: #0068ff;
+  --chart-2: #3b82f6;
+  --chart-3: #60a5fa;
   --chart-4: #38bdf8;
-  --chart-5: #94a3b8;
+  --chart-5: #919eab;
 
-  /* Airy light neutral sidebar rail */
-  --sidebar: #f7f8fa;
-  --sidebar-foreground: #27272a;
-  --sidebar-primary: #18181b;
+  /* Clean white sidebar with soft blue active pill */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #637381;
+  --sidebar-primary: #0068ff;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(24, 24, 27, 0.06);
-  --sidebar-accent-foreground: #18181b;
-  --sidebar-border: rgba(24, 24, 27, 0.07);
-  --sidebar-ring: #3b82f6;
+  --sidebar-accent: rgba(0, 104, 255, 0.08);
+  --sidebar-accent-foreground: #0068ff;
+  --sidebar-border: rgba(145, 158, 171, 0.16);
+  --sidebar-ring: #0068ff;
 
   --font-sans:
     'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
@@ -87,13 +87,13 @@
   --chart-4: #38bdf8;
   --chart-5: #64748b;
 
-  --sidebar: #151619;
-  --sidebar-foreground: #e4e4e7;
-  --sidebar-primary: #f4f4f5;
-  --sidebar-primary-foreground: #111214;
-  --sidebar-accent: rgba(255, 255, 255, 0.08);
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: rgba(255, 255, 255, 0.07);
+  --sidebar: #141a21;
+  --sidebar-foreground: #919eab;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #141a21;
+  --sidebar-accent: rgba(96, 165, 250, 0.12);
+  --sidebar-accent-foreground: #60a5fa;
+  --sidebar-border: rgba(145, 158, 171, 0.12);
   --sidebar-ring: #60a5fa;
 
   --shadow-2xs: 0 1px 1px rgba(0, 0, 0, 0.25);

@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import {
   ClipboardPaste,
-  CloudUpload,
-  FolderOpen,
   FolderPlus,
+  FolderUp,
+  Loader2,
+  RefreshCw,
   Search,
-} from 'kubai-icons-react/duotone'
-import { Loader2, RefreshCw } from 'lucide-react'
+  Upload,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RequirePermission } from '@/components/require-permission'
@@ -48,17 +49,13 @@ export function Toolbar({
   return (
     <div className='flex flex-wrap items-center gap-2'>
       <div className='relative w-44 sm:w-52'>
-        <Search
-          size={14}
-          variant='soft'
-          className='pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground'
-        />
+        <Search className='pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground' />
         <Input
           placeholder={t('toolbar.searchPlaceholder')}
           value={searchKeyword}
           onChange={(e) => onSearchChange(e.target.value)}
           onKeyDown={handleSearchKeyDown}
-          className='h-8 rounded-lg border-transparent bg-muted/50 pl-8 text-[13px] shadow-none transition-colors hover:border-border/80 focus-visible:border-input focus-visible:bg-background'
+          className='h-8 rounded-lg border-border/80 bg-background pl-8 text-[13px] shadow-none transition-colors focus-visible:border-foreground/40'
         />
       </div>
       <Button
@@ -84,7 +81,7 @@ export function Toolbar({
                 {pasting ? (
                   <Loader2 className='size-3.5 animate-spin' />
                 ) : (
-                  <ClipboardPaste size={16} variant='soft' trigger='parent' />
+                  <ClipboardPaste className='size-3.5' />
                 )}
                 {t('toolbar.paste', { count: clipboardItemCount })}
               </Button>
@@ -94,9 +91,9 @@ export function Toolbar({
             <Button
               onClick={onUpload}
               size='sm'
-              className='h-8 gap-1.5 rounded-lg px-3.5 text-[13px] font-medium shadow-xs'
+              className='h-8 gap-1.5 rounded-lg px-3.5 text-[13px] font-medium shadow-none'
             >
-              <CloudUpload size={16} variant='color' trigger='parent' />
+              <Upload className='size-3.5' />
               {t('index.uploadFile')}
             </Button>
           </RequirePermission>
@@ -108,12 +105,7 @@ export function Toolbar({
                 size='sm'
                 className='h-8 gap-1.5 rounded-lg text-[13px]'
               >
-                <FolderOpen
-                  size={16}
-                  variant='soft'
-                  trigger='parent'
-                  className='text-foreground/75'
-                />
+                <FolderUp className='size-3.5 text-muted-foreground' />
                 {t('index.uploadFolder')}
               </Button>
             </RequirePermission>
@@ -125,12 +117,7 @@ export function Toolbar({
               size='sm'
               className='h-8 gap-1.5 rounded-lg text-[13px]'
             >
-              <FolderPlus
-                size={16}
-                variant='soft'
-                trigger='parent'
-                className='text-foreground/75'
-              />
+              <FolderPlus className='size-3.5 text-muted-foreground' />
               {t('index.newFolder')}
             </Button>
           </RequirePermission>

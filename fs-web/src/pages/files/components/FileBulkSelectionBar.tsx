@@ -8,8 +8,8 @@ import {
   Move,
   Pencil,
   Share2,
-  Trash,
-} from 'kubai-icons-react/duotone'
+  Trash2,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BulkSelectionBar } from '@/components/bulk-selection-bar'
 import {
@@ -66,7 +66,7 @@ export function FileBulkSelectionBar({
               onClick={onDownload}
               aria-label={t('bulk.ariaDownload')}
             >
-              <Download size={17} variant='soft' trigger='parent' className='text-foreground' />
+              <Download className='size-4' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -86,7 +86,7 @@ export function FileBulkSelectionBar({
               onClick={onCopy}
               aria-label={t('bulk.ariaCopy')}
             >
-              <Copy size={17} variant='soft' trigger='parent' className='text-foreground' />
+              <Copy className='size-4' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -108,7 +108,7 @@ export function FileBulkSelectionBar({
                   onClick={onDetail}
                   aria-label={t('rowMenu.detail')}
                 >
-                  <Info size={17} variant='soft' trigger='parent' className='text-foreground' />
+                  <Info className='size-4' />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -127,7 +127,7 @@ export function FileBulkSelectionBar({
                   onClick={onRename}
                   aria-label={t('bulk.ariaRename')}
                 >
-                  <Pencil size={17} variant='soft' trigger='parent' className='text-foreground' />
+                  <Pencil className='size-4' />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -149,7 +149,7 @@ export function FileBulkSelectionBar({
               onClick={onShare}
               aria-label={t('bulk.ariaShare')}
             >
-              <Share2 size={17} variant='soft' trigger='parent' className='text-foreground' />
+              <Share2 className='size-4' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -171,7 +171,7 @@ export function FileBulkSelectionBar({
                   onClick={onCollect}
                   aria-label={t('rowMenu.collect')}
                 >
-                  <Inbox size={17} variant='soft' trigger='parent' className='text-foreground' />
+                  <Inbox className='size-4' />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -194,10 +194,11 @@ export function FileBulkSelectionBar({
               aria-label={t('bulk.ariaFavorite')}
             >
               <Heart
-                size={17}
-                variant={hasUnfavorited ? 'soft' : 'color'}
-                trigger='parent'
-                className={hasUnfavorited ? 'text-foreground' : 'text-rose-500'}
+                className={
+                  hasUnfavorited
+                    ? 'size-4'
+                    : 'size-4 fill-rose-500 text-rose-500'
+                }
               />
             </Button>
           </TooltipTrigger>
@@ -218,7 +219,7 @@ export function FileBulkSelectionBar({
               onClick={onMove}
               aria-label={t('bulk.ariaMove')}
             >
-              <Move size={17} variant='soft' trigger='parent' className='text-foreground' />
+              <Move className='size-4' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -238,7 +239,7 @@ export function FileBulkSelectionBar({
               onClick={onDelete}
               aria-label={t('bulk.ariaTrash')}
             >
-              <Trash size={17} variant='soft' trigger='parent' />
+              <Trash2 className='size-4' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>

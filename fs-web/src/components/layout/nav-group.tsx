@@ -47,14 +47,13 @@ function NavItemIcon({
 }) {
   return (
     <Icon
-      size={17}
-      variant={active ? 'color' : 'soft'}
+      size={19}
       trigger='parent'
       className={cn(
         'shrink-0 transition-colors',
         active
-          ? 'text-foreground'
-          : 'text-foreground/65 group-hover/menu-button:text-foreground',
+          ? 'text-sidebar-primary'
+          : 'text-sidebar-foreground group-hover/menu-button:text-foreground',
         className
       )}
     />

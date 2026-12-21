@@ -31,7 +31,7 @@ if (-not $FrontendOnly) {
     }
 
     Write-Host "[1/2] 正在新窗口编译并启动后端服务 (profile=$Profile, port=8080)..." -ForegroundColor Green
-    $backendCmd = "Set-Location '$RootDir'; mvn -DskipTests install -pl fs-admin -am; if (`$LASTEXITCODE -eq 0) { mvn -f fs-admin/pom.xml spring-boot:run -Dspring-boot.run.profiles=$Profile }"
+    $backendCmd = "Set-Location '$RootDir'; mvn -DskipTests package -pl fs-admin -am; if (`$LASTEXITCODE -eq 0) { java -jar fs-admin/target/fs-admin.jar --spring.profiles.active=$Profile }"
     Start-Process powershell -ArgumentList "-NoExit", "-Command", $backendCmd
 }
 

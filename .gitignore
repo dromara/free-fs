@@ -46,3 +46,5 @@ logs/
 ### Python cache (LibreOffice) ###
 __pycache__/
 *.pyc
+LibreOffice/
+

@@ -17,6 +17,7 @@ data/
 logs/
 
 # LibreOffice 便携版（Linux 容器用系统 libreoffice）
+LibreOffice/
 LibreOfficePortable/
 
 # 文档、图片资产（不参与构建）

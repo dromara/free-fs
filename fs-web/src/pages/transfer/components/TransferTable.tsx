@@ -45,24 +45,21 @@ function formatRemainingTime(
   return tr('time.hour', { n: Math.round(seconds / 3600) })
 }
 
-const getStatusColor = (
-  status: TaskStatus
-): 'default' | 'secondary' | 'destructive' | 'outline' => {
-  const colorMap: Record<
-    TaskStatus,
-    'default' | 'secondary' | 'destructive' | 'outline'
-  > = {
-    idle: 'secondary',
-    initialized: 'secondary',
-    checking: 'default',
-    uploading: 'default',
-    paused: 'outline',
-    merging: 'secondary',
-    completed: 'default',
-    failed: 'destructive',
-    cancelled: 'secondary',
+const getStatusBadgeClass = (status: TaskStatus): string => {
+  switch (status) {
+    case 'completed':
+      return 'border-transparent bg-emerald-500/14 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
+    case 'uploading':
+    case 'checking':
+      return 'border-transparent bg-blue-500/12 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300'
+    case 'paused':
+    case 'merging':
+      return 'border-transparent bg-amber-500/14 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300'
+    case 'failed':
+      return 'border-transparent bg-rose-500/14 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300'
+    default:
+      return 'border-transparent bg-muted text-muted-foreground'
   }
-  return colorMap[status] || 'secondary'
 }
 
 export default function TransferTable({
@@ -106,29 +103,29 @@ export default function TransferTable({
     )
 
   return (
-    <div className='overflow-hidden rounded-xl border border-border/60'>
+    <div className='w-full'>
       <Table>
-        <TableHeader className='bg-muted/30 [&_tr]:border-border/60'>
+        <TableHeader className='bg-muted/50 [&_tr]:border-border/60'>
           <TableRow className='border-border/60 hover:bg-transparent'>
-            <TableHead className='text-muted-foreground h-11 px-4 font-medium'>
+            <TableHead className='text-muted-foreground h-10 px-5 text-xs font-medium'>
               {t('table.colFileName')}
             </TableHead>
-            <TableHead className='text-muted-foreground h-11 px-4 font-medium'>
+            <TableHead className='text-muted-foreground h-10 px-4 text-xs font-medium'>
               {t('table.colSize')}
             </TableHead>
-            <TableHead className='text-muted-foreground h-11 px-4 font-medium'>
+            <TableHead className='text-muted-foreground h-10 px-4 text-xs font-medium'>
               {t('table.colStatus')}
             </TableHead>
-            <TableHead className='text-muted-foreground h-11 min-w-[200px] px-4 font-medium'>
+            <TableHead className='text-muted-foreground h-10 min-w-[200px] px-4 text-xs font-medium'>
               {t('table.colProgress')}
             </TableHead>
             {showActions && (
-              <TableHead className='text-muted-foreground h-11 px-4 text-center font-medium'>
+              <TableHead className='text-muted-foreground h-10 px-4 text-center text-xs font-medium'>
                 {t('table.colActions')}
               </TableHead>
             )}
             {showCompleteTime && (
-              <TableHead className='text-muted-foreground h-11 px-4 text-right font-medium'>
+              <TableHead className='text-muted-foreground h-10 px-5 text-right text-xs font-medium'>
                 {t('table.colCompletedAt')}
               </TableHead>
             )}
@@ -177,8 +174,8 @@ export default function TransferTable({
 
                 <TableCell className='px-4 py-3.5'>
                   <Badge
-                    variant={getStatusColor(task.status)}
-                    className='rounded-full px-2.5'
+                    variant='outline'
+                    className={`rounded-md px-2 py-0.5 text-xs font-semibold ${getStatusBadgeClass(task.status)}`}
                   >
                     {statusText(task.status)}
                   </Badge>

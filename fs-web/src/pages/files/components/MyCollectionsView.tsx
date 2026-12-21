@@ -219,11 +219,13 @@ export function MyCollectionsView() {
 
   return (
     <div className='flex h-full flex-col'>
-      <div className='flex flex-wrap items-center gap-3 border-b px-6 py-4'>
+      <div className='flex flex-wrap items-center gap-3 border-b border-border/60 px-6 py-3.5'>
         <SidebarTrigger className='md:hidden' />
         <div className='min-w-0 flex-1'>
-          <h1 className='text-lg font-semibold'>{t('manager.title')}</h1>
-          <p className='text-sm text-muted-foreground'>{t('manager.subtitle')}</p>
+          <h1 className='text-xl font-semibold tracking-tight text-foreground'>
+            {t('manager.title')}
+          </h1>
+          <p className='text-xs text-muted-foreground'>{t('manager.subtitle')}</p>
         </div>
         <div className='flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-initial'>
           <div className='relative w-full sm:w-60'>

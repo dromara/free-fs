@@ -73,8 +73,8 @@ export function CategoryShortcutLink({
       to={href}
       data-kubai-trigger=''
       className={cn(
-        'group flex h-[66px] w-full min-w-0 items-center justify-between gap-2.5 rounded-xl border border-border bg-card px-3.5 text-foreground shadow-2xs transition-[background-color,border-color,box-shadow] duration-150',
-        'hover:border-primary/25 hover:bg-accent/55 hover:shadow-xs',
+        'group flex h-[68px] w-full min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-border/60 bg-card px-4 text-foreground shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] transition-[background-color,border-color,box-shadow,transform] duration-150 dark:shadow-none',
+        'hover:border-border hover:shadow-[0_0_2px_0_rgba(145,158,171,0.24),0_16px_32px_-4px_rgba(145,158,171,0.16)] dark:hover:bg-accent/60',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none',
         className
       )}

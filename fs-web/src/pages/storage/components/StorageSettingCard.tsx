@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StorageSetting, ConfigScheme } from '@/types/storage'
+import { Database as KubaiDatabase } from 'kubai-icons-react/duotone'
 import {
-  Database,
   Eye,
   Settings,
   Trash2,
@@ -250,14 +250,20 @@ export function StorageSettingCard({
 
   return (
     <>
-      <li className='rounded-lg border p-4 hover:shadow-md'>
+      <li className='flex flex-col justify-between rounded-2xl border border-border/60 bg-card p-5 shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] transition-[border-color,box-shadow] hover:border-border hover:shadow-[0_0_2px_0_rgba(145,158,171,0.24),0_16px_32px_-4px_rgba(145,158,171,0.16)] dark:shadow-none'>
         {/* Header */}
-        <div className='mb-8 flex items-center justify-between'>
+        <div className='mb-6 flex items-center justify-between'>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <div className='flex size-10 cursor-help items-center justify-center rounded-lg bg-muted p-2'>
-                  <Database className='h-5 w-5' />
+                <div
+                  className={
+                    setting.enabled === 1
+                      ? 'flex size-10 cursor-help items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400'
+                      : 'flex size-10 cursor-help items-center justify-center rounded-xl bg-muted text-muted-foreground'
+                  }
+                >
+                  <KubaiDatabase size={20} trigger='parent' />
                 </div>
               </TooltipTrigger>
               <TooltipContent>
@@ -266,11 +272,11 @@ export function StorageSettingCard({
             </Tooltip>
           </TooltipProvider>
           <Badge
-            variant={setting.enabled === 1 ? 'default' : 'secondary'}
+            variant='outline'
             className={
               setting.enabled === 1
-                ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300'
-                : ''
+                ? 'rounded-md border-transparent bg-emerald-500/14 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
+                : 'rounded-md border-transparent bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground'
             }
           >
             {setting.enabled === 1
@@ -282,14 +288,16 @@ export function StorageSettingCard({
         {/* Content */}
         <div>
           <div className='mb-1 flex items-center gap-2'>
-            <h2 className='font-semibold'>{setting.storagePlatform.name}</h2>
+            <h2 className='text-[15px] font-semibold text-foreground'>
+              {setting.storagePlatform.name}
+            </h2>
             {setting.storagePlatform.link && (
               <a
                 href={setting.storagePlatform.link}
                 target='_blank'
                 rel='noopener noreferrer'
               >
-                <LinkIcon className='h-3 w-3 text-muted-foreground hover:text-primary' />
+                <LinkIcon className='size-3.5 text-muted-foreground transition-colors hover:text-foreground' />
               </a>
             )}
           </div>
@@ -300,13 +308,13 @@ export function StorageSettingCard({
               </p>
             )}
           </div>
-          <p className='line-clamp-2 text-xs text-gray-500'>
+          <p className='line-clamp-2 text-xs leading-relaxed text-muted-foreground'>
             {setting.storagePlatform.desc || t('card.noDesc')}
           </p>
         </div>
 
         {/* Actions Menu */}
-        <div className='mt-4 flex flex-wrap items-center gap-2'>
+        <div className='mt-5 flex flex-wrap items-center gap-2 border-t border-border/50 pt-4'>
           {canManageStorage && (
             <>
               <Button

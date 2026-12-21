@@ -672,7 +672,7 @@ export function MySharesView() {
   return (
     <div className='flex h-full flex-col'>
       {/* 顶部工具栏 */}
-      <div className='flex items-center gap-4 border-b px-6 py-4'>
+      <div className='flex items-center gap-4 px-6 pt-4 pb-2'>
         <div className='min-w-0 flex-1'>
           <FileBreadcrumb
             breadcrumbPath={[]}
@@ -703,7 +703,7 @@ export function MySharesView() {
       </div>
 
       {/* 次级工具栏：统计信息 */}
-      <div className='flex items-center justify-between border-b px-6 py-3'>
+      <div className='flex items-center justify-between border-b border-border/60 px-6 py-2'>
         <div className='flex items-center gap-3'>
           <span className='text-sm text-muted-foreground'>
             {selectedKeys.length > 0
@@ -738,8 +738,8 @@ export function MySharesView() {
             </div>
           ) : (
             <>
-              <div className='min-h-0 flex-1 overflow-auto px-6 pt-6'>
-                <div className='rounded-md border'>
+              <div className='min-h-0 flex-1 overflow-auto px-6 pt-5 pb-6'>
+                <div className='overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] dark:shadow-none'>
                   <Table>
                     <TableHeader>
                       {table.getHeaderGroups().map((headerGroup) => (

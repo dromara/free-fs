@@ -274,7 +274,7 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
 
       <div className='relative'>
         <Separator />
-        <span className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2 text-xs text-muted-foreground'>
+        <span className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground'>
           {t('orContinueWith')}
         </span>
       </div>

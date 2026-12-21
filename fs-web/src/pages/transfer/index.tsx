@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTransferStore } from '@/store/transfer'
 import { useShallow } from 'zustand/react/shallow'
-import { RefreshCw, Upload, Trash2 } from 'lucide-react'
+import { CloudUpload } from 'kubai-icons-react/duotone'
+import { RefreshCw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
@@ -13,7 +15,6 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import TransferTable from './components/TransferTable'
 
 export default function TransferPage() {
@@ -162,100 +163,158 @@ export default function TransferPage() {
     }
   }
 
+  const tabItems = [
+    {
+      value: 'uploading',
+      label: t('page.tabUploading'),
+      count: uploadingTasks.length,
+      badgeClass:
+        activeTab === 'uploading'
+          ? 'bg-primary text-primary-foreground'
+          : 'bg-blue-500/12 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400',
+    },
+    {
+      value: 'downloading',
+      label: t('page.tabDownloading'),
+      count: 0,
+      badgeClass:
+        activeTab === 'downloading'
+          ? 'bg-primary text-primary-foreground'
+          : 'bg-muted text-muted-foreground',
+    },
+    {
+      value: 'completed',
+      label: t('page.tabCompleted'),
+      count: completedTasks.length,
+      badgeClass:
+        activeTab === 'completed'
+          ? 'bg-primary text-primary-foreground'
+          : 'bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-400',
+    },
+  ]
+
   return (
     <div className='flex h-full flex-col'>
-      {/* 顶部工具栏 */}
-      <div className='flex items-center gap-4 border-b px-6 py-4'>
+      {/* 顶部标题与操作栏（去硬分割线） */}
+      <div className='flex items-center gap-4 px-6 pt-4 pb-2'>
         <SidebarTrigger className='md:hidden' />
 
         <div className='flex-1'>
-          <h2 className='text-xl font-semibold tracking-tight'>
+          <h2 className='text-xl font-semibold tracking-tight text-foreground'>
             {t('page.title')}
           </h2>
         </div>
 
-        <Button variant='outline' size='icon' onClick={handleRefresh}>
-          <RefreshCw className='h-4 w-4' />
+        <Button
+          variant='outline'
+          size='icon'
+          className='h-8 w-8 rounded-lg'
+          onClick={handleRefresh}
+          title='刷新'
+        >
+          <RefreshCw className='size-3.5 text-muted-foreground' />
         </Button>
 
         {activeTab === 'completed' && completedTasks.length > 0 && (
           <Button
             variant='destructive'
             size='sm'
+            className='h-8 gap-1.5 rounded-lg text-[13px]'
             onClick={handleClearCompleted}
           >
-            <Trash2 className='mr-2 h-4 w-4' />
+            <Trash2 className='size-3.5' />
             {t('page.clearAll')}
           </Button>
         )}
       </div>
 
-      {/* 标签页和操作按钮 */}
-      <div className='flex items-center justify-between border-b px-6 py-3'>
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList>
-            <TabsTrigger value='uploading'>
-              {t('page.tabUploading')}{' '}
-              {uploadingTasks.length > 0 && `(${uploadingTasks.length})`}
-            </TabsTrigger>
-            <TabsTrigger value='downloading'>
-              {t('page.tabDownloading')} (0)
-            </TabsTrigger>
-            <TabsTrigger value='completed'>
-              {t('page.tabCompleted')}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+      {/* 主内容区域：MUI Minimal 单层柔和阴影卡片 */}
+      <div className='flex-1 overflow-auto px-6 pt-3 pb-6'>
+        <div className='flex min-h-[380px] flex-col overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] dark:shadow-none'>
+          {/* 卡片内下划线标签栏（带数量角标） */}
+          <div className='flex items-center justify-between border-b border-border/60 px-5'>
+            <div className='flex items-center gap-6'>
+              {tabItems.map((tab) => {
+                const isActive = activeTab === tab.value
+                return (
+                  <button
+                    key={tab.value}
+                    type='button'
+                    onClick={() => setActiveTab(tab.value)}
+                    className={cn(
+                      'relative flex items-center gap-2 py-3.5 text-[13px] font-medium transition-colors',
+                      isActive
+                        ? 'text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={cn(
+                        'inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1.5 text-[11px] font-semibold tabular-nums',
+                        tab.badgeClass
+                      )}
+                    >
+                      {tab.count}
+                    </span>
+                    {isActive && (
+                      <span className='absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-foreground' />
+                    )}
+                  </button>
+                )
+              })}
+            </div>
 
-        {currentDisplayTasks.length > 0 && (
-          <span className='text-sm text-muted-foreground'>
-            {tc('listTotalItems', { count: currentDisplayTasks.length })}
-          </span>
-        )}
-      </div>
+            {currentDisplayTasks.length > 0 && (
+              <span className='text-xs text-muted-foreground tabular-nums'>
+                {tc('listTotalItems', { count: currentDisplayTasks.length })}
+              </span>
+            )}
+          </div>
 
-      {/* 主内容区域 */}
-      <div className='flex-1 overflow-auto p-6'>
-        {loading ? (
-          <div className='flex h-full items-center justify-center'>
-            <p className='text-muted-foreground'>{tc('loading')}</p>
+          <div className='flex flex-1 flex-col'>
+            {loading ? (
+              <div className='flex flex-1 items-center justify-center py-16'>
+                <p className='text-sm text-muted-foreground'>{tc('loading')}</p>
+              </div>
+            ) : currentDisplayTasks.length === 0 ? (
+              <div className='flex flex-1 items-center justify-center py-16'>
+                <Empty className='border-none'>
+                  <EmptyHeader>
+                    <EmptyMedia variant='icon'>
+                      <CloudUpload size={36} className='text-muted-foreground' />
+                    </EmptyMedia>
+                    <EmptyTitle>
+                      {activeTab === 'uploading'
+                        ? t('page.emptyUploadingTitle')
+                        : activeTab === 'downloading'
+                          ? t('page.emptyDownloadingTitle')
+                          : t('page.emptyCompletedTitle')}
+                    </EmptyTitle>
+                    <EmptyDescription>
+                      {activeTab === 'uploading'
+                        ? t('page.emptyUploadingDesc')
+                        : activeTab === 'downloading'
+                          ? t('page.emptyDownloadingDesc')
+                          : t('page.emptyCompletedDesc')}
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              </div>
+            ) : (
+              <TransferTable
+                tasks={currentDisplayTasks}
+                loading={loading}
+                showActions={activeTab === 'uploading'}
+                showCompleteTime={activeTab === 'completed'}
+                onPause={handlePause}
+                onResume={handleResume}
+                onCancel={handleCancel}
+                onRetry={handleRetry}
+              />
+            )}
           </div>
-        ) : currentDisplayTasks.length === 0 ? (
-          <div className='flex h-full items-center justify-center'>
-            <Empty className='border-none'>
-              <EmptyHeader>
-                <EmptyMedia variant='icon'>
-                  <Upload className='h-12 w-12' />
-                </EmptyMedia>
-                <EmptyTitle>
-                  {activeTab === 'uploading'
-                    ? t('page.emptyUploadingTitle')
-                    : activeTab === 'downloading'
-                      ? t('page.emptyDownloadingTitle')
-                      : t('page.emptyCompletedTitle')}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {activeTab === 'uploading'
-                    ? t('page.emptyUploadingDesc')
-                    : activeTab === 'downloading'
-                      ? t('page.emptyDownloadingDesc')
-                      : t('page.emptyCompletedDesc')}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </div>
-        ) : (
-          <TransferTable
-            tasks={currentDisplayTasks}
-            loading={loading}
-            showActions={activeTab === 'uploading'}
-            showCompleteTime={activeTab === 'completed'}
-            onPause={handlePause}
-            onResume={handleResume}
-            onCancel={handleCancel}
-            onRetry={handleRetry}
-          />
-        )}
+        </div>
       </div>
     </div>
   )

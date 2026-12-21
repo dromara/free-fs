@@ -11,7 +11,7 @@ import type { FileItem } from '@/types/file'
 import { formatFileListDisplayTime, formatFileSize } from '@/utils/format'
 import { openFilePreviewWithToken } from '@/utils/preview'
 import { resolveResourceUrl } from '@/utils/resource-url'
-import { Eye } from 'kubai-icons-react/duotone'
+import { Eye } from 'lucide-react'
 import { FileIcon } from '@/components/file-icon'
 import { GifThumbnail } from '@/components/gif-thumbnail'
 import { Button } from '@/components/ui/button'
@@ -60,9 +60,9 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
         </Link>
       </div>
 
-      <div className='overflow-hidden rounded-xl border border-border bg-card shadow-2xs'>
+      <div className='mb-6 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] dark:shadow-none'>
         <Table containerClassName='overflow-visible'>
-          <TableHeader className='bg-muted/40 [&_tr]:border-b [&_tr]:border-border/70'>
+          <TableHeader className='bg-muted/50 [&_tr]:border-b [&_tr]:border-border/60'>
             <TableRow className='hover:bg-transparent'>
               <TableHead className='text-muted-foreground h-9 px-4 text-left text-xs font-medium'>
                 {t('recentFiles.colName')}
@@ -128,7 +128,7 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
                           void openItem(file)
                         }}
                       >
-                        <Eye size={16} variant='soft' trigger='parent' className='text-muted-foreground' />
+                        <Eye className='size-4 text-muted-foreground' />
                       </Button>
                     </div>
                   </TableCell>

@@ -39,7 +39,7 @@ export function StorageOverviewCard({
     return (
       <Card
         className={cn(
-          'flex min-h-[220px] flex-col justify-between rounded-xl border-border bg-card p-5 shadow-2xs lg:min-h-0',
+          'flex min-h-[220px] flex-col justify-between rounded-2xl border-border/60 bg-card p-5 shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] dark:shadow-none lg:min-h-0',
           className
         )}
       >
@@ -66,7 +66,7 @@ export function StorageOverviewCard({
   return (
     <Card
       className={cn(
-        'flex h-full min-h-0 min-w-0 flex-col justify-between rounded-xl border-border bg-card p-5 shadow-2xs lg:min-h-0',
+        'flex h-full min-h-0 min-w-0 flex-col justify-between rounded-2xl border-border/60 bg-card p-5 shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] dark:shadow-none lg:min-h-0',
         className
       )}
     >
@@ -75,10 +75,10 @@ export function StorageOverviewCard({
           {t('storageCard.title')}
         </h3>
         <span
-          className='flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary'
+          className='flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400'
           aria-hidden
         >
-          <HardDrive size={19} variant='soft' trigger='parent' />
+          <HardDrive size={19} trigger='parent' />
         </span>
       </div>
 

@@ -87,20 +87,20 @@ export default function UploadPanel({ onSuccess }: UploadPanelProps) {
   if (!showPanel) return null
 
   return (
-    <div className='fixed right-10 bottom-6 z-50 rounded-lg border bg-card shadow-2xl'>
+    <div className='fixed right-8 bottom-6 z-50 overflow-hidden rounded-2xl border border-border/70 bg-card/95 shadow-[0_12px_32px_rgba(15,23,42,0.12)] backdrop-blur-md dark:shadow-[0_16px_40px_rgba(0,0,0,0.45)]'>
       {!isExpanded ? (
         <div
-          className='flex cursor-pointer items-center gap-2 px-4 py-3 hover:bg-accent'
+          className='flex cursor-pointer items-center gap-2.5 px-4 py-2.5 transition-colors hover:bg-accent/70'
           onClick={() => setIsExpanded(true)}
         >
           {isUploading ? (
-            <div className='h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent' />
+            <div className='size-4 animate-spin rounded-full border-2 border-primary border-t-transparent' />
           ) : (
-            <CheckCircle2 className='h-4 w-4 text-green-600' />
+            <CheckCircle2 className='size-4 text-emerald-600 dark:text-emerald-400' />
           )}
-          <span className='text-sm font-medium'>{summaryText}</span>
+          <span className='text-[13px] font-medium'>{summaryText}</span>
           <X
-            className='h-4 w-4 text-muted-foreground hover:text-foreground'
+            className='size-3.5 text-muted-foreground transition-colors hover:text-foreground'
             onClick={(e) => {
               e.stopPropagation()
               setShowPanel(false)
@@ -109,10 +109,10 @@ export default function UploadPanel({ onSuccess }: UploadPanelProps) {
         </div>
       ) : (
         <div className='flex max-h-[400px] w-[360px] flex-col'>
-          <div className='flex items-center justify-between border-b px-4 py-3'>
-            <span className='text-sm font-medium'>{summaryText}</span>
+          <div className='flex items-center justify-between border-b border-border/60 px-4 py-3'>
+            <span className='text-[13px] font-semibold'>{summaryText}</span>
             <X
-              className='h-4 w-4 cursor-pointer text-muted-foreground hover:text-foreground'
+              className='size-4 cursor-pointer text-muted-foreground transition-colors hover:text-foreground'
               onClick={() => setShowPanel(false)}
             />
           </div>

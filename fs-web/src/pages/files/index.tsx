@@ -664,19 +664,19 @@ export default function FilesPage() {
           <ContextMenuContent>
             {canWrite && (
               <ContextMenuItem onClick={operations.openCreateFolderModal}>
-                <FolderPlus className='mr-2 h-4 w-4' />
+                <FolderPlus className='h-3.5 w-3.5' />
                 {t('index.newFolder')}
               </ContextMenuItem>
             )}
             {canWrite && (
               <ContextMenuItem onClick={handleOpenUploadModal}>
-                <Upload className='mr-2 h-4 w-4' />
+                <Upload className='h-3.5 w-3.5' />
                 {t('index.uploadFile')}
               </ContextMenuItem>
             )}
             {canWrite && (
               <ContextMenuItem onClick={handleOpenUploadDirectoryModal}>
-                <FolderUp className='mr-2 h-4 w-4' />
+                <FolderUp className='h-3.5 w-3.5' />
                 {t('index.uploadFolder')}
               </ContextMenuItem>
             )}
@@ -685,7 +685,7 @@ export default function FilesPage() {
                 disabled={operations.pasting}
                 onClick={() => operations.handlePaste(fileList.currentParentId)}
               >
-                <ClipboardPaste className='mr-2 h-4 w-4' />
+                <ClipboardPaste className='h-3.5 w-3.5' />
                 {t('toolbar.paste', {
                   count: operations.clipboardItemCount,
                 })}
@@ -695,7 +695,7 @@ export default function FilesPage() {
               <ContextMenuSeparator />
             )}
             <ContextMenuItem onClick={() => fileList.refresh()}>
-              <RefreshCw className='mr-2 h-4 w-4' />
+              <RefreshCw className='h-3.5 w-3.5' />
               {t('index.refresh')}
             </ContextMenuItem>
           </ContextMenuContent>

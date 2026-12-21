@@ -601,7 +601,7 @@ export function FileListView({
                         >
                           <Heart
                             className={cn(
-                              'mr-2 h-4 w-4',
+                              'h-3.5 w-3.5',
                               !hasUnfavorited && 'fill-current text-red-500'
                             )}
                           />
@@ -682,7 +682,7 @@ export function FileListView({
                         >
                           <Heart
                             className={cn(
-                              'mr-2 h-4 w-4',
+                              'h-3.5 w-3.5',
                               file.isFavorite && 'fill-current text-red-500'
                             )}
                           />

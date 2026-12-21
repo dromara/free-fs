@@ -42,3 +42,7 @@ logs/
 .qoder/
 
 .kiro/
+
+### Python cache (LibreOffice) ###
+__pycache__/
+*.pyc

@@ -2,8 +2,8 @@
 # **/target/
 
 # Node 模块（在容器内重新安装）
-ui/node_modules/
-ui/dist/
+fs-web/node_modules/
+fs-web/dist/
 
 # IDE 和工具文件
 .idea/

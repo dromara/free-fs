@@ -11,7 +11,7 @@
 
 ## Typography
 - **Root size**: `14px` (`html { font-size: 14px; }`) — crisp desktop productivity density for Chinese + Latin interfaces.
-- **UI Sans**: `'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif`
+- **UI Sans**: `'Inter Variable'` (self-hosted via `@fontsource-variable/inter`, OpenType `cv02/cv03/cv04/cv11`) + `'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Hiragino Sans GB', 'Microsoft YaHei UI', sans-serif`
 - **Data / Code Mono**: `'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace`
 - **Scale** (tight 1.125–1.2 Operate ratio):
   - Page title: `18px–20px` / `600` (`-0.02em`)

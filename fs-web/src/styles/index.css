@@ -21,6 +21,7 @@
   body {
     @apply min-h-svh w-full bg-background font-sans text-foreground antialiased has-[div[data-variant='inset']]:bg-sidebar;
     letter-spacing: var(--tracking-normal);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     caret-color: var(--primary);
   }
   ::selection {

@@ -1,109 +1,247 @@
 :root {
-  /* Free FS 3.0 — MUI Minimal airiness + Kubai Two-tone sidebar + crisp line actions */
-  --background: #ffffff;
-  --foreground: #1c252e;
-  --card: #ffffff;
-  --card-foreground: #1c252e;
-  --popover: #ffffff;
-  --popover-foreground: #1c252e;
-  /* Deep slate charcoal primary button (like MUI Minimal CTA) */
-  --primary: #1c252e;
+  /* ==========================================================================
+     Free FS 3.0 Design System — Mist 雾蓝 + Blue (#1068EF)
+     Aligned with production platform specification
+     ========================================================================== */
+
+  /* 1. 表面层级与文字（浅色 Mist） */
+  --canvas: #f7f8f9;
+  --background: var(--canvas);
+  --surface-base: #ffffff;
+  --card: var(--surface-base);
+  --card-foreground: #20232d;
+  --surface-floating: #ffffff;
+  --popover: var(--surface-floating);
+  --popover-foreground: #20232d;
+  --frame-ground: #f0f2f5;
+  --surface-sunken: #f0f2f5;
+  --foreground: #20232d;
+  --muted: #f0f2f5;
+  --muted-foreground: #505866;
+
+  /* 2. 结构边线 4 档 */
+  --stroke-weak: #f0f2f5;
+  --stroke-base: #e2e6ec;
+  --stroke-strong: #c6ccd6;
+  --stroke-stronger: #838c9c;
+  --border: var(--stroke-base);
+  --input: var(--stroke-strong);
+
+  /* 3. 品牌色（Blue）与语义状态色 */
+  --brand-solid: #1068ef;
+  --brand-text: #004fbe;
+  --brand-soft: #eaf2ff;
+  --primary: var(--brand-solid);
   --primary-foreground: #ffffff;
-  --secondary: #f4f6f8;
-  --secondary-foreground: #1c252e;
-  --muted: #f4f6f8;
-  --muted-foreground: #637381;
-  --accent: rgba(145, 158, 171, 0.08);
-  --accent-foreground: #1c252e;
-  --destructive: #ff5630;
+  --ring: var(--brand-solid);
+
+  --secondary: #f0f2f5;
+  --secondary-foreground: #20232d;
+  --accent: #f0f2f5;
+  --accent-foreground: #20232d;
+
+  --success-solid: #16804b;
+  --success-text: #136032;
+  --success-soft: #e6f2e9;
+  --warning-solid: #b67e0a;
+  --warning-text: #7e4f01;
+  --warning-soft: #fcf1dc;
+  --danger-solid: #d13438;
+  --danger-text: #993136;
+  --danger-soft: #ffedec;
+  --info-solid: #1068ef;
+  --info-text: #0055cd;
+  --info-soft: #eaf2ff;
+
+  --destructive: var(--danger-solid);
   --destructive-foreground: #ffffff;
-  --border: rgba(145, 158, 171, 0.2);
-  --input: rgba(145, 158, 171, 0.24);
-  --ring: #0068ff;
 
-  /* Soft sky-blue reserved for active nav, folders, charts */
-  --chart-1: #0068ff;
-  --chart-2: #3b82f6;
-  --chart-3: #60a5fa;
-  --chart-4: #38bdf8;
-  --chart-5: #919eab;
+  /* 4. 图表 5 色序列 */
+  --chart-1: #1d68d8;
+  --chart-2: #0f8a7b;
+  --chart-3: #c97a14;
+  --chart-4: #6d52c4;
+  --chart-5: #c84b73;
 
-  /* Clean white sidebar with soft blue active pill */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #637381;
-  --sidebar-primary: #0068ff;
+  /* 5. 侧边栏（Mist 画布 + Brand 柔和蓝激活态） */
+  --sidebar: #f7f8f9;
+  --sidebar-foreground: #505866;
+  --sidebar-primary: var(--brand-text);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(0, 104, 255, 0.08);
-  --sidebar-accent-foreground: #0068ff;
-  --sidebar-border: rgba(145, 158, 171, 0.16);
-  --sidebar-ring: #0068ff;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: var(--stroke-base);
+  --sidebar-ring: var(--brand-solid);
 
+  /* 6. 字体家族与排版变量 */
   --font-sans:
-    'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
-    'HarmonyOS Sans SC', 'MiSans', 'Hiragino Sans GB', 'Microsoft YaHei',
-    sans-serif;
+    'Geist Variable', 'Inter Variable', 'Inter', -apple-system,
+    BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei',
+    'Segoe UI', sans-serif;
+  --font-heading: var(--font-sans);
   --font-serif: Georgia, 'Songti SC', serif;
   --font-mono:
-    'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, monospace;
+    'JetBrains Mono', 'Geist Mono', 'SFMono-Regular', ui-monospace, Menlo,
+    Monaco, Consolas, monospace;
 
-  --radius: 0.5rem;
-  --shadow-2xs: 0 1px 1px rgba(0, 0, 0, 0.02);
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.04);
-  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.09), 0 4px 8px rgba(0, 0, 0, 0.04);
-  --shadow-xl: 0 20px 44px rgba(0, 0, 0, 0.12), 0 6px 12px rgba(0, 0, 0, 0.05);
-  --shadow-2xl: 0 28px 64px rgba(0, 0, 0, 0.16);
+  --font-size-base: 16px;
+  --body-font-size: 14px;
+  --text-reading: 15px;
+  --text-compact: 13px;
+  --support-font-size: 13px;
+  --tag-font-size: 12px;
+  --body-weight: 400;
+  --heading-weight: 600;
+  --body-letter-spacing: 0em;
   --tracking-normal: 0em;
-  --spacing: 0.25rem;
+
+  /* 7. 间距、控件尺寸与同心圆角（4 / 6 / 8 / 10 / 12） */
+  --spacing: 4px;
+  --content-width: 1440px;
+  --card-padding: 20px;
+  --menu-padding: 4px;
+  --control-height: 32px;
+  --control-hit-height: 32px;
+  --table-row-height: 44px;
+
+  --small-radius: 4px;
+  --radius: 6px;
+  --field-radius: 6px;
+  --surface-radius: 8px;
+  --popup-radius: 8px;
+  --compact-frame-radius: 10px;
+  --frame-radius: 12px;
+  --pill-radius: 999px;
+
+  /* 8. 物理像素细线与阴影层级（浅色） */
+  --hairline: 1px;
+  --sheet-shadow: 0 1px 2px -0.5px rgb(0 0 0 / 0.12);
+  --cast-raised:
+    0 4px 2px -1px rgb(0 0 0 / 0.05), 0 1px 2px -0.5px rgb(0 0 0 / 0.12);
+  --shadow-menu:
+    0 8px 4px -2px rgb(0 0 0 / 0.02), 0 4px 2px -1px rgb(0 0 0 / 0.05),
+    0 1px 2px -0.5px rgb(0 0 0 / 0.12);
+  --shadow-dialog:
+    0 16px 8px -4px rgb(0 0 0 / 0.02), 0 8px 4px -2px rgb(0 0 0 / 0.04),
+    0 4px 2px -1px rgb(0 0 0 / 0.05), 0 1px 2px -0.5px rgb(0 0 0 / 0.12);
+  --shadow-well: inset 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-field: 0 1px 1px rgb(0 0 0 / 0.03);
+
+  --shadow-2xs: var(--shadow-field);
+  --shadow-xs: var(--sheet-shadow);
+  --shadow-sm: var(--sheet-shadow);
+  --shadow: var(--cast-raised);
+  --shadow-md: var(--cast-raised);
+  --shadow-lg: var(--shadow-menu);
+  --shadow-xl: var(--shadow-dialog);
+  --shadow-2xl: var(--shadow-dialog);
+
+  /* 9. 动效与交互状态 */
+  --transition-duration: 140ms;
+  --press-scale: 0.96;
+  --disabled-opacity: 0.4;
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --hairline: 0.5px;
+  }
+}
+
+@media (min-resolution: 3dppx) {
+  :root {
+    --hairline: 0.333333px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-hit-height: 40px;
+  }
 }
 
 .dark {
-  --background: #111214;
-  --foreground: #f4f4f5;
-  --card: #18191c;
-  --card-foreground: #f4f4f5;
-  --popover: #1e2024;
-  --popover-foreground: #f4f4f5;
-  --primary: #f4f4f5;
-  --primary-foreground: #111214;
-  --secondary: #23252a;
-  --secondary-foreground: #f4f4f5;
-  --muted: #1d1f23;
-  --muted-foreground: #a1a1aa;
-  --accent: #26282e;
-  --accent-foreground: #f4f4f5;
-  --destructive: #f43f5e;
-  --destructive-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.085);
-  --input: rgba(255, 255, 255, 0.13);
-  --ring: #60a5fa;
+  /* 表面层级与文字（暗色 Mist） */
+  --canvas: #15181f;
+  --background: var(--canvas);
+  --surface-base: #1b1f28;
+  --card: var(--surface-base);
+  --card-foreground: #eff2f6;
+  --surface-floating: #222732;
+  --popover: var(--surface-floating);
+  --popover-foreground: #eff2f6;
+  --frame-ground: #0f1116;
+  --surface-sunken: #0f1116;
+  --foreground: #eff2f6;
+  --muted: #222732;
+  --muted-foreground: #c7cfd9;
 
-  --chart-1: #60a5fa;
-  --chart-2: #3b82f6;
-  --chart-3: #93c5fd;
-  --chart-4: #38bdf8;
-  --chart-5: #64748b;
+  /* 结构边线 4 档（暗色） */
+  --stroke-weak: #222732;
+  --stroke-base: #303744;
+  --stroke-strong: #424b5b;
+  --stroke-stronger: #748296;
+  --border: var(--stroke-base);
+  --input: var(--stroke-strong);
 
-  --sidebar: #141a21;
-  --sidebar-foreground: #919eab;
-  --sidebar-primary: #60a5fa;
-  --sidebar-primary-foreground: #141a21;
-  --sidebar-accent: rgba(96, 165, 250, 0.12);
-  --sidebar-accent-foreground: #60a5fa;
-  --sidebar-border: rgba(145, 158, 171, 0.12);
-  --sidebar-ring: #60a5fa;
+  /* 品牌色与语义状态色（暗色） */
+  --brand-solid: #1068ef;
+  --brand-text: #63a4ff;
+  --brand-soft: #101a32;
+  --primary: var(--brand-solid);
+  --primary-foreground: #ffffff;
+  --ring: var(--brand-text);
 
-  --shadow-2xs: 0 1px 1px rgba(0, 0, 0, 0.25);
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
-  --shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.55);
-  --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.65);
-  --shadow-2xl: 0 32px 68px rgba(0, 0, 0, 0.75);
+  --secondary: #222732;
+  --secondary-foreground: #eff2f6;
+  --accent: #222732;
+  --accent-foreground: #eff2f6;
+
+  --success-solid: #76b386;
+  --success-text: #9dcea9;
+  --success-soft: #1a3024;
+  --warning-solid: #d5a85f;
+  --warning-text: #f5c792;
+  --warning-soft: #332915;
+  --danger-solid: #f08e8b;
+  --danger-text: #ffb6b3;
+  --danger-soft: #3b2124;
+  --info-solid: #4b8ceb;
+  --info-text: #63a4ff;
+  --info-soft: #182948;
+
+  --destructive: var(--danger-solid);
+  --destructive-foreground: #15181f;
+
+  /* 图表 5 色序列（暗色） */
+  --chart-1: #5ba3ff;
+  --chart-2: #4fd1be;
+  --chart-3: #f0b454;
+  --chart-4: #b197fc;
+  --chart-5: #f483a4;
+
+  /* 侧边栏（暗色） */
+  --sidebar: #15181f;
+  --sidebar-foreground: #c7cfd9;
+  --sidebar-primary: var(--brand-text);
+  --sidebar-primary-foreground: #15181f;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: var(--stroke-base);
+  --sidebar-ring: var(--brand-text);
+
+  /* 阴影层级（暗色） */
+  --sheet-shadow: 0 1px 2px 0.5px rgb(0 0 0 / 0.4);
+  --cast-raised:
+    0 4px 2px -1px rgb(0 0 0 / 0.24), 0 1px 2px 0.5px rgb(0 0 0 / 0.4);
+  --shadow-menu:
+    0 8px 4px -2px rgb(0 0 0 / 0.05), 0 4px 2px -1px rgb(0 0 0 / 0.24),
+    0 1px 2px 0.5px rgb(0 0 0 / 0.4);
+  --shadow-dialog:
+    0 16px 8px -4px rgb(0 0 0 / 0.05), 0 8px 4px -2px rgb(0 0 0 / 0.14),
+    0 4px 2px -1px rgb(0 0 0 / 0.24), 0 1px 2px 0.5px rgb(0 0 0 / 0.4);
+  --shadow-well: inset 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-field: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
@@ -144,10 +282,14 @@
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* 同心圆角映射：4 / 6 / 8 / 10 / 12 */
+  --radius-sm: var(--small-radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--surface-radius);
+  --radius-xl: var(--surface-radius);
+  --radius-2xl: var(--compact-frame-radius);
+  --radius-3xl: 21px;
+  --radius-4xl: 27px;
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);

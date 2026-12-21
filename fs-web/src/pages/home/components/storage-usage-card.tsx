@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { HardDrive } from 'kubai-icons-react/duotone'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -101,7 +101,7 @@ export function StorageOverviewCard({
       >
         <Link to={`/w/${slug}/storage`}>
           <span>{t('storageCard.manage')}</span>
-          <ArrowUpRight className='size-3.5 text-muted-foreground' />
+          <ExternalLink className='size-3.5 text-muted-foreground' />
         </Link>
       </Button>
     </Card>

@@ -1,38 +1,32 @@
-# Free FS 3.0 Design System
+# Free FS 3.0.0 Design System
 
-## Mode & Philosophy
-- **Surface Mode**: `Operate` (desktop cloud file management, team workspace, high-frequency file operations).
-- **Aesthetic Anchor (Style A)**: Inspired by **Aliyun Drive / Quark Drive / macOS Finder** — bright, airy, high-density desktop clarity where files and thumbnails lead, paired with **Kubai Two-tone (`kubai-icons-react/duotone`)** icons as the unmistakable signature element.
+> Aligned with our production platform foundation (**Mist 雾蓝** neutral scale + **Blue `#1068EF`** brand accent, concentric radii, physical hairlines, 32px control rhythm, and disciplined typography).
 
-## Icon System
-- **Primary Visual Icons**: `kubai-icons-react/duotone` (`variant="soft"` for default/resting state, `variant="color"` for active/primary actions, `trigger="parent"` for subtle hover micro-motion). Covers sidebar navigation, dashboard category tiles, storage card, search bar, file manager toolbar, and floating bulk selection bar.
-- **Utility Glyphs**: `lucide-react` reserved strictly for micro directional/status glyphs (`ChevronRight`, `RefreshCw`, `Loader2`, `X`, `ArrowUpRight`).
-- **Retired**: `@remixicon/react` is being phased out of layout chrome.
+## 1. Color System (Mist + Blue)
 
-## Typography
-- **Root size**: `14px` (`html { font-size: 14px; }`) — crisp desktop productivity density for Chinese + Latin interfaces.
-- **UI Sans**: `'Inter Variable'` (self-hosted via `@fontsource-variable/inter`, OpenType `cv02/cv03/cv04/cv11`) + `'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Hiragino Sans GB', 'Microsoft YaHei UI', sans-serif`
-- **Data / Code Mono**: `'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace`
-- **Scale** (tight 1.125–1.2 Operate ratio):
-  - Page title: `18px–20px` / `600` (`-0.02em`)
-  - Section title: `15px` / `600` (`-0.01em`)
-  - Body / Filename: `13px–14px` / `400–500`
-  - Metadata / Table header / Badge: `12px` / `400–500` (`tabular-nums` for all sizes, dates, speeds, counts)
+| Role | CSS Variable | Light | Dark |
+|---|---|---|---|
+| Canvas | `--canvas` / `--background` | `#F7F8F9` | `#15181F` |
+| Content Surface | `--surface-base` / `--card` | `#FFFFFF` | `#1B1F28` |
+| Sunken / Frame Ground | `--frame-ground` / `--muted` | `#F0F2F5` | `#0F1116` |
+| Floating Surface | `--surface-floating` / `--popover` | `#FFFFFF` | `#222732` |
+| Primary Ink | `--foreground` | `#20232D` | `#EFF2F6` |
+| Muted Ink | `--muted-foreground` | `#505866` | `#C7CFD9` |
+| Stroke (Weak / Base / Strong / Stronger) | `--stroke-*` | `#F0F2F5 / #E2E6EC / #C6CCD6 / #838C9C` | `#222732 / #303744 / #424B5B / #748296` |
+| Brand (Solid / Text / Soft) | `--brand-*` / `--primary` | `#1068EF / #004FBE / #EAF2FF` | `#1068EF / #63A4FF / #101A32` |
+| Success / Warning / Danger | `--success-*`, `--warning-*`, `--danger-*` | `#16804B / #B67E0A / #D13438` | `#76B386 / #D5A85F / #F08E8B` |
 
-## Color Tokens (`fs-web/src/styles/theme.css`)
-| Role | Light | Dark | Usage |
-| :--- | :--- | :--- | :--- |
-| `--background` | `#ffffff` | `#111214` | Primary workspace canvas |
-| `--sidebar` | `#f7f8fa` | `#151619` | Secondary neutral chrome layer |
-| `--card` | `#ffffff` | `#18191c` | Elevated containers & tables |
-| `--foreground` | `#111827` | `#f3f4f6` | Primary text (> 14:1 contrast) |
-| `--muted-foreground` | `#6b7280` | `#9ca3af` | Secondary labels & metadata (>= 4.5:1) |
-| `--primary` | `#2563eb` | `#3b82f6` | Primary CTA, active nav, focus ring, chart |
-| `--border` | `rgba(15,23,42,0.09)` | `rgba(255,255,255,0.085)` | Crisp 1px structural dividers |
+## 2. Typography & Tabular Nums
+- **Root**: `16px` (`--font-size-base`), **Body**: `14px` (`--body-font-size`, line-height `1.5`), **Compact**: `13px`, **Tag/Badge**: `12px`.
+- **Fonts**: `Geist Variable` / `Inter Variable` + `PingFang SC` / `HarmonyOS Sans SC` / `Microsoft YaHei`; monospace `JetBrains Mono` / `Geist Mono`.
+- **Rules**: `h1, h2, h3 { text-wrap: balance; }`; all numeric tables, file sizes, timestamps, and counters enforce `tabular-nums`.
 
-## Spacing, Elevation & Motion
-- **Topbar**: `48px` (`h-12`), hairline bottom border, subtle blur only on sticky toolbar chrome.
-- **Table rows**: `42px` desktop density, neutral hover tint (`hover:bg-muted/50`), hover-revealed inline actions.
-- **Radii**: `8px` (`--radius`) controls, `12px` (`rounded-xl`) cards/tables, `10px` icon tiles.
-- **Motion**: `100ms–150ms` state transitions, full `prefers-reduced-motion` support.
-- **Browser Surfaces**: Palette-tinted `::selection`, `caret-color: var(--primary)`, subtle thin scrollbars.
+## 3. Concentric Border Radius & Elevation
+- **Radii**: `4px` (`--small-radius`: checkboxes, badges), `6px` (`--radius`: buttons, inputs, nav/menu items), `8px` (`--surface-radius` / `--popup-radius`: cards, popovers, menus, dialogs), `10px` (`--compact-frame-radius`), `12px` (`--frame-radius`), `999px` (`--pill-radius`).
+- **Physical Hairline**: `--hairline` (`1px` @ 1x, `0.5px` @ 2x, `0.333333px` @ 3x).
+- **Shadows**: `--sheet-shadow`, `--cast-raised`, `--shadow-menu`, `--shadow-dialog`, `--shadow-well`, `--shadow-field`.
+
+## 4. Controls, Icons & Motion
+- **Control Height**: `32px` default (`--control-height`), `28px` sm, `36px` lg; `40px` hit target on coarse pointers.
+- **Icons**: Sidebar & feature anchors use **Kubai Two-tone** (`kubai-icons-react/duotone`); buttons, toolbars, menus, and row actions use crisp **Line** icons (`lucide-react`); page navigation links use `ExternalLink` (never `ArrowUpRight`).
+- **Motion**: `140ms ease-out`, button press `scale(0.96)`, `disabled:opacity-40`, 6px floating pill scrollbar.

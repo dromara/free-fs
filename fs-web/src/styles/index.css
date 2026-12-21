@@ -8,15 +8,49 @@
   * {
     @apply border-border outline-ring/50;
     scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    scrollbar-color: transparent transparent;
+  }
+  *:hover {
+    scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent)
+      transparent;
+  }
+  /* 6px 胶囊悬浮式滚动条：静止透明，悬停 22%，拖动 38% */
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: transparent;
+  }
+  *:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--foreground) 22%, transparent);
+  }
+  *::-webkit-scrollbar-thumb:hover,
+  *::-webkit-scrollbar-thumb:active {
+    background: color-mix(in srgb, var(--foreground) 38%, transparent);
   }
   html {
     @apply overflow-x-hidden;
+    font-size: var(--font-size-base);
   }
   body {
     @apply min-h-svh w-full bg-background font-sans text-sm text-foreground has-[div[data-variant='inset']]:bg-sidebar;
+    font-size: var(--body-font-size);
+    line-height: 1.5;
+    font-weight: var(--body-weight);
+    letter-spacing: var(--body-letter-spacing);
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     caret-color: var(--primary);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-family: var(--font-heading);
   }
   ::selection {
     background-color: color-mix(in srgb, var(--primary) 18%, transparent);
@@ -25,10 +59,10 @@
 
   /* Kubai Two-tone (--kd-b) theme harmonization for light, dark, and inverted buttons */
   .kubai-duotone {
-    --kd-b: color-mix(in srgb, currentColor 38%, var(--background));
+    --kd-b: color-mix(in srgb, currentColor 46%, var(--background));
   }
   .dark .kubai-duotone {
-    --kd-b: color-mix(in srgb, currentColor 34%, var(--background));
+    --kd-b: color-mix(in srgb, currentColor 38%, var(--background));
   }
   .bg-primary .kubai-duotone {
     --kd-b: color-mix(in srgb, currentColor 42%, var(--primary));

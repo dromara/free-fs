@@ -36,10 +36,9 @@ function SettingsButton() {
           onClick={() => openSettings('profile')}
         >
           <Settings
-            size={17}
-            variant='soft'
+            size={16}
             trigger='parent'
-            className='shrink-0 text-foreground/65 group-hover/menu-button:text-foreground'
+            className='shrink-0 text-sidebar-foreground/80 group-hover/menu-button:text-foreground'
           />
           <span className='sidebar-nav-label group-data-[collapsible=icon]:text-[11px]'>
             {t('sidebar.settings')}

@@ -52,8 +52,8 @@ function NavItemIcon({
       className={cn(
         'shrink-0 transition-colors',
         active
-          ? 'text-sidebar-primary'
-          : 'text-sidebar-foreground group-hover/menu-button:text-foreground',
+          ? 'text-[var(--brand-solid)]'
+          : 'text-sidebar-foreground/80 group-hover/menu-button:text-foreground',
         className
       )}
     />

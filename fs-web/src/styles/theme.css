@@ -4,41 +4,41 @@
      Aligned with production platform specification
      ========================================================================== */
 
-  /* 1. 表面层级与文字（浅色 Mist） */
-  --canvas: #f7f8f9;
+  /* 1. Free FS 3.0 Cloud Drive — Daylight Paper & Obsidian Ink + Sapphire Accent */
+  --canvas: #ffffff;
   --background: var(--canvas);
   --surface-base: #ffffff;
   --card: var(--surface-base);
-  --card-foreground: #20232d;
+  --card-foreground: #18181b;
   --surface-floating: #ffffff;
   --popover: var(--surface-floating);
-  --popover-foreground: #20232d;
-  --frame-ground: #f0f2f5;
-  --surface-sunken: #f0f2f5;
-  --foreground: #20232d;
-  --muted: #f0f2f5;
-  --muted-foreground: #505866;
+  --popover-foreground: #18181b;
+  --frame-ground: #f5f6f8;
+  --surface-sunken: #f5f6f8;
+  --foreground: #18181b;
+  --muted: #f4f5f7;
+  --muted-foreground: #646b77;
 
-  /* 2. 结构边线 4 档 */
-  --stroke-weak: #f0f2f5;
-  --stroke-base: #e2e6ec;
-  --stroke-strong: #c6ccd6;
-  --stroke-stronger: #838c9c;
+  /* 2. 结构边线 4 档（极致克制发丝线） */
+  --stroke-weak: #f1f2f5;
+  --stroke-base: #e6e8ed;
+  --stroke-strong: #d4d8e0;
+  --stroke-stronger: #9aa1ad;
   --border: var(--stroke-base);
   --input: var(--stroke-strong);
 
-  /* 3. 品牌色（Blue）与语义状态色 */
-  --brand-solid: #1068ef;
-  --brand-text: #004fbe;
-  --brand-soft: #eaf2ff;
-  --primary: var(--brand-solid);
+  /* 3. 主按钮采用黑曜石炭黑（凸显用户图片与文件夹），Sapphire 用于导航激活/选中/进度 */
+  --brand-solid: #2563eb;
+  --brand-text: #1d4ed8;
+  --brand-soft: #eff6ff;
+  --primary: #18181b;
   --primary-foreground: #ffffff;
   --ring: var(--brand-solid);
 
-  --secondary: #f0f2f5;
-  --secondary-foreground: #20232d;
-  --accent: #f0f2f5;
-  --accent-foreground: #20232d;
+  --secondary: #f4f5f7;
+  --secondary-foreground: #18181b;
+  --accent: #f3f4f6;
+  --accent-foreground: #18181b;
 
   --success-solid: #16804b;
   --success-text: #136032;
@@ -63,14 +63,14 @@
   --chart-4: #6d52c4;
   --chart-5: #c84b73;
 
-  /* 5. 侧边栏（Mist 画布 + Brand 柔和蓝激活态） */
-  --sidebar: #f7f8f9;
-  --sidebar-foreground: #505866;
-  --sidebar-primary: var(--brand-text);
+  /* 5. 侧边栏（轻盈浅灰轨道 + 浮起白胶囊激活态） */
+  --sidebar: #f5f6f8;
+  --sidebar-foreground: #525866;
+  --sidebar-primary: #18181b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--brand-soft);
-  --sidebar-accent-foreground: var(--brand-text);
-  --sidebar-border: var(--stroke-base);
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: #eceef2;
   --sidebar-ring: var(--brand-solid);
 
   /* 6. 字体家族与排版变量 */
@@ -161,41 +161,41 @@
 }
 
 .dark {
-  /* 表面层级与文字（暗色 Mist） */
-  --canvas: #15181f;
+  /* 表面层级与文字（暗色 Obsidian） */
+  --canvas: #121418;
   --background: var(--canvas);
-  --surface-base: #1b1f28;
+  --surface-base: #181b21;
   --card: var(--surface-base);
-  --card-foreground: #eff2f6;
-  --surface-floating: #222732;
+  --card-foreground: #f1f3f5;
+  --surface-floating: #1f232b;
   --popover: var(--surface-floating);
-  --popover-foreground: #eff2f6;
-  --frame-ground: #0f1116;
-  --surface-sunken: #0f1116;
-  --foreground: #eff2f6;
-  --muted: #222732;
-  --muted-foreground: #c7cfd9;
+  --popover-foreground: #f1f3f5;
+  --frame-ground: #0d0f12;
+  --surface-sunken: #0d0f12;
+  --foreground: #f1f3f5;
+  --muted: #1d2128;
+  --muted-foreground: #9ca3af;
 
   /* 结构边线 4 档（暗色） */
-  --stroke-weak: #222732;
-  --stroke-base: #303744;
-  --stroke-strong: #424b5b;
-  --stroke-stronger: #748296;
+  --stroke-weak: #1d2128;
+  --stroke-base: #2a2f3a;
+  --stroke-strong: #39404d;
+  --stroke-stronger: #6b7280;
   --border: var(--stroke-base);
   --input: var(--stroke-strong);
 
-  /* 品牌色与语义状态色（暗色） */
-  --brand-solid: #1068ef;
-  --brand-text: #63a4ff;
-  --brand-soft: #101a32;
-  --primary: var(--brand-solid);
-  --primary-foreground: #ffffff;
+  /* 品牌色与主按钮（暗色） */
+  --brand-solid: #3b82f6;
+  --brand-text: #60a5fa;
+  --brand-soft: #172554;
+  --primary: #f4f4f5;
+  --primary-foreground: #121418;
   --ring: var(--brand-text);
 
-  --secondary: #222732;
-  --secondary-foreground: #eff2f6;
-  --accent: #222732;
-  --accent-foreground: #eff2f6;
+  --secondary: #1e222a;
+  --secondary-foreground: #f1f3f5;
+  --accent: #22262f;
+  --accent-foreground: #f1f3f5;
 
   --success-solid: #76b386;
   --success-text: #9dcea9;
@@ -220,14 +220,14 @@
   --chart-4: #b197fc;
   --chart-5: #f483a4;
 
-  /* 侧边栏（暗色） */
-  --sidebar: #15181f;
-  --sidebar-foreground: #c7cfd9;
-  --sidebar-primary: var(--brand-text);
-  --sidebar-primary-foreground: #15181f;
-  --sidebar-accent: var(--brand-soft);
-  --sidebar-accent-foreground: var(--brand-text);
-  --sidebar-border: var(--stroke-base);
+  /* 侧边栏（暗色深邃轨道 + 微浮起激活胶囊） */
+  --sidebar: #0e1014;
+  --sidebar-foreground: #9ca3af;
+  --sidebar-primary: #f4f4f5;
+  --sidebar-primary-foreground: #0e1014;
+  --sidebar-accent: #1c2028;
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-border: #1e222a;
   --sidebar-ring: var(--brand-text);
 
   /* 阴影层级（暗色） */

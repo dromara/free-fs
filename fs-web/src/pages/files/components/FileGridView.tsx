@@ -175,11 +175,11 @@ export function FileGridView({
                   data-file-id={file.id}
                   style={{ contentVisibility: 'auto', containIntrinsicSize: '150px 150px' }}
                   className={cn(
-                    'group relative cursor-pointer rounded-xl px-3 pt-3.5 pb-2.5 text-center transition-colors select-none',
-                    'hover:bg-accent/70',
-                    isSelected && 'bg-accent ring-1 ring-foreground/15 selected',
+                    'group relative cursor-pointer rounded-xl px-3 pt-4 pb-2.5 text-center transition-[background-color,box-shadow] duration-150 select-none',
+                    'hover:bg-muted/70',
+                    isSelected && 'bg-[var(--brand-soft)] ring-1 ring-[var(--brand-solid)]/45 dark:bg-[var(--brand-soft)]/50 selected',
                     isDragging && 'cursor-move opacity-50',
-                    isDropTarget && 'bg-accent ring-1 ring-ring/50 is-folder-drop-target'
+                    isDropTarget && 'bg-[var(--brand-soft)] ring-2 ring-[var(--brand-solid)]/60 is-folder-drop-target'
                   )}
                   draggable={canWrite && !openMenuId}
                   onDragStart={(e) => canWrite && handleDragStart(e, file)}
@@ -191,6 +191,25 @@ export function FileGridView({
                   onClick={(e) => handleItemClick(file, e)}
                   onDoubleClick={() => handleDoubleClick(file)}
                 >
+                  {/* 左上角快捷勾选指示器（hover 或选中时显现，对齐云盘高效多选体验） */}
+                  {canWrite && (
+                    <div
+                      className={cn(
+                        'absolute top-2.5 left-2.5 z-10 flex size-5 items-center justify-center rounded-full border transition-all duration-150',
+                        isSelected
+                          ? 'border-[var(--brand-solid)] bg-[var(--brand-solid)] text-white opacity-100 shadow-xs'
+                          : 'border-border bg-background/90 opacity-0 shadow-xs group-hover:opacity-100'
+                      )}
+                      aria-hidden
+                    >
+                      {isSelected && (
+                        <svg viewBox='0 0 12 12' className='size-3 fill-none stroke-current stroke-[2]'>
+                          <path d='M2.5 6.2 4.8 8.5 9.5 3.5' strokeLinecap='round' strokeLinejoin='round' />
+                        </svg>
+                      )}
+                    </div>
+                  )}
+
                   {/* 更多操作 */}
                   <div
                     className={cn(
@@ -358,10 +377,10 @@ export function FileGridView({
                       <GifThumbnail
                         src={resolveResourceUrl(file.thumbnailUrl)}
                         alt={file.displayName}
-                        className='h-[74px] w-[96px] shrink-0 rounded-lg border border-border/50 shadow-2xs transition-transform group-hover:scale-[1.02]'
+                        className='h-[74px] w-[96px] shrink-0 rounded-lg ring-1 ring-black/[0.06] shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition-transform duration-200 group-hover:scale-[1.03] dark:ring-white/10'
                       />
                     ) : file.thumbnailUrl ? (
-                      <div className='h-[74px] w-[96px] shrink-0 overflow-hidden rounded-lg border border-border/50 shadow-2xs transition-transform group-hover:scale-[1.02]'>
+                      <div className='h-[74px] w-[96px] shrink-0 overflow-hidden rounded-lg ring-1 ring-black/[0.06] shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition-transform duration-200 group-hover:scale-[1.03] dark:ring-white/10'>
                         <img
                           src={resolveResourceUrl(file.thumbnailUrl)}
                           alt={file.displayName}
@@ -378,21 +397,21 @@ export function FileGridView({
                         <FileIcon
                           type='dir'
                           size={78}
-                          className='transition-transform group-hover:scale-[1.02]'
+                          className='transition-transform duration-200 group-hover:scale-[1.02]'
                         />
                       </div>
                     ) : (
                       <FileIcon
                         type={file.suffix || ''}
                         size={56}
-                        className='transition-transform group-hover:scale-105'
+                        className='drop-shadow-[0_4px_10px_rgba(15,23,42,0.08)] transition-transform duration-200 group-hover:scale-105'
                       />
                     )}
                   </div>
 
-                  {/* 文件名（固定 2 行最小高度，保证下方时间戳横向对齐） */}
+                  {/* 文件名（固定 2 行高度，确保整行下方时间戳严格齐平） */}
                   <div
-                    className='mb-0.5 line-clamp-2 min-h-[2.45rem] break-words px-0.5 text-center text-[13px] leading-[1.35] font-medium text-foreground/90'
+                    className='mb-1 line-clamp-2 h-[2.5rem] break-words px-0.5 text-center text-[13px] leading-[1.25rem] font-medium text-foreground/90'
                     title={file.displayName}
                   >
                     {file.displayName}

@@ -566,7 +566,7 @@ export function FileListView({
                             onDownload(selectedFiles)
                           }}
                         >
-                          <Download className='mr-2 h-4 w-4' />
+                          <Download className='h-3.5 w-3.5' />
                           {t('rowMenu.download')}
                         </ContextMenuItem>
                       )}
@@ -577,7 +577,7 @@ export function FileListView({
                             onBatchCopy(selectedFiles)
                           }}
                         >
-                          <Copy className='mr-2 h-4 w-4' />
+                          <Copy className='h-3.5 w-3.5' />
                           {t('rowMenu.copy')}
                         </ContextMenuItem>
                       )}
@@ -588,7 +588,7 @@ export function FileListView({
                             onBatchShare(selectedFiles)
                           }}
                         >
-                          <Share2 className='mr-2 h-4 w-4' />
+                          <Share2 className='h-3.5 w-3.5' />
                           {t('rowMenu.share')}
                         </ContextMenuItem>
                       )}
@@ -618,7 +618,7 @@ export function FileListView({
                             onBatchMove(selectedFiles)
                           }}
                         >
-                          <Move className='mr-2 h-4 w-4' />
+                          <Move className='h-3.5 w-3.5' />
                           {t('rowMenu.move')}
                         </ContextMenuItem>
                       )}
@@ -630,7 +630,7 @@ export function FileListView({
                           }}
                           className='text-destructive focus:text-destructive'
                         >
-                          <Trash2 className='mr-2 h-4 w-4' />
+                          <Trash2 className='h-3.5 w-3.5' />
                           {t('rowMenu.trash')}
                         </ContextMenuItem>
                       )}
@@ -646,7 +646,7 @@ export function FileListView({
                               onPreview(file)
                             }}
                           >
-                            <Eye className='mr-2 h-4 w-4' />
+                            <Eye className='h-3.5 w-3.5' />
                             {t('rowMenu.preview')}
                           </ContextMenuItem>
                         </>
@@ -658,7 +658,7 @@ export function FileListView({
                             onShare(file)
                           }}
                         >
-                          <Share2 className='mr-2 h-4 w-4' />
+                          <Share2 className='h-3.5 w-3.5' />
                           {t('rowMenu.share')}
                         </ContextMenuItem>
                       )}
@@ -669,7 +669,7 @@ export function FileListView({
                             onCollect(file)
                           }}
                         >
-                          <Inbox className='mr-2 h-4 w-4' />
+                          <Inbox className='h-3.5 w-3.5' />
                           {t('rowMenu.collect')}
                         </ContextMenuItem>
                       )}
@@ -698,7 +698,7 @@ export function FileListView({
                             onDownload(file)
                           }}
                         >
-                          <Download className='mr-2 h-4 w-4' />
+                          <Download className='h-3.5 w-3.5' />
                           {t('rowMenu.download')}
                         </ContextMenuItem>
                       )}
@@ -709,7 +709,7 @@ export function FileListView({
                             onCopy(file)
                           }}
                         >
-                          <Copy className='mr-2 h-4 w-4' />
+                          <Copy className='h-3.5 w-3.5' />
                           {t('rowMenu.copy')}
                         </ContextMenuItem>
                       )}
@@ -721,7 +721,7 @@ export function FileListView({
                             onRename(file)
                           }}
                         >
-                          <Edit className='mr-2 h-4 w-4' />
+                          <Edit className='h-3.5 w-3.5' />
                           {t('rowMenu.rename')}
                         </ContextMenuItem>
                       )}
@@ -732,7 +732,7 @@ export function FileListView({
                             onMove(file)
                           }}
                         >
-                          <Move className='mr-2 h-4 w-4' />
+                          <Move className='h-3.5 w-3.5' />
                           {t('rowMenu.move')}
                         </ContextMenuItem>
                       )}
@@ -742,7 +742,7 @@ export function FileListView({
                           onDetail(file)
                         }}
                       >
-                        <Info className='mr-2 h-4 w-4' />
+                        <Info className='h-3.5 w-3.5' />
                         {t('rowMenu.detail')}
                       </ContextMenuItem>
                       {canWrite && (
@@ -755,7 +755,7 @@ export function FileListView({
                             }}
                             className='text-destructive focus:text-destructive'
                           >
-                            <Trash2 className='mr-2 h-4 w-4' />
+                            <Trash2 className='h-3.5 w-3.5' />
                             {t('rowMenu.trash')}
                           </ContextMenuItem>
                         </>

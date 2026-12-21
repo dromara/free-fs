@@ -59,7 +59,7 @@ const ContextMenuContent = React.forwardRef<
     <ContextMenuPrimitive.Content
       ref={ref}
       className={cn(
-        'z-50 max-h-[--radix-context-menu-content-available-height] min-w-[160px] origin-[--radix-context-menu-content-transform-origin] overflow-x-hidden overflow-y-auto rounded-[var(--popup-radius)] border border-border bg-popover p-1 text-popover-foreground shadow-[var(--shadow-menu)] data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+        'z-50 max-h-[--radix-context-menu-content-available-height] min-w-[148px] origin-[--radix-context-menu-content-transform-origin] overflow-x-hidden overflow-y-auto rounded-[var(--popup-radius)] border border-border bg-popover p-1 text-popover-foreground shadow-[var(--shadow-menu)] data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
         className
       )}
       {...props}
@@ -77,7 +77,7 @@ const ContextMenuItem = React.forwardRef<
   <ContextMenuPrimitive.Item
     ref={ref}
     className={cn(
-      'relative flex cursor-default items-center gap-2 rounded-[var(--radius)] px-2.5 py-1.5 text-sm outline-none select-none transition-colors duration-[var(--transition-duration)] focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&>svg]:size-4 [&>svg]:shrink-0',
+      'relative flex cursor-default items-center gap-2 rounded-[5px] px-2 py-1 text-[13px] leading-5 outline-none select-none transition-colors duration-[var(--transition-duration)] focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40 [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:opacity-75 focus:[&>svg]:opacity-100',
       inset && 'pl-8',
       className
     )}

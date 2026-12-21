@@ -248,7 +248,7 @@ export function FileGridView({
                                 onPreview(file)
                               }}
                             >
-                              <Eye className='mr-2 h-4 w-4' />
+                              <Eye className='h-3.5 w-3.5' />
                               {t('rowMenu.preview')}
                             </DropdownMenuItem>
                           </>
@@ -260,7 +260,7 @@ export function FileGridView({
                               onShare(file)
                             }}
                           >
-                            <Share2 className='mr-2 h-4 w-4' />
+                            <Share2 className='h-3.5 w-3.5' />
                             {t('rowMenu.share')}
                           </DropdownMenuItem>
                         )}
@@ -271,7 +271,7 @@ export function FileGridView({
                               onCollect(file)
                             }}
                           >
-                            <Inbox className='mr-2 h-4 w-4' />
+                            <Inbox className='h-3.5 w-3.5' />
                             {t('rowMenu.collect')}
                           </DropdownMenuItem>
                         )}
@@ -300,7 +300,7 @@ export function FileGridView({
                               onDownload(file)
                             }}
                           >
-                            <Download className='mr-2 h-4 w-4' />
+                            <Download className='h-3.5 w-3.5' />
                             {t('rowMenu.download')}
                           </DropdownMenuItem>
                         )}
@@ -311,7 +311,7 @@ export function FileGridView({
                               onCopy(file)
                             }}
                           >
-                            <Copy className='mr-2 h-4 w-4' />
+                            <Copy className='h-3.5 w-3.5' />
                             {t('rowMenu.copy')}
                           </DropdownMenuItem>
                         )}
@@ -323,7 +323,7 @@ export function FileGridView({
                               onRename(file)
                             }}
                           >
-                            <Edit className='mr-2 h-4 w-4' />
+                            <Edit className='h-3.5 w-3.5' />
                             {t('rowMenu.rename')}
                           </DropdownMenuItem>
                         )}
@@ -334,7 +334,7 @@ export function FileGridView({
                               onMove(file)
                             }}
                           >
-                            <Move className='mr-2 h-4 w-4' />
+                            <Move className='h-3.5 w-3.5' />
                             {t('rowMenu.move')}
                           </DropdownMenuItem>
                         )}
@@ -344,7 +344,7 @@ export function FileGridView({
                             onDetail(file)
                           }}
                         >
-                          <Info className='mr-2 h-4 w-4' />
+                          <Info className='h-3.5 w-3.5' />
                           {t('rowMenu.detail')}
                         </DropdownMenuItem>
                         {canWrite && (
@@ -357,7 +357,7 @@ export function FileGridView({
                               }}
                               className='text-destructive'
                             >
-                              <Trash2 className='mr-2 h-4 w-4' />
+                              <Trash2 className='h-3.5 w-3.5' />
                               {t('rowMenu.trash')}
                             </DropdownMenuItem>
                           </>
@@ -434,7 +434,7 @@ export function FileGridView({
                           onDownload(selectedFiles)
                         }}
                       >
-                        <Download className='mr-2 h-4 w-4' />
+                        <Download className='h-3.5 w-3.5' />
                         {t('rowMenu.download')}
                       </ContextMenuItem>
                     )}
@@ -445,7 +445,7 @@ export function FileGridView({
                           onBatchCopy(selectedFiles)
                         }}
                       >
-                        <Copy className='mr-2 h-4 w-4' />
+                        <Copy className='h-3.5 w-3.5' />
                         {t('rowMenu.copy')}
                       </ContextMenuItem>
                     )}
@@ -456,7 +456,7 @@ export function FileGridView({
                           onBatchShare(selectedFiles)
                         }}
                       >
-                        <Share2 className='mr-2 h-4 w-4' />
+                        <Share2 className='h-3.5 w-3.5' />
                         {t('rowMenu.share')}
                       </ContextMenuItem>
                     )}
@@ -486,7 +486,7 @@ export function FileGridView({
                           onBatchMove(selectedFiles)
                         }}
                       >
-                        <Move className='mr-2 h-4 w-4' />
+                        <Move className='h-3.5 w-3.5' />
                         {t('rowMenu.move')}
                       </ContextMenuItem>
                     )}
@@ -498,7 +498,7 @@ export function FileGridView({
                         }}
                         className='text-destructive focus:text-destructive'
                       >
-                        <Trash2 className='mr-2 h-4 w-4' />
+                        <Trash2 className='h-3.5 w-3.5' />
                         {t('rowMenu.trash')}
                       </ContextMenuItem>
                     )}
@@ -514,7 +514,7 @@ export function FileGridView({
                             onPreview(file)
                           }}
                         >
-                          <Eye className='mr-2 h-4 w-4' />
+                          <Eye className='h-3.5 w-3.5' />
                           {t('rowMenu.preview')}
                         </ContextMenuItem>
                       </>
@@ -526,7 +526,7 @@ export function FileGridView({
                           onShare(file)
                         }}
                       >
-                        <Share2 className='mr-2 h-4 w-4' />
+                        <Share2 className='h-3.5 w-3.5' />
                         {t('rowMenu.share')}
                       </ContextMenuItem>
                     )}
@@ -537,7 +537,7 @@ export function FileGridView({
                           onCollect(file)
                         }}
                       >
-                        <Inbox className='mr-2 h-4 w-4' />
+                        <Inbox className='h-3.5 w-3.5' />
                         {t('rowMenu.collect')}
                       </ContextMenuItem>
                     )}
@@ -566,7 +566,7 @@ export function FileGridView({
                           onDownload(file)
                         }}
                       >
-                        <Download className='mr-2 h-4 w-4' />
+                        <Download className='h-3.5 w-3.5' />
                         {t('rowMenu.download')}
                       </ContextMenuItem>
                     )}
@@ -577,7 +577,7 @@ export function FileGridView({
                           onCopy(file)
                         }}
                       >
-                        <Copy className='mr-2 h-4 w-4' />
+                        <Copy className='h-3.5 w-3.5' />
                         {t('rowMenu.copy')}
                       </ContextMenuItem>
                     )}
@@ -589,7 +589,7 @@ export function FileGridView({
                           onRename(file)
                         }}
                       >
-                        <Edit className='mr-2 h-4 w-4' />
+                        <Edit className='h-3.5 w-3.5' />
                         {t('rowMenu.rename')}
                       </ContextMenuItem>
                     )}
@@ -600,7 +600,7 @@ export function FileGridView({
                           onMove(file)
                         }}
                       >
-                        <Move className='mr-2 h-4 w-4' />
+                        <Move className='h-3.5 w-3.5' />
                         {t('rowMenu.move')}
                       </ContextMenuItem>
                     )}
@@ -610,7 +610,7 @@ export function FileGridView({
                         onDetail(file)
                       }}
                     >
-                      <Info className='mr-2 h-4 w-4' />
+                      <Info className='h-3.5 w-3.5' />
                       {t('rowMenu.detail')}
                     </ContextMenuItem>
                     {canWrite && (
@@ -623,7 +623,7 @@ export function FileGridView({
                           }}
                           className='text-destructive focus:text-destructive'
                         >
-                          <Trash2 className='mr-2 h-4 w-4' />
+                          <Trash2 className='h-3.5 w-3.5' />
                           {t('rowMenu.trash')}
                         </ContextMenuItem>
                       </>

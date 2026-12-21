@@ -40,8 +40,8 @@
 
   --font-sans:
     'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
-    'HarmonyOS Sans SC', 'MiSans', 'Hiragino Sans GB', 'Microsoft YaHei UI',
-    'Microsoft YaHei', sans-serif;
+    'HarmonyOS Sans SC', 'MiSans', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
   --font-serif: Georgia, 'Songti SC', serif;
   --font-mono:
     'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
@@ -56,7 +56,7 @@
   --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.09), 0 4px 8px rgba(0, 0, 0, 0.04);
   --shadow-xl: 0 20px 44px rgba(0, 0, 0, 0.12), 0 6px 12px rgba(0, 0, 0, 0.05);
   --shadow-2xl: 0 28px 64px rgba(0, 0, 0, 0.16);
-  --tracking-normal: -0.005em;
+  --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
 

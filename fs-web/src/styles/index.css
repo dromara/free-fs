@@ -12,15 +12,9 @@
   }
   html {
     @apply overflow-x-hidden;
-    /* 14px 桌面生产力黄金根字号：利落紧凑，信息密度舒适 */
-    font-size: 14px;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
   body {
-    @apply min-h-svh w-full bg-background font-sans text-foreground antialiased has-[div[data-variant='inset']]:bg-sidebar;
-    letter-spacing: var(--tracking-normal);
+    @apply min-h-svh w-full bg-background font-sans text-sm text-foreground has-[div[data-variant='inset']]:bg-sidebar;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     caret-color: var(--primary);
   }

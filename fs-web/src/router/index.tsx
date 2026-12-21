@@ -25,6 +25,7 @@ const SharePage = lazy(() => import('@/pages/share'))
 const FileCollectionPublicPage = lazy(() => import('@/pages/collection'))
 const StoragePage = lazy(() => import('@/pages/storage'))
 const TransferPage = lazy(() => import('@/pages/transfer'))
+const StandalonePreviewPage = lazy(() => import('@/pages/preview'))
 
 function PageLoader({ fullScreen = true }: { fullScreen?: boolean }) {
   const { t } = useTranslation('common')
@@ -134,7 +135,7 @@ function RootRedirect() {
  * 3. 若与当前不同则激活（加载角色权限等）
  * 4. slug 无效则回退到根路径
  */
-function WorkspaceGuard() {
+function WorkspaceGuard({ bare = false }: { bare?: boolean }) {
   const { t } = useTranslation('common')
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
@@ -220,6 +221,10 @@ function WorkspaceGuard() {
     return <PageLoader />
   }
 
+  if (bare) {
+    return <Outlet key={slug} />
+  }
+
   return (
     <SearchProvider>
       <AppLayout>
@@ -271,6 +276,24 @@ export const router = createBrowserRouter([
         </LazyPage>
       </AuthOnlyRoute>
     ),
+  },
+  {
+    path: '/w/:slug/preview/:fileId',
+    element: (
+      <ProtectedRoute>
+        <WorkspaceGuard bare />
+      </ProtectedRoute>
+    ),
+    children: [
+      {
+        index: true,
+        element: (
+          <LazyPage>
+            <StandalonePreviewPage />
+          </LazyPage>
+        ),
+      },
+    ],
   },
   {
     path: '/w/:slug',

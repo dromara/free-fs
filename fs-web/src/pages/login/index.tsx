@@ -37,22 +37,22 @@ const LoginPage: React.FC = () => {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-slate-50 p-4 md:p-8">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-background p-4 md:p-8">
       {/* 极客风点阵背景 */}
       <div
-        className="absolute inset-0 z-0"
+        className="absolute inset-0 z-0 opacity-60 dark:opacity-25"
         style={{
           backgroundImage:
-            'radial-gradient(#e2e8f0 1.5px, transparent 1.5px)',
+            'radial-gradient(var(--border) 1.5px, transparent 1.5px)',
           backgroundSize: '24px 24px',
         }}
       />
 
       {/* 装饰性背景光晕 */}
-      <div className="absolute top-1/2 left-1/2 z-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-100/50 blur-[120px]" />
+      <div className="absolute top-1/2 left-1/2 z-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[120px] dark:bg-primary/20" />
 
       <div className="relative z-10 w-full max-w-5xl">
-        <Card className="gap-0 overflow-hidden rounded-3xl border border-white/60 bg-white/85 p-0 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl">
+        <Card className="gap-0 overflow-hidden rounded-3xl border border-border/60 bg-card/85 p-0 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
           <div className="grid md:grid-cols-2">
             {/* 左侧表单 */}
             <div className="p-6 md:p-10">
@@ -82,20 +82,14 @@ const LoginPage: React.FC = () => {
         </Card>
 
         {/* 底部信息 */}
-        <div className="mt-8 flex flex-col items-center gap-3 text-xs text-slate-400">
+        <div className="mt-8 flex flex-col items-center gap-3 text-xs text-muted-foreground">
           <div className="flex flex-wrap items-center justify-center gap-4">
             <LoginLanguageSwitcher />
-            <span className="cursor-pointer transition-colors hover:text-slate-600">
-              {t('termsOfService')}
-            </span>
-            <span className="cursor-pointer transition-colors hover:text-slate-600">
-              {t('privacyPolicy')}
-            </span>
             <a
               href="https://github.com/dromara/free-fs"
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-slate-600"
+              className="transition-colors hover:text-foreground"
             >
               GitHub
             </a>
@@ -103,7 +97,7 @@ const LoginPage: React.FC = () => {
               href="https://gitee.com/dromara/free-fs"
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-slate-600"
+              className="transition-colors hover:text-foreground"
             >
               Gitee
             </a>
@@ -114,7 +108,7 @@ const LoginPage: React.FC = () => {
               href="https://gitee.com/xddcode"
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-slate-600"
+              className="transition-colors hover:text-foreground"
             >
               @xddcode
             </a>

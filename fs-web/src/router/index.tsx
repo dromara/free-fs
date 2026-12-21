@@ -1,18 +1,10 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Loader2 } from 'lucide-react'
 import { useAuth } from '@/contexts/auth-context'
 import { usePermission } from '@/hooks/use-permission'
 import { useWorkspaceStore, findBySlug } from '@/store/workspace'
 import type { PermissionCodeType } from '@/types/permission'
-import FileManagerPage from '@/pages/files'
-import HomePage from '@/pages/home'
-import LoginPage from '@/pages/login'
-import InvitePage from '@/pages/invite'
-import NewWorkspacePage from '@/pages/workspace/new'
-import SharePage from '@/pages/share'
-import FileCollectionPublicPage from '@/pages/collection'
-import StoragePage from '@/pages/storage'
-import TransferPage from '@/pages/transfer'
 import {
   createBrowserRouter,
   Navigate,
@@ -24,6 +16,46 @@ import { AppLayout } from '@/components/layout/app-layout'
 import { SearchProvider } from '@/context/search-provider'
 import { NoPermission } from '@/components/no-permission'
 
+const FileManagerPage = lazy(() => import('@/pages/files'))
+const HomePage = lazy(() => import('@/pages/home'))
+const LoginPage = lazy(() => import('@/pages/login'))
+const InvitePage = lazy(() => import('@/pages/invite'))
+const NewWorkspacePage = lazy(() => import('@/pages/workspace/new'))
+const SharePage = lazy(() => import('@/pages/share'))
+const FileCollectionPublicPage = lazy(() => import('@/pages/collection'))
+const StoragePage = lazy(() => import('@/pages/storage'))
+const TransferPage = lazy(() => import('@/pages/transfer'))
+
+function PageLoader({ fullScreen = true }: { fullScreen?: boolean }) {
+  const { t } = useTranslation('common')
+  return (
+    <div
+      className={
+        fullScreen
+          ? 'flex h-screen flex-col items-center justify-center gap-3 text-muted-foreground'
+          : 'flex min-h-[50vh] flex-col items-center justify-center gap-3 text-muted-foreground'
+      }
+    >
+      <Loader2 className='h-6 w-6 animate-spin text-primary' />
+      <span className='text-sm'>{t('loading')}</span>
+    </div>
+  )
+}
+
+function LazyPage({
+  children,
+  fullScreen = true,
+}: {
+  children: React.ReactNode
+  fullScreen?: boolean
+}) {
+  return (
+    <Suspense fallback={<PageLoader fullScreen={fullScreen} />}>
+      {children}
+    </Suspense>
+  )
+}
+
 function ProtectedRoute({
   children,
   requiredPermission,
@@ -31,16 +63,11 @@ function ProtectedRoute({
   children: React.ReactNode
   requiredPermission?: PermissionCodeType
 }) {
-  const { t } = useTranslation('common')
   const { isAuthenticated, isLoading } = useAuth()
   const { hasPermission } = usePermission()
 
   if (isLoading) {
-    return (
-      <div className='flex h-screen items-center justify-center'>
-        {t('loading')}
-      </div>
-    )
+    return <PageLoader />
   }
 
   if (!isAuthenticated) {
@@ -56,15 +83,10 @@ function ProtectedRoute({
 
 /** 仅需登录，不需要工作空间 */
 function AuthOnlyRoute({ children }: { children: React.ReactNode }) {
-  const { t } = useTranslation('common')
   const { isAuthenticated, isLoading } = useAuth()
 
   if (isLoading) {
-    return (
-      <div className='flex h-screen items-center justify-center'>
-        {t('loading')}
-      </div>
-    )
+    return <PageLoader />
   }
 
   if (!isAuthenticated) {
@@ -82,11 +104,7 @@ function RootRedirect() {
   const lastId = useWorkspaceStore((s) => s.currentWorkspaceId)
 
   if (isLoading) {
-    return (
-      <div className='flex h-screen items-center justify-center'>
-        {t('loading')}
-      </div>
-    )
+    return <PageLoader />
   }
 
   if (!isAuthenticated) {
@@ -161,11 +179,7 @@ function WorkspaceGuard() {
   }, [slug, isLoading, isAuthenticated, workspaces, t])
 
   if (isLoading) {
-    return (
-      <div className='flex h-screen items-center justify-center'>
-        {t('loading')}
-      </div>
-    )
+    return <PageLoader />
   }
 
   if (!isAuthenticated) {
@@ -203,11 +217,7 @@ function WorkspaceGuard() {
   }
 
   if (!ready) {
-    return (
-      <div className='flex h-screen items-center justify-center'>
-        {t('loading')}
-      </div>
-    )
+    return <PageLoader />
   }
 
   return (
@@ -222,25 +232,43 @@ function WorkspaceGuard() {
 export const router = createBrowserRouter([
   {
     path: '/login',
-    element: <LoginPage />,
+    element: (
+      <LazyPage>
+        <LoginPage />
+      </LazyPage>
+    ),
   },
   {
     path: '/invite',
-    element: <InvitePage />,
+    element: (
+      <LazyPage>
+        <InvitePage />
+      </LazyPage>
+    ),
   },
   {
     path: '/s/:shareToken',
-    element: <SharePage />,
+    element: (
+      <LazyPage>
+        <SharePage />
+      </LazyPage>
+    ),
   },
   {
     path: '/collect/:collectionId',
-    element: <FileCollectionPublicPage />,
+    element: (
+      <LazyPage>
+        <FileCollectionPublicPage />
+      </LazyPage>
+    ),
   },
   {
     path: '/workspace/new',
     element: (
       <AuthOnlyRoute>
-        <NewWorkspacePage />
+        <LazyPage>
+          <NewWorkspacePage />
+        </LazyPage>
       </AuthOnlyRoute>
     ),
   },
@@ -254,23 +282,37 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <HomePage />,
+        element: (
+          <LazyPage fullScreen={false}>
+            <HomePage />
+          </LazyPage>
+        ),
       },
       {
         path: 'files',
-        element: <FileManagerPage />,
+        element: (
+          <LazyPage fullScreen={false}>
+            <FileManagerPage />
+          </LazyPage>
+        ),
       },
       {
         path: 'storage',
         element: (
           <ProtectedRoute requiredPermission='storage:manage'>
-            <StoragePage />
+            <LazyPage fullScreen={false}>
+              <StoragePage />
+            </LazyPage>
           </ProtectedRoute>
         ),
       },
       {
         path: 'transfer',
-        element: <TransferPage />,
+        element: (
+          <LazyPage fullScreen={false}>
+            <TransferPage />
+          </LazyPage>
+        ),
       },
     ],
   },

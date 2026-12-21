@@ -29,6 +29,17 @@
     color: var(--foreground);
   }
 
+  /* Kubai Two-tone (--kd-b) theme harmonization for light, dark, and inverted buttons */
+  .kubai-duotone {
+    --kd-b: color-mix(in srgb, currentColor 38%, var(--background));
+  }
+  .dark .kubai-duotone {
+    --kd-b: color-mix(in srgb, currentColor 34%, var(--background));
+  }
+  .bg-primary .kubai-duotone {
+    --kd-b: color-mix(in srgb, currentColor 42%, var(--primary));
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

@@ -151,14 +151,14 @@ export function FileGridView({
     if (canRead) onPreview(file)
   }
 
-  /** 已全部拉取且无加载中时展示（与常见网盘底部提示一致） */
+  /** 已全部拉取且无加载中时展示（仅列表超过一屏时显示，避免少量文件时悬空） */
   const showNoMoreHint =
-    !hasMore && !loadingMore && fileList.length > 0
+    !hasMore && !loadingMore && fileList.length > 12
 
   return (
-    <div className='p-4'>
+    <div className='p-2'>
       <div className='relative'>
-        <div className='grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-4'>
+        <div className='grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-3'>
         {fileList.map((file) => {
           const isSelected = selectedSet.has(file.id)
           const isDragging = dragState.draggedItems.some(
@@ -174,11 +174,11 @@ export function FileGridView({
                   data-file-id={file.id}
                   style={{ contentVisibility: 'auto', containIntrinsicSize: '150px 150px' }}
                   className={cn(
-                    'group relative cursor-pointer rounded-lg p-4 pb-2 text-center transition-all select-none',
-                    'hover:bg-accent',
-                    isSelected && 'bg-primary/10 selected',
+                    'group relative cursor-pointer rounded-xl px-3 pt-3.5 pb-2.5 text-center transition-colors select-none',
+                    'hover:bg-accent/70',
+                    isSelected && 'bg-accent ring-1 ring-foreground/15 selected',
                     isDragging && 'cursor-move opacity-50',
-                    isDropTarget && 'bg-primary/15 is-folder-drop-target'
+                    isDropTarget && 'bg-accent ring-1 ring-ring/50 is-folder-drop-target'
                   )}
                   draggable={canWrite && !openMenuId}
                   onDragStart={(e) => canWrite && handleDragStart(e, file)}
@@ -346,9 +346,9 @@ export function FileGridView({
                     </DropdownMenu>
                   </div>
 
-                  {/* 缩略图 95×75；文件夹同宽，略增高以容纳 Folder 顶部标签（勿 overflow-hidden） */}
+                  {/* 统一高度 84px 的缩略图/图标舞台，保证文件夹与图片严格对齐同一基线 */}
                   <div
-                    className='mb-3 flex min-h-[90px] items-center justify-center overflow-visible pt-1'
+                    className='mb-2.5 flex h-[84px] items-center justify-center overflow-visible'
                     onDoubleClick={(event) =>
                       handleThumbnailDoubleClick(file, event)
                     }
@@ -357,10 +357,10 @@ export function FileGridView({
                       <GifThumbnail
                         src={resolveResourceUrl(file.thumbnailUrl)}
                         alt={file.displayName}
-                        className='h-[75px] w-[95px] shrink-0 rounded-md shadow-sm transition-transform group-hover:scale-[1.02]'
+                        className='h-[74px] w-[96px] shrink-0 rounded-lg border border-border/50 shadow-2xs transition-transform group-hover:scale-[1.02]'
                       />
                     ) : file.thumbnailUrl ? (
-                      <div className='h-[75px] w-[95px] shrink-0 overflow-hidden rounded-md shadow-sm transition-transform group-hover:scale-[1.02]'>
+                      <div className='h-[74px] w-[96px] shrink-0 overflow-hidden rounded-lg border border-border/50 shadow-2xs transition-transform group-hover:scale-[1.02]'>
                         <img
                           src={resolveResourceUrl(file.thumbnailUrl)}
                           alt={file.displayName}
@@ -373,10 +373,10 @@ export function FileGridView({
                         />
                       </div>
                     ) : file.isDir ? (
-                      <div className='flex w-[95px] shrink-0 items-center justify-center overflow-visible pt-1'>
+                      <div className='flex h-[74px] w-[96px] shrink-0 items-center justify-center overflow-visible'>
                         <FileIcon
                           type='dir'
-                          size={86}
+                          size={78}
                           className='transition-transform group-hover:scale-[1.02]'
                         />
                       </div>
@@ -389,16 +389,16 @@ export function FileGridView({
                     )}
                   </div>
 
-                  {/* 文件名 */}
+                  {/* 文件名（固定 2 行最小高度，保证下方时间戳横向对齐） */}
                   <div
-                    className='mb-1 line-clamp-2 break-words px-1 text-center text-sm leading-snug font-normal text-foreground'
+                    className='mb-0.5 line-clamp-2 min-h-[2.45rem] break-words px-0.5 text-center text-[13px] leading-[1.35] font-medium text-foreground/90'
                     title={file.displayName}
                   >
                     {file.displayName}
                   </div>
 
                   {/* 修改时间 */}
-                  <div className='text-xs text-muted-foreground'>
+                  <div className='text-[11px] tabular-nums text-muted-foreground/80'>
                     {formatTime(file.updateTime)}
                   </div>
                 </div>

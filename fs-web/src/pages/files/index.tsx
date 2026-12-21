@@ -427,8 +427,8 @@ export default function FilesPage() {
 
   return (
     <div className='flex h-full flex-col'>
-      {/* 现代化顶部工具栏 */}
-      <div className='flex items-center gap-4 border-b px-6 py-4'>
+      {/* 顶部标题与操作栏（与次级栏合并为单一头部区块，避免双线堆叠） */}
+      <div className='flex items-center gap-4 px-6 pt-4 pb-2'>
         <SidebarTrigger className='md:hidden' />
 
         {/* 面包屑导航 */}
@@ -462,7 +462,7 @@ export default function FilesPage() {
       </div>
 
       {/* 次级工具栏：统计信息和视图切换 */}
-      <div className='flex items-center justify-between border-b px-6 py-3'>
+      <div className='flex items-center justify-between border-b border-border/60 px-6 py-2'>
         <div className='flex items-center gap-3'>
           {viewMode === 'grid' && fileList.fileList.length > 0 && (
             <Checkbox

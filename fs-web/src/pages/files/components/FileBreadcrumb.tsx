@@ -33,7 +33,7 @@ export function FileBreadcrumb({
   }
 
   return (
-    <div className='py-3'>
+    <div className='py-0.5'>
       <Breadcrumb>
         <BreadcrumbList>
           {/* 根目录 */}

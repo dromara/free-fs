@@ -12,7 +12,8 @@ export const formatFileSize = (bytes: number): string => {
     0,
     Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1)
   )
-  return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`
+  const val = bytes / Math.pow(k, i)
+  return i === 0 ? `${Math.round(val)} B` : `${val.toFixed(2)} ${sizes[i]}`
 }
 
 const FILE_SIZE_DETAIL_PATTERN =

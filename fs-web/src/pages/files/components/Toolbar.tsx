@@ -47,18 +47,18 @@ export function Toolbar({
 
   return (
     <div className='flex flex-wrap items-center gap-2'>
-      <div className='relative w-60'>
+      <div className='relative w-44 sm:w-52'>
         <Search
-          size={15}
+          size={14}
           variant='soft'
-          className='pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground'
+          className='pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground'
         />
         <Input
           placeholder={t('toolbar.searchPlaceholder')}
           value={searchKeyword}
           onChange={(e) => onSearchChange(e.target.value)}
           onKeyDown={handleSearchKeyDown}
-          className='h-8 rounded-full border-border/80 bg-muted/50 pl-9 text-[13px] shadow-none focus-visible:bg-background'
+          className='h-8 rounded-lg border-transparent bg-muted/50 pl-8 text-[13px] shadow-none transition-colors hover:border-border/80 focus-visible:border-input focus-visible:bg-background'
         />
       </div>
       <Button

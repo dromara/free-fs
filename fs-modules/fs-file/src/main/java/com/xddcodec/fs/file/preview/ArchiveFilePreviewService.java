@@ -218,6 +218,43 @@ public class ArchiveFilePreviewService {
         return null;
     }
 
+    /**
+     * 提取压缩包内文件并返回临时缓存信息（供统一 JSON API 使用）
+     */
+    public ExtractedInnerFile extractInnerFileForApi(String archiveFileId, String innerPath) throws Exception {
+        if (!ArchiveUtil.isSafeArchiveInnerPath(innerPath)) {
+            throw new IllegalArgumentException(I18nUtils.getMessage("archive.path.illegal"));
+        }
+
+        byte[] archiveBytes = getCachedInnerFile(archiveFileId);
+        if (archiveBytes == null) {
+            FileInfo archiveFile = fileInfoService.getAuthorizedFile(archiveFileId);
+            archiveBytes = downloadFile(archiveFile.getId());
+        }
+
+        byte[] fileContent = extractFileFromBytes(archiveBytes, innerPath);
+        if (fileContent == null) {
+            throw new FileNotFoundException(I18nUtils.getMessage("archive.file.not.found.in.archive"));
+        }
+
+        Long maxFileSize = previewConfig.getMaxFileSize();
+        if (maxFileSize != null && maxFileSize > 0 && fileContent.length > maxFileSize) {
+            throw new IllegalArgumentException(I18nUtils.getMessage("file.size.limit.exceeded",
+                    new Object[]{maxFileSize / 1024 / 1024}));
+        }
+
+        String fileName = ArchiveUtil.getFileNameFromPath(innerPath);
+        String tempId = UUID.randomUUID().toString().replace("-", "");
+        String base64Content = java.util.Base64.getEncoder().encodeToString(fileContent);
+        redisRepository.setExpire(ARCHIVE_INNER_FILE_KEY_PREFIX + tempId, base64Content, CACHE_EXPIRE_SECONDS);
+        redisRepository.setExpire(ARCHIVE_INNER_META_KEY_PREFIX + tempId, fileName, CACHE_EXPIRE_SECONDS);
+
+        return new ExtractedInnerFile(tempId, fileName, ArchiveUtil.getExtension(fileName), fileContent.length);
+    }
+
+    public record ExtractedInnerFile(String tempId, String fileName, String extension, long fileSize) {
+    }
+
     private String buildErrorPage(Model model, String errorMessage, String errorDetail) {
         model.addAttribute("errorMessage", errorMessage);
         model.addAttribute("errorDetail", errorDetail);

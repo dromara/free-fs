@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import {
-  Search,
-  Upload,
-  FolderPlus,
-  RefreshCw,
-  FolderUp,
   ClipboardPaste,
-  Loader2,
-} from 'lucide-react'
+  CloudUpload,
+  FolderOpen,
+  FolderPlus,
+  Search,
+} from 'kubai-icons-react/duotone'
+import { Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { RequirePermission } from '@/components/require-permission'
@@ -47,19 +46,29 @@ export function Toolbar({
   }
 
   return (
-    <div className='flex items-center gap-2'>
-      <div className='relative w-64'>
-        <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+    <div className='flex flex-wrap items-center gap-2'>
+      <div className='relative w-60'>
+        <Search
+          size={15}
+          variant='soft'
+          className='pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground'
+        />
         <Input
           placeholder={t('toolbar.searchPlaceholder')}
           value={searchKeyword}
           onChange={(e) => onSearchChange(e.target.value)}
           onKeyDown={handleSearchKeyDown}
-          className='pl-9'
+          className='h-8 rounded-full border-border/80 bg-muted/50 pl-9 text-[13px] shadow-none focus-visible:bg-background'
         />
       </div>
-      <Button variant='outline' size='icon' onClick={onRefresh}>
-        <RefreshCw className='h-4 w-4' />
+      <Button
+        variant='outline'
+        size='icon'
+        className='h-8 w-8 rounded-lg'
+        onClick={onRefresh}
+        title='刷新'
+      >
+        <RefreshCw className='size-3.5 text-muted-foreground' />
       </Button>
       {!hideActions && (
         <>
@@ -69,36 +78,61 @@ export function Toolbar({
                 onClick={onPaste}
                 variant='outline'
                 size='sm'
+                className='h-8 gap-1.5 rounded-lg text-[13px]'
                 disabled={pasting}
               >
                 {pasting ? (
-                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                  <Loader2 className='size-3.5 animate-spin' />
                 ) : (
-                  <ClipboardPaste className='mr-2 h-4 w-4' />
+                  <ClipboardPaste size={16} variant='soft' trigger='parent' />
                 )}
                 {t('toolbar.paste', { count: clipboardItemCount })}
               </Button>
             </RequirePermission>
           )}
           <RequirePermission code='file:write'>
-          <Button onClick={onUpload} size='sm'>
-            <Upload className='mr-2 h-4 w-4' />
-            {t('index.uploadFile')}
-          </Button>
+            <Button
+              onClick={onUpload}
+              size='sm'
+              className='h-8 gap-1.5 rounded-lg px-3.5 text-[13px] font-medium shadow-xs'
+            >
+              <CloudUpload size={16} variant='color' trigger='parent' />
+              {t('index.uploadFile')}
+            </Button>
           </RequirePermission>
           {onUploadDirectory && (
             <RequirePermission code='file:write'>
-            <Button onClick={onUploadDirectory} variant='outline' size='sm'>
-              <FolderUp className='mr-2 h-4 w-4' />
-              {t('index.uploadFolder')}
-            </Button>
+              <Button
+                onClick={onUploadDirectory}
+                variant='outline'
+                size='sm'
+                className='h-8 gap-1.5 rounded-lg text-[13px]'
+              >
+                <FolderOpen
+                  size={16}
+                  variant='soft'
+                  trigger='parent'
+                  className='text-primary'
+                />
+                {t('index.uploadFolder')}
+              </Button>
             </RequirePermission>
           )}
           <RequirePermission code='file:write'>
-          <Button onClick={onCreateFolder} variant='outline' size='sm'>
-            <FolderPlus className='mr-2 h-4 w-4' />
-            {t('index.newFolder')}
-          </Button>
+            <Button
+              onClick={onCreateFolder}
+              variant='outline'
+              size='sm'
+              className='h-8 gap-1.5 rounded-lg text-[13px]'
+            >
+              <FolderPlus
+                size={16}
+                variant='soft'
+                trigger='parent'
+                className='text-primary'
+              />
+              {t('index.newFolder')}
+            </Button>
           </RequirePermission>
         </>
       )}

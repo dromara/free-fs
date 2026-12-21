@@ -2,7 +2,12 @@
 
 ## Mode & Philosophy
 - **Surface Mode**: `Operate` (desktop cloud file management, team workspace, high-frequency file operations).
-- **Principle**: Calm, crisp, desktop-native density. Content (files, thumbnails, preview documents) leads; chrome recedes into balanced neutral surfaces and one disciplined Cobalt accent. No decorative gradients, no glowing blobs, no nested cards.
+- **Aesthetic Anchor (Style A)**: Inspired by **Aliyun Drive / Quark Drive / macOS Finder** — bright, airy, high-density desktop clarity where files and thumbnails lead, paired with **Kubai Two-tone (`kubai-icons-react/duotone`)** icons as the unmistakable signature element.
+
+## Icon System
+- **Primary Visual Icons**: `kubai-icons-react/duotone` (`variant="soft"` for default/resting state, `variant="color"` for active/primary actions, `trigger="parent"` for subtle hover micro-motion). Covers sidebar navigation, dashboard category tiles, storage card, search bar, file manager toolbar, and floating bulk selection bar.
+- **Utility Glyphs**: `lucide-react` reserved strictly for micro directional/status glyphs (`ChevronRight`, `RefreshCw`, `Loader2`, `X`, `ArrowUpRight`).
+- **Retired**: `@remixicon/react` is being phased out of layout chrome.
 
 ## Typography
 - **Root size**: `14px` (`html { font-size: 14px; }`) — crisp desktop productivity density for Chinese + Latin interfaces.

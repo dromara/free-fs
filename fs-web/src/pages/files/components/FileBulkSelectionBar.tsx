@@ -1,15 +1,15 @@
 import { useTranslation } from 'react-i18next'
 import {
-  Download,
-  Info,
-  Edit,
-  Share2,
-  Inbox,
-  Heart,
-  Move,
-  Trash2,
   Copy,
-} from 'lucide-react'
+  Download,
+  Heart,
+  Inbox,
+  Info,
+  Move,
+  Pencil,
+  Share2,
+  Trash,
+} from 'kubai-icons-react/duotone'
 import { Button } from '@/components/ui/button'
 import { BulkSelectionBar } from '@/components/bulk-selection-bar'
 import {
@@ -60,13 +60,13 @@ export function FileBulkSelectionBar({
           <TooltipTrigger asChild>
             <Button
               type='button'
-              variant='outline'
+              variant='ghost'
               size='icon'
-              className='size-8 shrink-0'
+              className='size-8 shrink-0 rounded-full hover:bg-accent'
               onClick={onDownload}
               aria-label={t('bulk.ariaDownload')}
             >
-              <Download />
+              <Download size={17} variant='soft' trigger='parent' className='text-foreground' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -80,13 +80,13 @@ export function FileBulkSelectionBar({
           <TooltipTrigger asChild>
             <Button
               type='button'
-              variant='outline'
+              variant='ghost'
               size='icon'
-              className='size-8 shrink-0'
+              className='size-8 shrink-0 rounded-full hover:bg-accent'
               onClick={onCopy}
               aria-label={t('bulk.ariaCopy')}
             >
-              <Copy />
+              <Copy size={17} variant='soft' trigger='parent' className='text-foreground' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -102,13 +102,13 @@ export function FileBulkSelectionBar({
               <TooltipTrigger asChild>
                 <Button
                   type='button'
-                  variant='outline'
+                  variant='ghost'
                   size='icon'
-                  className='size-8 shrink-0'
+                  className='size-8 shrink-0 rounded-full hover:bg-accent'
                   onClick={onDetail}
                   aria-label={t('rowMenu.detail')}
                 >
-                  <Info />
+                  <Info size={17} variant='soft' trigger='parent' className='text-foreground' />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -121,13 +121,13 @@ export function FileBulkSelectionBar({
               <TooltipTrigger asChild>
                 <Button
                   type='button'
-                  variant='outline'
+                  variant='ghost'
                   size='icon'
-                  className='size-8 shrink-0'
+                  className='size-8 shrink-0 rounded-full hover:bg-accent'
                   onClick={onRename}
                   aria-label={t('bulk.ariaRename')}
                 >
-                  <Edit />
+                  <Pencil size={17} variant='soft' trigger='parent' className='text-foreground' />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -143,13 +143,13 @@ export function FileBulkSelectionBar({
           <TooltipTrigger asChild>
             <Button
               type='button'
-              variant='outline'
+              variant='ghost'
               size='icon'
-              className='size-8 shrink-0'
+              className='size-8 shrink-0 rounded-full hover:bg-accent'
               onClick={onShare}
               aria-label={t('bulk.ariaShare')}
             >
-              <Share2 />
+              <Share2 size={17} variant='soft' trigger='parent' className='text-primary' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -165,13 +165,13 @@ export function FileBulkSelectionBar({
               <TooltipTrigger asChild>
                 <Button
                   type='button'
-                  variant='outline'
+                  variant='ghost'
                   size='icon'
-                  className='size-8 shrink-0'
+                  className='size-8 shrink-0 rounded-full hover:bg-accent'
                   onClick={onCollect}
                   aria-label={t('rowMenu.collect')}
                 >
-                  <Inbox />
+                  <Inbox size={17} variant='soft' trigger='parent' className='text-foreground' />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -187,13 +187,18 @@ export function FileBulkSelectionBar({
           <TooltipTrigger asChild>
             <Button
               type='button'
-              variant='outline'
+              variant='ghost'
               size='icon'
-              className='size-8 shrink-0'
+              className='size-8 shrink-0 rounded-full hover:bg-accent'
               onClick={onFavorite}
               aria-label={t('bulk.ariaFavorite')}
             >
-              <Heart fill={hasUnfavorited ? 'none' : 'currentColor'} />
+              <Heart
+                size={17}
+                variant={hasUnfavorited ? 'soft' : 'color'}
+                trigger='parent'
+                className={hasUnfavorited ? 'text-foreground' : 'text-rose-500'}
+              />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -207,13 +212,13 @@ export function FileBulkSelectionBar({
           <TooltipTrigger asChild>
             <Button
               type='button'
-              variant='outline'
+              variant='ghost'
               size='icon'
-              className='size-8 shrink-0'
+              className='size-8 shrink-0 rounded-full hover:bg-accent'
               onClick={onMove}
               aria-label={t('bulk.ariaMove')}
             >
-              <Move />
+              <Move size={17} variant='soft' trigger='parent' className='text-foreground' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -227,13 +232,13 @@ export function FileBulkSelectionBar({
           <TooltipTrigger asChild>
             <Button
               type='button'
-              variant='destructive'
+              variant='ghost'
               size='icon'
-              className='size-8 shrink-0'
+              className='size-8 shrink-0 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive'
               onClick={onDelete}
               aria-label={t('bulk.ariaTrash')}
             >
-              <Trash2 />
+              <Trash size={17} variant='soft' trigger='parent' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>

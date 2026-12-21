@@ -1,4 +1,5 @@
-import { ArrowUpRight, HardDrive } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
+import { HardDrive } from 'kubai-icons-react/duotone'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
@@ -74,10 +75,10 @@ export function StorageOverviewCard({
           {t('storageCard.title')}
         </h3>
         <span
-          className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'
+          className='flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary'
           aria-hidden
         >
-          <HardDrive className='size-4' strokeWidth={1.8} />
+          <HardDrive size={19} variant='soft' trigger='parent' />
         </span>
       </div>
 

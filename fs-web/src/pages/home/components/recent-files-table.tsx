@@ -11,7 +11,7 @@ import type { FileItem } from '@/types/file'
 import { formatFileListDisplayTime, formatFileSize } from '@/utils/format'
 import { openFilePreviewWithToken } from '@/utils/preview'
 import { resolveResourceUrl } from '@/utils/resource-url'
-import { Eye } from 'lucide-react'
+import { Eye } from 'kubai-icons-react/duotone'
 import { FileIcon } from '@/components/file-icon'
 import { GifThumbnail } from '@/components/gif-thumbnail'
 import { Button } from '@/components/ui/button'
@@ -128,7 +128,7 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
                           void openItem(file)
                         }}
                       >
-                        <Eye className='size-3.5 text-muted-foreground' />
+                        <Eye size={16} variant='soft' trigger='parent' className='text-muted-foreground' />
                       </Button>
                     </div>
                   </TableCell>

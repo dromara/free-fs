@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RiArrowRightSLine } from '@remixicon/react'
+import { ChevronRight } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import {
@@ -33,20 +33,30 @@ import {
   type NavItem,
   type NavLink,
   type NavGroup as NavGroupProps,
-  type SidebarNavIconPair,
+  type SidebarNavIcon,
 } from './types'
 
 function NavItemIcon({
-  icon,
+  icon: Icon,
   active,
   className,
 }: {
-  icon: SidebarNavIconPair
+  icon: SidebarNavIcon
   active: boolean
   className?: string
 }) {
-  const Cmp = active ? icon.fill : icon.line
-  return <Cmp className={cn('size-4 shrink-0', className)} />
+  return (
+    <Icon
+      size={17}
+      variant={active ? 'color' : 'soft'}
+      trigger='parent'
+      className={cn(
+        'shrink-0 transition-colors',
+        active ? 'text-primary' : 'text-muted-foreground group-hover/menu-button:text-foreground',
+        className
+      )}
+    />
+  )
 }
 
 /** 将 sidebar-data 中的相对路径拼接为 /w/{slug}{path} */
@@ -172,7 +182,7 @@ function SidebarMenuCollapsible({
             {item.icon && <NavItemIcon icon={item.icon} active={parentActive} />}
             <span className='sidebar-nav-label'>{label}</span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
-            <RiArrowRightSLine className='ms-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 rtl:rotate-180' />
+            <ChevronRight className='ms-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 rtl:rotate-180' />
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent className='CollapsibleContent'>
@@ -233,7 +243,7 @@ function SidebarMenuCollapsedDropdown({
             )}
             <span className='sidebar-nav-label'>{label}</span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
-            <RiArrowRightSLine className='ms-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
+            <ChevronRight className='ms-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent side='right' align='start' sideOffset={4}>

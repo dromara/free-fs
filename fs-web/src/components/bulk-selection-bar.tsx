@@ -128,10 +128,10 @@ export function BulkSelectionBar({
         onKeyDown={handleKeyDown}
         className={cn(
           'fixed bottom-6 left-1/2 z-50 isolate -translate-x-1/2',
-          'rounded-xl border border-input bg-background px-3 py-2 shadow-xs',
-          'flex items-center gap-3',
-          'transition-all delay-100 duration-300 ease-out hover:scale-105',
-          'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
+          'rounded-full border border-border/80 bg-card/95 px-3.5 py-2 shadow-lg backdrop-blur-md',
+          'flex items-center gap-2.5',
+          'transition-all duration-200 ease-out',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
         )}
       >
         <Tooltip>

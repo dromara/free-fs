@@ -2,13 +2,8 @@ import { type ChangeEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import {
-  RefreshCw,
-  Plus,
-  ArrowUpAZ,
-  ArrowDownAZ,
-  Search,
-} from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
+import { PlusSquare, Search } from 'kubai-icons-react/duotone'
 import { getUserStorageSettings } from '@/api/storage'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -70,12 +65,12 @@ export default function StoragePage() {
   return (
     <div className='flex h-full flex-col'>
       {/* 顶部工具栏 */}
-      <div className='flex items-center gap-4 border-b px-6 py-4'>
+      <div className='flex items-center gap-4 border-b border-border/70 px-6 py-3.5'>
         <SidebarTrigger className='md:hidden' />
 
         {/* 标题 */}
         <div className='min-w-0 flex-1'>
-          <h2 className='text-xl font-semibold tracking-tight'>
+          <h2 className='text-[16px] font-semibold tracking-[-0.015em]'>
             {t('page.title')}
           </h2>
         </div>
@@ -83,20 +78,33 @@ export default function StoragePage() {
         {/* 右侧工具栏 */}
         <div className='flex items-center gap-2'>
           <div className='relative'>
-            <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+            <Search
+              size={15}
+              variant='soft'
+              className='pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground'
+            />
             <Input
               placeholder={t('page.searchPlaceholder')}
-              className='h-9 w-[250px] pl-10'
+              className='h-8 w-[240px] rounded-full border-border/80 bg-muted/50 pl-9 text-[13px] shadow-none focus-visible:bg-background'
               value={searchTerm}
               onChange={handleSearch}
             />
           </div>
-          <Button variant='outline' size='sm' onClick={() => refetch()}>
-            <RefreshCw className='h-4 w-4' />
+          <Button
+            variant='outline'
+            size='icon'
+            className='h-8 w-8 rounded-lg'
+            onClick={() => refetch()}
+          >
+            <RefreshCw className='size-3.5 text-muted-foreground' />
           </Button>
           <RequirePermission code='storage:manage'>
-            <Button size='sm' onClick={() => setAddModalVisible(true)}>
-              <Plus className='mr-1.5 h-4 w-4' />
+            <Button
+              size='sm'
+              className='h-8 gap-1.5 rounded-lg px-3.5 text-[13px] font-medium'
+              onClick={() => setAddModalVisible(true)}
+            >
+              <PlusSquare size={16} variant='color' trigger='parent' />
               {t('page.add')}
             </Button>
           </RequirePermission>

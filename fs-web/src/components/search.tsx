@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SearchIcon } from 'lucide-react'
+import { Search as KubaiSearch } from 'kubai-icons-react/duotone'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/context/search-provider'
 import { Button } from '@/components/ui/button'
@@ -20,23 +20,24 @@ export function Search({
   return (
     <Button
       type='button'
-      variant='outline'
+      variant='ghost'
       className={cn(
-        'group relative h-9 min-w-0 w-[260px] max-w-[min(100%,260px)] shrink-0 justify-start overflow-hidden rounded-md bg-muted/25 px-2 text-sm font-normal text-muted-foreground shadow-none hover:bg-accent sm:pe-12',
+        'group relative h-8 min-w-0 w-[260px] max-w-[min(100%,260px)] shrink-0 justify-start overflow-hidden rounded-full border border-border/80 bg-muted/60 px-3 text-[13px] font-normal text-muted-foreground shadow-none transition-colors hover:border-border hover:bg-muted sm:pe-12',
         className
       )}
       onClick={() => setOpen(true)}
     >
-      <SearchIcon
-        aria-hidden='true'
-        className='absolute start-2 top-1/2 -translate-y-1/2'
-        size={16}
+      <KubaiSearch
+        size={15}
+        variant='soft'
+        trigger='parent'
+        className='shrink-0 text-muted-foreground'
       />
-      <span className='ms-7 truncate pr-1 text-left'>
+      <span className='ms-2 truncate pr-1 text-left'>
         {defaultPlaceholder}
       </span>
-      <kbd className='pointer-events-none absolute end-1.5 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-1 rounded border bg-muted px-1 font-mono text-[10px] font-medium leading-none opacity-100 select-none group-hover:bg-accent sm:flex'>
-        <span className='text-xs'>⌘</span>K
+      <kbd className='pointer-events-none absolute end-2 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-md border border-border/80 bg-background/90 px-1.5 font-mono text-[10px] font-medium leading-none text-muted-foreground select-none sm:flex'>
+        <span className='text-[11px]'>⌘</span>K
       </kbd>
     </Button>
   )

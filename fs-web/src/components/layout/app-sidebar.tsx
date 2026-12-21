@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/contexts/auth-context'
 import { usePermission } from '@/hooks/use-permission'
-import { RiSettings3Line } from '@remixicon/react'
+import { Settings } from 'kubai-icons-react/duotone'
 import { useSettingsModal } from '@/contexts/settings-modal-context'
 import {
   Sidebar,
@@ -35,7 +35,12 @@ function SettingsButton() {
           className='group-data-[collapsible=icon]:h-16! group-data-[collapsible=icon]:w-16! group-data-[collapsible=icon]:flex-col! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:gap-1! group-data-[collapsible=icon]:p-2!'
           onClick={() => openSettings('profile')}
         >
-          <RiSettings3Line className='size-4 group-data-[collapsible=icon]:size-6' />
+          <Settings
+            size={17}
+            variant='soft'
+            trigger='parent'
+            className='shrink-0 text-muted-foreground group-hover/menu-button:text-foreground'
+          />
           <span className='sidebar-nav-label group-data-[collapsible=icon]:text-[11px]'>
             {t('sidebar.settings')}
           </span>

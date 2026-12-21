@@ -1,10 +1,8 @@
 import type { PermissionCodeType } from '@/types/permission'
+import type { KubaiIconComponent } from 'kubai-icons-react'
 
-/** 侧边栏导航：默认 Line，选中时 Fill（@remixicon/react） */
-type SidebarNavIconPair = {
-  line: React.ElementType<{ className?: string }>
-  fill: React.ElementType<{ className?: string }>
-}
+/** 侧边栏导航图标：统一采用 Kubai Two-tone */
+type SidebarNavIcon = KubaiIconComponent
 
 type User = {
   name: string
@@ -22,7 +20,7 @@ type BaseNavItem = {
   /** i18n key under `layout` namespace, e.g. sidebar.nav.home */
   titleKey: string
   badge?: string
-  icon?: SidebarNavIconPair
+  icon?: SidebarNavIcon
   permission?: PermissionCodeType
 }
 
@@ -55,5 +53,5 @@ export type {
   NavItem,
   NavCollapsible,
   NavLink,
-  SidebarNavIconPair,
+  SidebarNavIcon,
 }

@@ -128,6 +128,9 @@ importers:
       i18next-browser-languagedetector:
         specifier: ^8.2.0
         version: 8.2.1
+      kubai-icons-react:
+        specifier: ^0.30.0
+        version: 0.30.0(react@19.2.4)
       lucide-react:
         specifier: ^0.536.0
         version: 0.536.0(react@19.2.4)
@@ -2150,6 +2153,14 @@ packages:
 
   keyv@4.5.4:
     resolution: {integrity: sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw==}
+
+  kubai-icons-react@0.30.0:
+    resolution: {integrity: sha512-/7oIBXESXYr8Z16N0MJ1EFWlrs4J4MgTHRB3VnYYCnZYEL0/U3SHmnZlwFaiCxJu01E3yog2iaezu1Xl/QxJ7w==}
+    peerDependencies:
+      react: '>=18'
+
+  kubai-icons@0.30.0:
+    resolution: {integrity: sha512-cIYZ+A9xHJnyVSPWpSgZwwQMRae6FpjuEZ89mS+rYZSmNjkNhqy6g86AZYfluKgx87elPq+j2EcuUXzdImkuig==}
 
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
@@ -4917,6 +4928,13 @@ snapshots:
   keyv@4.5.4:
     dependencies:
       json-buffer: 3.0.1
+
+  kubai-icons-react@0.30.0(react@19.2.4):
+    dependencies:
+      kubai-icons: 0.30.0
+      react: 19.2.4
+
+  kubai-icons@0.30.0: {}
 
   levn@0.4.1:
     dependencies:

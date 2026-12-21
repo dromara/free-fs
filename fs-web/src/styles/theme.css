@@ -1,40 +1,42 @@
 :root {
-  /* Free FS 3.0 — Precision Desktop Cloud Drive (Restrained Cobalt + Balanced Neutral) */
+  /* Free FS 3.0 — Harmonized with Kubai Two-tone & macOS Finder / Aliyun Drive clarity */
   --background: #ffffff;
-  --foreground: #111827;
+  --foreground: #18181b;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #18181b;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #2563eb;
+  --popover-foreground: #18181b;
+  /* Crisp charcoal primary action (harmonizes natively with Kubai Two-tone) */
+  --primary: #18181b;
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #1f2937;
-  --muted: #f6f7f9;
-  --muted-foreground: #6b7280;
-  --accent: #f1f4f9;
-  --accent-foreground: #111827;
-  --destructive: #dc2626;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f5f6f8;
+  --muted-foreground: #71717a;
+  --accent: #f1f2f5;
+  --accent-foreground: #18181b;
+  --destructive: #e11d48;
   --destructive-foreground: #ffffff;
-  --border: rgba(15, 23, 42, 0.09);
-  --input: rgba(15, 23, 42, 0.14);
-  --ring: #2563eb;
+  --border: rgba(24, 24, 27, 0.085);
+  --input: rgba(24, 24, 27, 0.13);
+  --ring: #3b82f6;
 
-  --chart-1: #2563eb;
-  --chart-2: #3b82f6;
-  --chart-3: #60a5fa;
-  --chart-4: #0ea5e9;
+  /* Soft sky-blue reserved for folders, charts, and subtle accents */
+  --chart-1: #3b82f6;
+  --chart-2: #60a5fa;
+  --chart-3: #93c5fd;
+  --chart-4: #38bdf8;
   --chart-5: #94a3b8;
 
-  /* Second neutral layer for sidebar & utility chrome */
+  /* Airy light neutral sidebar rail */
   --sidebar: #f7f8fa;
-  --sidebar-foreground: #1f2937;
-  --sidebar-primary: #2563eb;
+  --sidebar-foreground: #27272a;
+  --sidebar-primary: #18181b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(15, 23, 42, 0.055);
-  --sidebar-accent-foreground: #111827;
-  --sidebar-border: rgba(15, 23, 42, 0.075);
-  --sidebar-ring: #2563eb;
+  --sidebar-accent: rgba(24, 24, 27, 0.06);
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: rgba(24, 24, 27, 0.07);
+  --sidebar-ring: #3b82f6;
 
   --font-sans:
     'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
@@ -46,54 +48,53 @@
     Consolas, monospace;
 
   --radius: 0.5rem;
-  --shadow-2xs: 0 1px 1px rgba(15, 23, 42, 0.025);
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.045);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
-  --shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.09), 0 4px 8px rgba(15, 23, 42, 0.04);
-  --shadow-xl: 0 20px 44px rgba(15, 23, 42, 0.12), 0 6px 12px rgba(15, 23, 42, 0.05);
-  --shadow-2xl: 0 28px 64px rgba(15, 23, 42, 0.16);
+  --shadow-2xs: 0 1px 1px rgba(0, 0, 0, 0.02);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.09), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 44px rgba(0, 0, 0, 0.12), 0 6px 12px rgba(0, 0, 0, 0.05);
+  --shadow-2xl: 0 28px 64px rgba(0, 0, 0, 0.16);
   --tracking-normal: -0.005em;
   --spacing: 0.25rem;
 }
 
 .dark {
-  /* Deep Carbon Dark Surface — high readability, zero cheap navy cast */
   --background: #111214;
-  --foreground: #f3f4f6;
+  --foreground: #f4f4f5;
   --card: #18191c;
-  --card-foreground: #f3f4f6;
+  --card-foreground: #f4f4f5;
   --popover: #1e2024;
-  --popover-foreground: #f3f4f6;
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
+  --popover-foreground: #f4f4f5;
+  --primary: #f4f4f5;
+  --primary-foreground: #111214;
   --secondary: #23252a;
-  --secondary-foreground: #e5e7eb;
+  --secondary-foreground: #f4f4f5;
   --muted: #1d1f23;
-  --muted-foreground: #9ca3af;
-  --accent: #25282e;
-  --accent-foreground: #f3f4f6;
-  --destructive: #ef4444;
+  --muted-foreground: #a1a1aa;
+  --accent: #26282e;
+  --accent-foreground: #f4f4f5;
+  --destructive: #f43f5e;
   --destructive-foreground: #ffffff;
   --border: rgba(255, 255, 255, 0.085);
   --input: rgba(255, 255, 255, 0.13);
-  --ring: #3b82f6;
+  --ring: #60a5fa;
 
-  --chart-1: #3b82f6;
-  --chart-2: #60a5fa;
+  --chart-1: #60a5fa;
+  --chart-2: #3b82f6;
   --chart-3: #93c5fd;
   --chart-4: #38bdf8;
   --chart-5: #64748b;
 
   --sidebar: #151619;
-  --sidebar-foreground: #e5e7eb;
-  --sidebar-primary: #3b82f6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(255, 255, 255, 0.075);
-  --sidebar-accent-foreground: #f9fafb;
+  --sidebar-foreground: #e4e4e7;
+  --sidebar-primary: #f4f4f5;
+  --sidebar-primary-foreground: #111214;
+  --sidebar-accent: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #fafafa;
   --sidebar-border: rgba(255, 255, 255, 0.07);
-  --sidebar-ring: #3b82f6;
+  --sidebar-ring: #60a5fa;
 
   --shadow-2xs: 0 1px 1px rgba(0, 0, 0, 0.25);
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);

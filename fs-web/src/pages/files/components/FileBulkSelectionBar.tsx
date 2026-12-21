@@ -149,7 +149,7 @@ export function FileBulkSelectionBar({
               onClick={onShare}
               aria-label={t('bulk.ariaShare')}
             >
-              <Share2 size={17} variant='soft' trigger='parent' className='text-primary' />
+              <Share2 size={17} variant='soft' trigger='parent' className='text-foreground' />
             </Button>
           </TooltipTrigger>
           <TooltipContent>

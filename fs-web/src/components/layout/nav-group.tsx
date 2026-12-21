@@ -52,7 +52,9 @@ function NavItemIcon({
       trigger='parent'
       className={cn(
         'shrink-0 transition-colors',
-        active ? 'text-primary' : 'text-muted-foreground group-hover/menu-button:text-foreground',
+        active
+          ? 'text-foreground'
+          : 'text-foreground/65 group-hover/menu-button:text-foreground',
         className
       )}
     />

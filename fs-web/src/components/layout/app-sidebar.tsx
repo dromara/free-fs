@@ -39,7 +39,7 @@ function SettingsButton() {
             size={17}
             variant='soft'
             trigger='parent'
-            className='shrink-0 text-muted-foreground group-hover/menu-button:text-foreground'
+            className='shrink-0 text-foreground/65 group-hover/menu-button:text-foreground'
           />
           <span className='sidebar-nav-label group-data-[collapsible=icon]:text-[11px]'>
             {t('sidebar.settings')}

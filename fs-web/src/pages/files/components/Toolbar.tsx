@@ -112,7 +112,7 @@ export function Toolbar({
                   size={16}
                   variant='soft'
                   trigger='parent'
-                  className='text-primary'
+                  className='text-foreground/75'
                 />
                 {t('index.uploadFolder')}
               </Button>
@@ -129,7 +129,7 @@ export function Toolbar({
                 size={16}
                 variant='soft'
                 trigger='parent'
-                className='text-primary'
+                className='text-foreground/75'
               />
               {t('index.newFolder')}
             </Button>

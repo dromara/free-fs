@@ -115,58 +115,63 @@
 
 ## 快速开始
 
-### 环境要求
+### 方式一：Docker Compose 一键部署（推荐）
+
+```bash
+# 1. 克隆项目
+git clone https://gitee.com/dromara/free-fs.git
+cd free-fs
+
+# 2. 复制环境变量模板（生产环境请修改密码与 JWT 秘钥）
+cp docker/.env.example docker/.env
+
+# 3. 一键构建并启动（MySQL + Redis + 后端 + 前端）
+docker compose -f docker/docker-compose.yml --env-file docker/.env up -d --build
+```
+
+启动后访问：`http://localhost`（默认账号 `admin` / `admin`）。
+
+---
+
+### 方式二：本地开发环境一键启动
+
+#### 环境要求
 
 - JDK >= 21
 - Maven >= 3.8
+- Node.js >= 22 & pnpm >= 10
 - MySQL >= 8.0 或 PostgreSQL >= 14
 - Redis
 
-### 安装
+#### 1. 初始化数据库与配置
 
 ```bash
-# 克隆项目
-git clone https://gitee.com/dromara/free-fs.git
+# MySQL
+mysql -u root -p < _sql/mysql/free-fs.sql
 
-# 进入项目目录
-cd free-fs
-
-# 编译项目
-mvn clean install -DskipTests
+# 或 PostgreSQL
+psql -U postgres -c "CREATE DATABASE free-fs;"
+psql -U postgres -d free-fs -f _sql/postgresql/free-fs_pg.sql
 ```
 
-### 配置
+按需修改 `fs-admin/src/main/resources/application-dev.yml` 中的数据库与 Redis 连接信息。
 
-1. **初始化数据库**
+#### 2. 一键同时启动前后端
 
-   ```bash
-   # mysql
-   mysql -u root -p < _sql/mysql/free-fs.sql
-   ```
-
-   ```bash
-   # postgresql
-    psql -U postgres -c "CREATE DATABASE free-fs;"
-    psql -U postgres -d free-fs -f _sql/postgresql/free-fs_pg.sql
-   ```
-
-2. **修改配置文件**
-
-   修改 `fs-admin/src/main/resources/application-dev.yml` 中的数据库和 Redis 配置
-
-### 运行
+```powershell
+# Windows PowerShell
+.\scripts\dev.ps1
+```
 
 ```bash
-# 启动应用
-cd fs-admin
-mvn spring-boot:run
-
-# 或使用 IDE 运行 FreeFsApplication
+# macOS / Linux
+./scripts/dev.sh
 ```
 
 访问：
 
-- 服务地址：http://localhost:8080
+- 前端地址：http://localhost:5173
+- 后端地址：http://localhost:8080
 - API 文档：http://localhost:8080/swagger-ui.html
 
 ### 默认账号

@@ -1,0 +1,38 @@
+name: Bug 反馈
+description: 提交一个可复现的 Bug 报告
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 清晰简洁地描述发生了什么问题。
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 进入 '...'
+        2. 点击 '...'
+        3. 看到报错 '...'
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 运行环境
+      placeholder: |
+        - Free FS 版本 / Commit:
+        - 部署方式（Docker / 本地开发）:
+        - 数据库（MySQL / PostgreSQL）:
+        - 浏览器 / 操作系统:
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志或截图
+      description: 如有后端异常栈或浏览器控制台报错，请粘贴在此处。

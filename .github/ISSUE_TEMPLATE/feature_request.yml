@@ -1,0 +1,19 @@
+name: 功能建议
+description: 为 Free FS 提出新功能或优化建议
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 痛点或使用场景
+      description: 描述你希望解决什么问题或满足什么使用场景。
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望方案
+      description: 描述你希望实现的效果或交互方式。
+    validations:
+      required: true

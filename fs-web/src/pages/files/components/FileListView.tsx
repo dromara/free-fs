@@ -2,21 +2,23 @@ import { useState, useEffect, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FileItem, SortOrder } from '@/types/file'
 import {
-  Download,
-  Share2,
-  Heart,
-  Move,
-  Trash2,
-  Edit,
-  Eye,
-  Info,
   Loader2,
   ArrowUp,
   ArrowDown,
   ChevronsUpDown,
-  Copy,
-  Inbox,
 } from 'lucide-react'
+import {
+  Copy,
+  Download,
+  Eye,
+  Heart,
+  Inbox,
+  Info,
+  Move,
+  Pencil as Edit,
+  Share2,
+  Trash as Trash2,
+} from 'kubai-icons-react/duotone'
 import { cn } from '@/lib/utils'
 import { formatFileListDisplayTime, formatFileSize } from '@/utils/format'
 import { usePermission } from '@/hooks/use-permission'

@@ -1,20 +1,19 @@
 import { useState, useEffect, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FileItem } from '@/types/file'
+import { MoreHorizontal, Loader2 } from 'lucide-react'
 import {
-  MoreHorizontal,
-  Download,
-  Share2,
-  Heart,
-  Move,
-  Trash2,
-  Edit,
-  Eye,
-  Info,
-  Loader2,
   Copy,
+  Download,
+  Eye,
+  Heart,
   Inbox,
-} from 'lucide-react'
+  Info,
+  Move,
+  Pencil as Edit,
+  Share2,
+  Trash as Trash2,
+} from 'kubai-icons-react/duotone'
 import { cn } from '@/lib/utils'
 import { formatTime } from '@/utils/format'
 import { usePermission } from '@/hooks/use-permission'

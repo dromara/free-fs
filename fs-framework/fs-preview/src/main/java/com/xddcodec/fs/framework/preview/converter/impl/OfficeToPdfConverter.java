@@ -1,6 +1,7 @@
 package com.xddcodec.fs.framework.preview.converter.impl;
 
 import com.xddcodec.fs.framework.preview.converter.IConverter;
+import com.xddcodec.fs.framework.preview.office.LibreOfficePathResolver;
 import com.xddcodec.fs.framework.preview.office.OfficeToPdfConfig;
 import com.xddcodec.fs.framework.preview.queue.OfficeTaskQueueHandler;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +50,10 @@ public class OfficeToPdfConverter implements IConverter {
 
         try {
             String baseName = UUID.randomUUID().toString();
-            tempInputFile = createTempFile(baseName, sourceExtension);
+            String normalizedExt = (sourceExtension != null && sourceExtension.startsWith("."))
+                    ? sourceExtension.substring(1)
+                    : sourceExtension;
+            tempInputFile = createTempFile(baseName, normalizedExt);
             tempOutputFile = createTempFile(baseName, "pdf");
             userProfileDir = Path.of(config.getCachePath(), baseName + "-profile");
             Files.createDirectories(userProfileDir);
@@ -110,7 +114,11 @@ public class OfficeToPdfConverter implements IConverter {
     }
 
     private String resolveSofficeExecutable() {
-        Path officeHome = Path.of(config.getOfficeHome());
+        String resolved = LibreOfficePathResolver.resolveOfficeHome(config.getOfficeHome());
+        if (resolved == null || resolved.isBlank()) {
+            throw new IllegalStateException("未找到可用的 LibreOffice 安装路径，请配置 fs.preview.office.office-home 或启用 Gotenberg");
+        }
+        Path officeHome = Path.of(resolved);
         List<Path> candidates = List.of(
                 officeHome.resolve("program/soffice.exe"),
                 officeHome.resolve("program/soffice"),

@@ -26,8 +26,9 @@ public class JodConverterConfiguration {
 
     @Bean
     public OfficeManager officeManager() {
-        // 调用路径解析
+        // 调用路径解析并回写到 config，确保 CLI 转换器也能拿到解析后的路径
         String resolvedOfficeHome = LibreOfficePathResolver.resolveOfficeHome(config.getOfficeHome());
+        config.setOfficeHome(resolvedOfficeHome);
 
         // 添加路径验证逻辑
         if (!LibreOfficePathResolver.validateOfficeHome(resolvedOfficeHome)) {

@@ -81,30 +81,35 @@ public class FileStreamController {
     private ResponseEntity<StreamingResponseBody> handleFullRequest(
             IStorageOperationService storage, FileInfo fileInfo, PreviewStrategy strategy) {
 
+        if (strategy.needConvert()) {
+            // 在写 HTTP 响应头之前完成缓存查找/SingleFlight 转换：
+            // 1. 转换失败时返回真实 5xx，而不是空 200 PDF 让浏览器报错“未能加载 PDF 文档”
+            // 2. 转换成功后可回填精确 Content-Length，提升 PDF 渲染稳定性
+            byte[] pdfBytes = officePdfPreviewCache.getOrConvert(
+                    fileInfo.getId(),
+                    fileInfo.getSize(),
+                    fileInfo.getUpdateTime(),
+                    () -> {
+                        try (InputStream sourceStream = storage.getFileStream(fileInfo.getObjectKey());
+                             InputStream processedStream = strategy.processStream(sourceStream, fileInfo.getSuffix())) {
+                            return processedStream.readAllBytes();
+                        } catch (IOException e) {
+                            throw new RuntimeException("读取 Office 转换流失败: " + fileInfo.getDisplayName(), e);
+                        }
+                    });
+            HttpHeaders headers = buildHeaders(fileInfo, strategy, pdfBytes.length, true);
+            headers.set(HttpHeaders.ACCEPT_RANGES, "none");
+            StreamingResponseBody pdfStream = outputStream -> {
+                outputStream.write(pdfBytes);
+                outputStream.flush();
+            };
+            return ResponseEntity.ok().headers(headers).body(pdfStream);
+        }
+
         StreamingResponseBody stream = outputStream -> {
-            try {
-                if (strategy.needConvert()) {
-                    // 走磁盘缓存 + SingleFlight 并发合并，避免重复转换和队列拥堵
-                    byte[] pdfBytes = officePdfPreviewCache.getOrConvert(
-                            fileInfo.getId(),
-                            fileInfo.getSize(),
-                            fileInfo.getUpdateTime(),
-                            () -> {
-                                try (InputStream sourceStream = storage.getFileStream(fileInfo.getObjectKey());
-                                     InputStream processedStream = strategy.processStream(sourceStream, fileInfo.getSuffix())) {
-                                    return processedStream.readAllBytes();
-                                } catch (IOException e) {
-                                    throw new RuntimeException("读取 Office 转换流失败: " + fileInfo.getDisplayName(), e);
-                                }
-                            });
-                    outputStream.write(pdfBytes);
-                    outputStream.flush();
-                } else {
-                    try (InputStream sourceStream = storage.getFileStream(fileInfo.getObjectKey());
-                         InputStream processedStream = strategy.processStream(sourceStream, fileInfo.getSuffix())) {
-                        copyStream(processedStream, outputStream);
-                    }
-                }
+            try (InputStream sourceStream = storage.getFileStream(fileInfo.getObjectKey());
+                 InputStream processedStream = strategy.processStream(sourceStream, fileInfo.getSuffix())) {
+                copyStream(processedStream, outputStream);
             } catch (IOException e) {
                 log.debug("文件流传输中断: {}", fileInfo.getDisplayName());
             }

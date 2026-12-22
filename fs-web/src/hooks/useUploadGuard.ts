@@ -17,7 +17,7 @@ export function useUploadGuard() {
         event.preventDefault()
 
         // 设置返回值（现代浏览器会显示自己的警告文本）
-        const message = `有 ${uploadingTasks.length} 个文件正在上传，刷新页面将取消所有上传任务`
+        const message = `有 ${uploadingTasks.length} 个文件正在上传，刷新后任务将暂停（已传分片会保留，需从断点恢复）`
         event.returnValue = message
 
         return message

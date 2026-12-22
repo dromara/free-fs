@@ -353,34 +353,26 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     hasCheckedUnfinishedTasks = true
 
     const { tasks } = get()
-    const unfinishedTasks = Array.from(tasks.values()).filter(
+    // 页面刷新后，仅将仍处于活跃状态的“孤儿任务”置为暂停，保留已上传分片以便断点续传（不再粗暴取消！）
+    const orphanedTasks = Array.from(tasks.values()).filter(
       (task) =>
         task.status === 'idle' ||
         task.status === 'initialized' ||
         task.status === 'uploading' ||
         task.status === 'checking' ||
-        task.status === 'paused' ||
         task.status === 'merging'
     )
 
-    if (unfinishedTasks.length === 0) return
+    if (orphanedTasks.length === 0) return
 
     const results = await Promise.allSettled(
-      unfinishedTasks.map(async (task) => {
+      orphanedTasks.map(async (task) => {
         try {
-          await cancelUpload(task.taskId)
-          get().transitionTo(task.taskId, 'cancelled')
+          await pauseUpload(task.taskId)
+          get().transitionTo(task.taskId, 'paused')
           return { success: true, taskId: task.taskId }
-        } catch (error: any) {
-          // 如果任务不存在，也算成功（因为目标已达成）
-          if (
-            error?.message?.includes('任务不存在') ||
-            error?.response?.data?.message?.includes('任务不存在')
-          ) {
-            get().transitionTo(task.taskId, 'cancelled')
-            return { success: true, taskId: task.taskId }
-          }
-          console.error('取消任务失败:', task.taskId, error)
+        } catch (error) {
+          console.error('暂停遗留任务失败:', task.taskId, error)
           return { success: false, taskId: task.taskId, error }
         }
       })
@@ -389,14 +381,10 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     const successCount = results.filter(
       (r) => r.status === 'fulfilled' && r.value.success
     ).length
-    const failCount = results.length - successCount
 
     if (successCount > 0) {
-      toast.info(`已自动取消 ${successCount} 个未完成的上传任务`, {
-        description:
-          failCount > 0
-            ? `${failCount} 个任务取消失败`
-            : '页面刷新会中断上传，建议等待上传完成后再刷新',
+      toast.info(`检测到 ${successCount} 个未完成上传任务，已自动暂停`, {
+        description: '已上传分片已保留，可在传输中心重新选择原文件从断点续传',
       })
     }
   },
@@ -1018,7 +1006,7 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
 
       if (hasUploadingTasks) {
         event.preventDefault()
-        event.returnValue = '有文件正在上传，离开页面将取消所有上传任务'
+        event.returnValue = '有文件正在上传，刷新后任务将暂停（已传分片会保留，可从断点恢复）'
       }
     }
 

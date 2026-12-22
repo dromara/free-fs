@@ -4,6 +4,7 @@ import com.xddcodec.fs.file.domain.FileInfo;
 import com.xddcodec.fs.file.preview.ArchiveFilePreviewService;
 import com.xddcodec.fs.file.service.FileInfoService;
 import com.xddcodec.fs.framework.common.enums.FileTypeEnum;
+import com.xddcodec.fs.framework.preview.cache.OfficePdfPreviewCache;
 import com.xddcodec.fs.framework.preview.config.FilePreviewConfig;
 import com.xddcodec.fs.framework.preview.core.PreviewStrategy;
 import com.xddcodec.fs.framework.preview.factory.PreviewStrategyManager;
@@ -46,6 +47,7 @@ public class FileStreamController {
     private final FilePreviewConfig previewConfig;
     private final PreviewStrategyManager strategyManager;
     private final ArchiveFilePreviewService archiveFilePreviewService;
+    private final OfficePdfPreviewCache officePdfPreviewCache;
 
     private static final Pattern RANGE_PATTERN = Pattern.compile("bytes=(\\d*)-(\\d*)");
 
@@ -80,11 +82,29 @@ public class FileStreamController {
             IStorageOperationService storage, FileInfo fileInfo, PreviewStrategy strategy) {
 
         StreamingResponseBody stream = outputStream -> {
-            try (InputStream sourceStream = storage.getFileStream(fileInfo.getObjectKey());
-                 InputStream processedStream = strategy.processStream(sourceStream, fileInfo.getSuffix())) {
-
-                copyStream(processedStream, outputStream);
-
+            try {
+                if (strategy.needConvert()) {
+                    // 走磁盘缓存 + SingleFlight 并发合并，避免重复转换和队列拥堵
+                    byte[] pdfBytes = officePdfPreviewCache.getOrConvert(
+                            fileInfo.getId(),
+                            fileInfo.getSize(),
+                            fileInfo.getUpdateTime(),
+                            () -> {
+                                try (InputStream sourceStream = storage.getFileStream(fileInfo.getObjectKey());
+                                     InputStream processedStream = strategy.processStream(sourceStream, fileInfo.getSuffix())) {
+                                    return processedStream.readAllBytes();
+                                } catch (IOException e) {
+                                    throw new RuntimeException("读取 Office 转换流失败: " + fileInfo.getDisplayName(), e);
+                                }
+                            });
+                    outputStream.write(pdfBytes);
+                    outputStream.flush();
+                } else {
+                    try (InputStream sourceStream = storage.getFileStream(fileInfo.getObjectKey());
+                         InputStream processedStream = strategy.processStream(sourceStream, fileInfo.getSuffix())) {
+                        copyStream(processedStream, outputStream);
+                    }
+                }
             } catch (IOException e) {
                 log.debug("文件流传输中断: {}", fileInfo.getDisplayName());
             }

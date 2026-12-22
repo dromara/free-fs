@@ -36,6 +36,11 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
+import { ErrorState } from '@/components/error-state'
+import {
+  FileGridSkeleton,
+  FileListSkeleton,
+} from '@/components/loading-skeletons'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
@@ -63,7 +68,6 @@ import {
   CreateCollectionModal,
 } from './components'
 import UploadModal from './components/UploadModal'
-import UploadPanel from './components/UploadPanel'
 import FolderDownloadPanel from './components/FolderDownloadPanel'
 import { useFileList } from './hooks/useFileList'
 import { useFileOperations } from './hooks/useFileOperations'
@@ -461,9 +465,9 @@ export default function FilesPage() {
         />
       </div>
 
-      {/* 次级工具栏：统计信息和视图切换 */}
-      <div className='flex items-center justify-between border-b border-border/60 px-6 py-2'>
-        <div className='flex items-center gap-3'>
+      {/* 次级工具栏：统计信息和视图切换（去框化 + 分段控制器） */}
+      <div className='flex h-10 items-center justify-between border-b border-border/60 px-6'>
+        <div className='flex items-center gap-2.5'>
           {viewMode === 'grid' && fileList.fileList.length > 0 && (
             <Checkbox
               checked={isAllSelected}
@@ -471,72 +475,85 @@ export default function FilesPage() {
               aria-label={t('index.ariaSelectAll')}
             />
           )}
-          <span className='text-sm text-muted-foreground'>
+          <span className='text-compact tabular-nums text-muted-foreground'>
             {selectedKeys.length > 0
               ? t('index.selectedCount', { count: selectedKeys.length })
               : t('index.totalCount', { total: fileList.total })}
           </span>
         </div>
-        <div className='flex items-center gap-2'>
-          <Select
-            value={fileList.orderBy}
-            onValueChange={(field) =>
-              fileList.handleSortChange(field, fileList.orderDirection)
-            }
-          >
-            <SelectTrigger
-              className='h-8 w-auto'
-              size='sm'
-              aria-label={t('sort.fieldAria')}
+        <div className='flex items-center gap-1.5'>
+          <div className='flex items-center'>
+            <Select
+              value={fileList.orderBy}
+              onValueChange={(field) =>
+                fileList.handleSortChange(field, fileList.orderDirection)
+              }
             >
-              <ArrowUpDown className='size-4 text-muted-foreground' />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='displayName'>{t('sort.name')}</SelectItem>
-              <SelectItem value='updateTime'>{t('sort.modified')}</SelectItem>
-              <SelectItem value='suffix'>{t('sort.type')}</SelectItem>
-              <SelectItem value='size'>{t('sort.size')}</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button
-            type='button'
-            variant='outline'
-            size='icon'
-            className='size-8 shrink-0'
-            onClick={() =>
-              fileList.handleSortChange(
-                fileList.orderBy,
-                fileList.orderDirection === 'ASC' ? 'DESC' : 'ASC'
-              )
-            }
-            aria-label={
-              fileList.orderDirection === 'ASC'
-                ? t('sort.ascending')
-                : t('sort.descending')
-            }
-            title={
-              fileList.orderDirection === 'ASC'
-                ? t('sort.ascending')
-                : t('sort.descending')
-            }
-          >
-            {fileList.orderDirection === 'ASC' ? (
-              <ArrowUp className='size-4' />
-            ) : (
-              <ArrowDown className='size-4' />
-            )}
-          </Button>
+              <SelectTrigger
+                className='h-7 w-auto border-transparent bg-transparent px-2 text-compact text-muted-foreground shadow-none hover:bg-accent hover:text-foreground'
+                size='sm'
+                aria-label={t('sort.fieldAria')}
+              >
+                <ArrowUpDown className='size-3.5 text-muted-foreground' />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='displayName'>{t('sort.name')}</SelectItem>
+                <SelectItem value='updateTime'>{t('sort.modified')}</SelectItem>
+                <SelectItem value='suffix'>{t('sort.type')}</SelectItem>
+                <SelectItem value='size'>{t('sort.size')}</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon'
+              className='size-7 shrink-0 text-muted-foreground hover:text-foreground'
+              onClick={() =>
+                fileList.handleSortChange(
+                  fileList.orderBy,
+                  fileList.orderDirection === 'ASC' ? 'DESC' : 'ASC'
+                )
+              }
+              aria-label={
+                fileList.orderDirection === 'ASC'
+                  ? t('sort.ascending')
+                  : t('sort.descending')
+              }
+              title={
+                fileList.orderDirection === 'ASC'
+                  ? t('sort.ascending')
+                  : t('sort.descending')
+              }
+            >
+              {fileList.orderDirection === 'ASC' ? (
+                <ArrowUp className='size-3.5' />
+              ) : (
+                <ArrowDown className='size-3.5' />
+              )}
+            </Button>
+          </div>
           <ToggleGroup
             type='single'
             value={viewMode}
             onValueChange={(value) => value && setViewMode(value as ViewMode)}
+            className='rounded-lg bg-muted p-0.5'
           >
-            <ToggleGroupItem value='grid' aria-label={t('index.ariaGrid')} size='sm'>
-              <LayoutGrid className='h-4 w-4' />
+            <ToggleGroupItem
+              value='grid'
+              aria-label={t('index.ariaGrid')}
+              size='sm'
+              className='h-6 w-7 rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-[var(--sheet-shadow)]'
+            >
+              <LayoutGrid className='size-3.5' />
             </ToggleGroupItem>
-            <ToggleGroupItem value='list' aria-label={t('index.ariaList')} size='sm'>
-              <List className='h-4 w-4' />
+            <ToggleGroupItem
+              value='list'
+              aria-label={t('index.ariaList')}
+              size='sm'
+              className='h-6 w-7 rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-[var(--sheet-shadow)]'
+            >
+              <List className='size-3.5' />
             </ToggleGroupItem>
           </ToggleGroup>
         </div>
@@ -558,8 +575,14 @@ export default function FilesPage() {
               }}
             >
               {fileList.loading ? (
+                viewMode === 'grid' ? (
+                  <FileGridSkeleton />
+                ) : (
+                  <FileListSkeleton />
+                )
+              ) : fileList.loadError ? (
                 <div className='flex h-full items-center justify-center'>
-                  <p className='text-muted-foreground'>{tc('loading')}</p>
+                  <ErrorState onRetry={fileList.refresh} />
                 </div>
               ) : fileList.fileList.length === 0 ? (
                 <div className='flex h-full items-center justify-center'>
@@ -578,7 +601,7 @@ export default function FilesPage() {
                         <div className='flex gap-2'>
                           {canWrite && (
                             <Button size='sm' onClick={handleOpenUploadModal}>
-                            <Upload className='mr-2 h-4 w-4' />
+                            <Upload />
                             {t('index.uploadFile')}
                             </Button>
                           )}
@@ -588,7 +611,7 @@ export default function FilesPage() {
                               size='sm'
                               onClick={operations.openCreateFolderModal}
                             >
-                              <FolderPlus className='mr-2 h-4 w-4' />
+                              <FolderPlus />
                               {t('index.newFolder')}
                             </Button>
                           )}
@@ -706,13 +729,13 @@ export default function FilesPage() {
       {dragTargetName && (
         <div
           className={cn(
-            'pointer-events-none fixed left-1/2 z-[90] -translate-x-1/2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 shadow-md dark:border-blue-900 dark:bg-blue-950/40',
+            'pointer-events-none fixed left-1/2 z-[90] -translate-x-1/2 rounded-xl border border-brand/20 bg-brand-soft px-4 py-2.5 shadow-md',
             selectedKeys.length > 0 ? 'bottom-24' : 'bottom-6'
           )}
           role='status'
           aria-live='polite'
         >
-          <div className='flex items-center gap-2 text-sm text-blue-800 dark:text-blue-300'>
+          <div className='flex items-center gap-2 text-sm text-brand-text'>
             <svg
               className='h-4 w-4 shrink-0'
               fill='none'
@@ -761,9 +784,6 @@ export default function FilesPage() {
         parentId={fileList.currentParentId}
         isDirectoryMode={uploadDirectoryMode}
       />
-
-      {/* 上传进度面板 */}
-      <UploadPanel onSuccess={fileList.refresh} />
 
       {/* 文件夹下载进度面板 */}
       <FolderDownloadPanel

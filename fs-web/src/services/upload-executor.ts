@@ -344,6 +344,12 @@ class UploadExecutor {
     const { taskId, chunkSize } = context
     let retryCount = context.retryCount.get(chunkIndex) || 0
 
+    const start = chunkIndex * chunkSize
+    const end = Math.min(start + chunkSize, file.size)
+    const chunkBlob = file.slice(start, end)
+    // 仅计算一次分片 MD5，避免网络重试时重复哈希浪费 CPU
+    const chunkMd5 = await calculateBlobMD5(chunkBlob)
+
     while (retryCount <= this.MAX_RETRY_COUNT) {
       if (context.isPaused || context.isCancelled) {
         return { chunkIndex, success: false, error: '任务已暂停或取消' }
@@ -352,17 +358,6 @@ class UploadExecutor {
       try {
         const abortController = new AbortController()
         context.activeUploads.set(chunkIndex, abortController)
-
-        const start = chunkIndex * chunkSize
-        const end = Math.min(start + chunkSize, file.size)
-        const chunkBlob = file.slice(start, end)
-
-        const chunkMd5 = await calculateBlobMD5(chunkBlob)
-
-        if (context.isCancelled) {
-          context.activeUploads.delete(chunkIndex)
-          return { chunkIndex, success: false, error: '任务已取消' }
-        }
 
         await uploadChunk(
           chunkBlob,

@@ -78,6 +78,8 @@ public class TransferTaskCleanupScheduler {
             List<FileTransferTask> failedTasks = fileTransferTaskService.list(failedQuery);
             
             if (!failedTasks.isEmpty()) {
+                // 失败任务同样可能残留未合并的云端分片或本地临时目录，删除记录前先中止分片上传
+                abortIncompleteMultipartUploads(failedTasks);
                 List<String> taskIds = failedTasks.stream()
                         .map(FileTransferTask::getTaskId)
                         .collect(Collectors.toList());

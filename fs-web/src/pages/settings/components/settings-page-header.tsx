@@ -9,7 +9,7 @@ export function SettingsPageTitle({
   return (
     <h2
       className={cn(
-        'text-2xl font-semibold tracking-tight text-foreground',
+        'text-xl font-semibold tracking-[-0.015em] text-foreground',
         className
       )}
       {...props}
@@ -28,7 +28,7 @@ export function SettingsPageDescription({
   return (
     <p
       className={cn(
-        'mt-1.5 text-sm leading-relaxed text-muted-foreground',
+        'mt-1 text-compact leading-relaxed text-muted-foreground',
         className
       )}
       {...props}

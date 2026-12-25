@@ -27,6 +27,10 @@ public class PreviewService {
     private final FilePreviewConfig previewConfig;
 
     public String preview(String fileId, Model model) {
+        return preview(fileId, null, model);
+    }
+
+    public String preview(String fileId, String previewToken, Model model) {
         if (fileId == null || fileId.trim().isEmpty()) {
             return buildErrorPage(model, I18nUtils.getMessage("file.id.invalid"), I18nUtils.getMessage("file.id.empty"));
         }
@@ -49,10 +53,15 @@ public class PreviewService {
                     I18nUtils.getMessage("preview.file.type.not.supported.detail"));
         }
 
+        String streamUrl = BROWSER_PREVIEW_STREAM_PATH + "/" + fileId;
+        if (previewToken != null && !previewToken.isBlank()) {
+            streamUrl = streamUrl + "?previewToken=" + previewToken;
+        }
+
         PreviewContext context = PreviewContext.builder()
                 .fileId(fileId)
                 .fileName(fileInfo.getDisplayName())
-                .streamUrl(BROWSER_PREVIEW_STREAM_PATH + "/" + fileId)
+                .streamUrl(streamUrl)
                 .streamSource(() -> fileInfoService.downloadFile(fileId))
                 .fileSize(fileInfo.getSize())
                 .extension(fileInfo.getSuffix())

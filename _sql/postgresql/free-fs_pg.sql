@@ -172,7 +172,7 @@ CREATE TABLE "storage_platform" (
                                     "id" SERIAL PRIMARY KEY,
                                     "name" varchar(255) NOT NULL,
                                     "identifier" varchar(128) NOT NULL,
-                                    "config_scheme" json NOT NULL,
+                                    "config_scheme" text NOT NULL,
                                     "icon" varchar(128) DEFAULT NULL,
                                     "link" varchar(255) DEFAULT NULL,
                                     "is_default" smallint NOT NULL DEFAULT 1,
@@ -184,7 +184,7 @@ DROP TABLE IF EXISTS "storage_settings";
 CREATE TABLE "storage_settings" (
                                     "id" varchar(128) NOT NULL,
                                     "platform_identifier" varchar(128) NOT NULL,
-                                    "config_data" json NOT NULL,
+                                    "config_data" text NOT NULL,
                                     "enabled" smallint NOT NULL DEFAULT 0,
                                     "workspace_id" varchar(128) NOT NULL,
                                     "created_at" timestamp DEFAULT NULL,

@@ -21,9 +21,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Check } from 'lucide-react'
 import { useSidebar } from '@/components/ui/sidebar'
 import { LAYOUT_STORAGE_KEY } from '@/components/layout/app-layout'
-import { useTheme } from '@/components/theme-provider'
+import {
+  COLOR_THEME_OPTIONS,
+  useTheme,
+  type ColorTheme,
+} from '@/components/theme-provider'
+import { cn } from '@/lib/utils'
 import { SettingsBlock, SettingsRow } from '../components/settings-row'
 
 type AppearanceFormValues = {
@@ -44,8 +50,13 @@ function getInitialLayout(): 'default' | 'compact' {
 export function AppearanceForm() {
   const { t } = useTranslation('settings')
   const { i18n } = useTranslation()
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme, colorTheme, setColorTheme } = useTheme()
   const { setOpen, open } = useSidebar()
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches)
 
   const appearanceFormSchema = React.useMemo(
     () =>
@@ -103,9 +114,15 @@ export function AppearanceForm() {
     return () => window.removeEventListener('storage', handleStorageChange)
   }, [form])
 
-  const handleThemeChange = (theme: 'light' | 'dark') => {
-    setTheme(theme, false)
+  const handleThemeChange = (nextTheme: 'light' | 'dark') => {
+    setTheme(nextTheme, false)
     toast.success(t('appearance.themeUpdated'))
+  }
+
+  const handleColorThemeChange = (nextColorTheme: ColorTheme) => {
+    if (nextColorTheme === colorTheme) return
+    setColorTheme(nextColorTheme)
+    toast.success(t('appearance.colorThemeUpdated'))
   }
 
   const handleLayoutChange = (layout: 'default' | 'compact') => {
@@ -162,6 +179,104 @@ export function AppearanceForm() {
             )}
           />
 
+          {/* 配色风格多主题选择 */}
+          <SettingsBlock
+            label={t('appearance.colorThemeLabel')}
+            description={t('appearance.colorThemeDescription')}
+          >
+            <div
+              role='radiogroup'
+              aria-label={t('appearance.colorThemeLabel')}
+              className='grid w-full max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3'
+            >
+              {COLOR_THEME_OPTIONS.map((opt) => {
+                const active = colorTheme === opt.id
+                const swatch = isDark ? opt.swatchDark : opt.swatchLight
+                const soft = isDark ? opt.softDark : opt.softLight
+                const sidebarBg = isDark ? opt.sidebarDark : opt.sidebarLight
+                const canvasBg = isDark ? '#111316' : '#ffffff'
+
+                return (
+                  <button
+                    key={opt.id}
+                    type='button'
+                    role='radio'
+                    aria-checked={active}
+                    onClick={() => handleColorThemeChange(opt.id)}
+                    className={cn(
+                      'group relative flex flex-col overflow-hidden rounded-xl border-2 bg-card p-2.5 text-left transition-[border-color,box-shadow,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                      active
+                        ? 'border-primary shadow-[var(--cast-raised)]'
+                        : 'border-border hover:border-[var(--stroke-strong)]'
+                    )}
+                  >
+                    {/* 迷你真实界面色板预览 */}
+                    <div
+                      className='flex h-16 w-full overflow-hidden rounded-lg border border-black/5 dark:border-white/10'
+                      style={{ backgroundColor: canvasBg }}
+                    >
+                      {/* 迷你侧栏 */}
+                      <div
+                        className='flex w-10 shrink-0 flex-col gap-1.5 p-1.5'
+                        style={{ backgroundColor: sidebarBg }}
+                      >
+                        <div
+                          className='h-2 w-full rounded-sm'
+                          style={{ backgroundColor: soft }}
+                        />
+                        <div className='h-1.5 w-5 rounded-sm bg-black/10 dark:bg-white/15' />
+                        <div className='h-1.5 w-6 rounded-sm bg-black/10 dark:bg-white/15' />
+                      </div>
+                      {/* 迷你画布 + 主按钮 + 文件夹 */}
+                      <div className='flex flex-1 flex-col justify-between p-2'>
+                        <div className='flex items-center justify-between'>
+                          <div className='h-1.5 w-10 rounded-sm bg-black/15 dark:bg-white/20' />
+                          <div
+                            className='h-3 w-7 rounded'
+                            style={{ backgroundColor: swatch }}
+                          />
+                        </div>
+                        <div className='flex items-center gap-1.5'>
+                          <span
+                            className='h-4 w-5 rounded-[3px]'
+                            style={{ backgroundColor: opt.folderLight }}
+                          />
+                          <span
+                            className='h-4 w-5 rounded-[3px] opacity-75'
+                            style={{ backgroundColor: opt.folderLight }}
+                          />
+                          <span className='h-4 w-4 rounded-[3px] bg-black/10 dark:bg-white/15' />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 名称与副标 */}
+                    <div className='mt-2.5 flex items-center justify-between gap-2 px-0.5'>
+                      <div className='min-w-0'>
+                        <div className='truncate text-compact font-medium text-foreground'>
+                          {t(`appearance.colorThemes.${opt.id}.name`)}
+                        </div>
+                        <div className='truncate text-[11px] text-muted-foreground'>
+                          {t(`appearance.colorThemes.${opt.id}.desc`)}
+                        </div>
+                      </div>
+                      <span
+                        className={cn(
+                          'flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors',
+                          active
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-transparent'
+                        )}
+                      >
+                        {active ? <Check className='size-3' strokeWidth={2.5} /> : null}
+                      </span>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          </SettingsBlock>
+
           <FormField
             control={form.control}
             name='theme'
@@ -186,10 +301,10 @@ export function AppearanceForm() {
                         </FormControl>
                         <div className='space-y-2'>
                           <div className='theme-card h-32 items-center rounded-lg border-2 border-muted p-3 transition-colors hover:border-accent'>
-                            <div className='flex h-full flex-col justify-center space-y-2 rounded-sm bg-[#ecedef] p-3'>
-                              <div className='space-y-2 rounded-md bg-white p-3 shadow-sm'>
-                                <div className='h-2.5 w-[120px] rounded-lg bg-[#ecedef]' />
-                                <div className='h-2.5 w-[150px] rounded-lg bg-[#ecedef]' />
+                            <div className='flex h-full flex-col justify-center space-y-2 rounded-sm bg-[#f4f5f7] p-3'>
+                              <div className='space-y-2 rounded-md border border-[#e3e6eb] bg-[#ffffff] p-3'>
+                                <div className='h-2 w-28 rounded-sm bg-[#e3e6eb]' />
+                                <div className='h-2 w-36 rounded-sm bg-[#eef0f3]' />
                               </div>
                             </div>
                           </div>
@@ -206,10 +321,10 @@ export function AppearanceForm() {
                         </FormControl>
                         <div className='space-y-2'>
                           <div className='theme-card h-32 items-center rounded-lg border-2 border-muted bg-popover p-3 transition-colors hover:bg-accent hover:text-accent-foreground'>
-                            <div className='flex h-full flex-col justify-center space-y-2 rounded-sm bg-slate-950 p-3'>
-                              <div className='space-y-2 rounded-md bg-slate-800 p-3 shadow-sm'>
-                                <div className='h-2.5 w-[120px] rounded-lg bg-slate-400' />
-                                <div className='h-2.5 w-[150px] rounded-lg bg-slate-400' />
+                            <div className='flex h-full flex-col justify-center space-y-2 rounded-sm bg-[#101215] p-3'>
+                              <div className='space-y-2 rounded-md border border-[#2b3038] bg-[#1b1e24] p-3'>
+                                <div className='h-2 w-28 rounded-sm bg-[#3b414c]' />
+                                <div className='h-2 w-36 rounded-sm bg-[#2b3038]' />
                               </div>
                             </div>
                           </div>

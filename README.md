@@ -1,327 +1,221 @@
 <div align="center">
 
-<img alt="Free FS Logo" src="https://gitee.com/xddcode/free-fs/raw/feature-vue/.images/logo.svg" width="100"/>
+<img alt="Free FS Logo" src="./.images/logo.svg" width="88" />
 
-# Free FS
+# Free FS 3.0
 
-### Modern File Management & Cloud Storage System
+**Self-hosted multi-cloud file management & team cloud drive.**  
+Built with **Spring Boot 4** · **Java 21** · **React 19** · **Vite 8** · **Tailwind CSS 4**
 
-An enterprise-level file management and cloud storage system backend based on Spring Boot 4.x, focusing on providing high-performance and reliable file storage and management services.
+<p>
+  <a href="https://github.com/dromara/free-fs/releases"><img src="https://img.shields.io/badge/Release-v3.0.0-5B50F0?style=flat-square" alt="Release 3.0.0" /></a>
+  <img src="https://img.shields.io/badge/Spring%20Boot-4.0.3-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 4.0.3" />
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21" />
+  <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square" alt="Apache 2.0" /></a>
+</p>
 
- <img src="https://img.shields.io/badge/Spring%20Boot-4.0.3-blue.svg" alt="Downloads">
- <img src="https://img.shields.io/badge/React-19-blue.svg" alt="Downloads">
+<p>
+  <a href="https://github.com/dromara/free-fs/stargazers"><img src="https://img.shields.io/github/stars/dromara/free-fs?style=flat-square&logo=github" alt="GitHub Stars" /></a>
+  <a href="https://github.com/dromara/free-fs/network/members"><img src="https://img.shields.io/github/forks/dromara/free-fs?style=flat-square&logo=github" alt="GitHub Forks" /></a>
+  <a href="https://gitee.com/dromara/free-fs/stargazers"><img src="https://gitee.com/dromara/free-fs/badge/star.svg?theme=dark" alt="Gitee Stars" /></a>
+  <a href="https://gitee.com/dromara/free-fs/members"><img src="https://gitee.com/dromara/free-fs/badge/fork.svg?theme=dark" alt="Gitee Forks" /></a>
+</p>
 
-[![star](https://gitee.com/dromara/free-fs/badge/star.svg?theme=dark)](https://gitee.com/dromara/free-fs/stargazers)
-[![fork](https://gitee.com/dromara/free-fs/badge/fork.svg?theme=dark)](https://gitee.com/dromara/free-fs/members)
-[![GitHub stars](https://img.shields.io/github/stars/dromara/free-fs?logo=github)](https://github.com/dromara/free-fs/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/dromara/free-fs?logo=github)](https://github.com/dromara/free-fs/network)
-[![AUR](https://img.shields.io/badge/license-Apache%20License%202.0-blue.svg)](https://gitee.com/dromara/free-fs/blob/master/LICENSE)
-
-[Issue Tracker](https://gitee.com/dromara/free-fs/issues) · [Feature Request](https://gitee.com/dromara/free-fs/issues/new)
-
-[Documentation](https://free-fs.top/) | [中文文档](./README.zh-CN.md)
+<p>
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a> ·
+  <a href="https://free-fs.top/">Documentation</a> ·
+  <a href="./docker/README.md">Docker Guide</a> ·
+  <a href="https://github.com/dromara/free-fs/issues">Issues</a>
+</p>
 
 </div>
 
 ---
 
-## Repository
+## Overview
 
-[Gitee: https://gitee.com/dromara/free-fs](https://gitee.com/dromara/free-fs)
+**Free FS** is an open-source, self-hosted file management and multi-cloud storage platform under the [Dromara](https://dromara.org/) community. It unifies local disk and object storage providers (MinIO, Aliyun OSS, Tencent COS, Huawei OBS, Qiniu Kodo, RustFS, and S3-compatible services) behind a single modern workspace with high-speed chunked transfers, online document preview, WebDAV mounting, and team RBAC.
 
-[GitHub: https://github.com/dromara/free-fs](https://github.com/dromara/free-fs)
+### What's New in 3.0
 
-## Frontend Repository
-
-### 🚀 Recommended (Latest)
-
-[![Free FS/free-fs-frontend](https://gitee.com/xddcode/free-fs-frontend/widgets/widget_card.svg?colors=393222,ebdfc1,fffae5,d8ca9f,393222,a28b40)](https://gitee.com/xddcode/free-fs-frontend.git)
+- **Unified Monorepo**: Frontend (`fs-web/`) is now integrated directly into this repository alongside the Java backend for one-command local dev and Docker Compose builds.
+- **Redesigned 3.0 UI System**: Clean canvas-first interface with **6 built-in color themes** (Optical Amethyst, Mineral Teal, Nordic Ink, Warm Terracotta, Alpine Pine, Obsidian), Light/Dark modes, and bilingual (`zh-CN` / `en`) support.
+- **Full-Duplex Chunked Transfer Engine**: Resumable multipart upload & download with MD5 instant deduplication, server-side download rate limiting, concurrency queues, folder/batch collapsible rows, and single-ZIP packaging for multi-file downloads.
+- **Native WebDAV Support (RFC 4918)**: Mount any workspace directly as a network drive via `/dav/<workspace-slug>/` with HTTP Basic authentication (`PROPFIND`, `MKCOL`, `PUT`, `GET`, `COPY`, `MOVE`, `DELETE`, `LOCK`/`UNLOCK`).
+- **Gotenberg-Powered Office Preview**: Out-of-the-box high-fidelity `.docx` / `.xlsx` / `.pptx` rendering in Docker via Gotenberg (with local LibreOffice fallback for non-Docker setups).
+- **Desktop-Grade File Canvas**: Left-click marquee box selection in both Grid & List views, drag-and-drop move, mixed file+folder drag upload (preserving empty folders), and floating modal previews.
+- **Multi-Workspace Collaboration**: Isolated workspaces, email invitations, custom RBAC roles, audit logs, public share links, and anonymous **File Collections**.
 
 ---
 
-## Features
+## Core Features
 
-### Core Highlights
+| Area | Capabilities |
+| --- | --- |
+| **File Canvas** | Grid & List views, left-click marquee box selection, drag-and-drop move, copy/paste across folders, favorites, recents, full-text search, recycle bin with batch restore |
+| **Transfer Engine** | Chunked upload & download, MD5 instant upload, pause/resume/retry, configurable chunk size & concurrency, server-side speed throttling, folder upload (incl. empty folders), single-ZIP batch download, SSE live telemetry |
+| **Storage SPI** | Hot-swappable storage plugins: Local, **MinIO**, Aliyun OSS, Tencent COS, Huawei OBS, Qiniu Kodo, RustFS, AWS S3 / Cloudflare R2 — switch active engine in one click |
+| **Online Preview** | Floating preview modal for Images (incl. GIF), PDF, Office (Gotenberg / LibreOffice), Excel sheets, Markdown, Shiki syntax-highlighted code (100+ languages), Audio/Video, Archives (`zip`/`rar`/`7z`/`tar`), Draw.io |
+| **Sharing & Collection** | Public share links with access codes & expiry, **File Collection** links for anonymous external uploads with submission tracking |
+| **WebDAV** | RFC 4918 compliant endpoint `/dav/<workspace-slug>/`, compatible with RaiDrive, Cyberduck, macOS Finder, WinSCP, rclone, and mobile clients |
+| **Workspaces & Security** | Multi-workspace isolation, BCrypt password hashing, email verification login, RBAC custom roles, member email invitations, operation audit logs |
 
-- **Large File Upload** - Chunked upload, resumable upload, instant upload with TB-level file support
-- **Real-time Progress** - Real-time upload progress tracking, accurate to chunk level
-- **Instant Upload** - MD5-based dual verification for instant file completion
-- **Pluggable Storage** - SPI mechanism for hot-swappable storage, integrate new platforms in 5 minutes
-- **Workspace** - Multi-workspace support for efficient team collaboration
-- **Internationalization** - Chinese and English bilingual support, easily extensible
-- **Modular Architecture** - Clear layered design, easy to maintain and extend
-- **Online Preview** - Support multiple file formats with anti-hotlink protection
-- **Secure & Reliable** - JWT authentication, permission control, file integrity verification
+---
 
-### Feature List
+## Tech Stack
 
-- **File Management**
-    - File upload (chunked, resumable, instant)
-    - File preview
-    - File download
-    - Folder creation and management
-    - File/folder rename and move
-    - File sharing with access code
-    - File deletion
-
-- **Workspace** 🆕
-    - Multi-workspace management
-    - Workspace member management
-    - Role-based access control
-    - Member invitation (email invitation)
-    - Workspace switching
-
-- **Team Collaboration** 🆕
-    - Member invitation and management
-    - Role permission assignment
-    - Workspace isolation
-    - Member permission control
-
-- **Internationalization** 🆕
-    - Simplified Chinese
-    - English
-    - Extensible for more languages
-
-- **Authentication & Authorization**
-    - Username/password login
-    - Email verification code login 🆕
-    - JWT Token authentication
-    - Role-based access control (RBAC)
-
-- **Recycle Bin**
-    - File restoration (batch operation supported)
-    - Permanent deletion (batch operation supported)
-    - One-click empty recycle bin
-    - Auto-cleanup mechanism
-
-- **Storage Platform**
-    - Multiple storage platforms (Local, MinIO, Aliyun OSS, Qiniu Kodo, S3-compatible, etc.)
-    - One-click platform switching
-    - Platform configuration management
-    - Storage space statistics
-
-### Preview Support
-
-**The system supports preview for the following file types by default**:
-
-- Images: jpg, jpeg, png, gif, bmp, webp, svg, tif, tiff
-- Documents: pdf, doc, docx, xls, xlsx, csv, ppt, pptx
-- Text/Code: txt, log, ini, properties, yaml, yml, conf, java, js, jsx, ts, tsx, py, c, cpp, h, hpp, cc, cxx, html, css, scss, sass, less, vue, php, go, rs, rb, swift, kt, scala, json, xml, sql, sh, bash, bat, ps1, cs, toml
-- Markdown: md, markdown
-- Audio/Video: mp4, avi, mkv, mov, wmv, flv, webm, mp3, wav, flac, aac, ogg, m4a, wma
-- Archives: zip, rar, 7z, tar (view directory structure, preview files in archive)
-- Others: drawio
+| Layer | Technologies |
+| --- | --- |
+| **Backend** | Java 21, Spring Boot 4.0.3, MyBatis-Flex 1.11, Sa-Token 1.45 (JWT + Firewall), Redisson / Redis, MySQL 8 / PostgreSQL 14, Gotenberg / JODConverter |
+| **Frontend** | React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4, shadcn/ui (Radix), TanStack Query 5, Zustand 5, React Router 7, i18next, Shiki, Recharts |
+| **Deployment** | Docker & Docker Compose (Multi-stage Alpine JRE 21 + Nginx + MySQL 8 + Redis 7 + Gotenberg 8) |
 
 ---
 
 ## Quick Start
 
-### Requirements
+### Option 1: Docker Compose (Recommended)
 
-- JDK >= 21
-- Maven >= 3.8
-- MySQL >= 8.0 or PostgreSQL >= 14
-- Redis
-
-### Installation
+Deploy the entire stack (Frontend + Backend + MySQL + Redis + Gotenberg Office Preview) in 3 commands:
 
 ```bash
-# Clone the repository
-git clone https://gitee.com/dromara/free-fs.git
-
-# Enter project directory
-cd free-fs
-
-# Build the project
-mvn clean install -DskipTests
+git clone https://github.com/dromara/free-fs.git
+cd free-fs/docker
+cp .env.example .env
+# Edit .env to set strong passwords and JWT secret
+docker compose up -d --build
 ```
 
-### Configuration
+Once healthy, open:
+- **Web Console**: `http://localhost:8088`
+- **WebDAV Endpoint**: `http://localhost:8088/dav/<workspace-slug>/`
+- **Default Account**: `admin` / `admin` *(please change immediately after first login)*
 
-1. **Initialize Database**
+> For custom Chinese fonts in Office preview, production reverse proxy, and environment variables, see [docker/README.md](./docker/README.md).
 
+### Option 2: Local Development
+
+**Prerequisites**: JDK 21+, Maven 3.8+, Node.js 20.19+ (or 22.12+), pnpm 9+, MySQL 8.0+ (or PostgreSQL 14+), Redis.
+
+1. **Initialize the database**:
    ```bash
    # MySQL
    mysql -u root -p < _sql/mysql/free-fs.sql
-   ```
 
-   ```bash
-   # PostgreSQL
+   # Or PostgreSQL
    psql -U postgres -c "CREATE DATABASE free-fs;"
    psql -U postgres -d free-fs -f _sql/postgresql/free-fs_pg.sql
    ```
 
-2. **Modify Configuration**
+2. **Configure backend**: Update MySQL & Redis credentials in `fs-admin/src/main/resources/application-dev.yml`.
 
-   Update database and Redis configuration in `fs-admin/src/main/resources/application-dev.yml`
+3. **Start backend & frontend**:
+   ```bash
+   # Backend (http://localhost:8080, Swagger: http://localhost:8080/swagger-ui.html)
+   mvn clean install -DskipTests
+   cd fs-admin && mvn spring-boot:run
 
-### Run
-
-```bash
-# Start the application
-cd fs-admin
-mvn spring-boot:run
-
-# Or run FreeFsApplication in your IDE
-```
-
-Access:
-
-- Service: http://localhost:8080
-- API Documentation: http://localhost:8080/swagger-ui.html
-
-### Default Account
-
-| Username | Password |
-|----------|----------|
-| admin    | admin    |
+   # Frontend (http://localhost:5173)
+   cd fs-web
+   pnpm install
+   pnpm dev
+   ```
 
 ---
 
-## Screenshots
+## WebDAV Usage
 
-| Feature | Screenshot 1 | Screenshot 2 | Screenshot 3 |
-|---------|-------------|-------------|-------------|
-| Login | <img alt="login.png" width="600" src=".images/login.png"/> | <img alt="register.png" width="600" src=".images/register.png"/> | <img alt="forget_password.png" width="600" src=".images/forget_password.png"/> |
-| Dashboard | <img alt="dashboard.png" width="600" src=".images/dashboard.png"/> | | |
-| My Files | <img alt="grid_file.png" width="600" src=".images/grid_file.png"/> | <img alt="file.png" width="600" src=".images/file.png"/> | |
-| Recycle Bin | <img alt="recycle.png" width="600" src=".images/recycle.png"/> | <img alt="recycle_clear.png" width="600" src=".images/recycle_clear.png"/> | |
-| File Sharing | <img alt="share.png" width="600" src=".images/share.png"/> | <img alt="share_create.png" width="600" src=".images/share_create.png"/> | <img alt="share_list.png" width="600" src=".images/share_list.png"/> |
-| Move Files | <img alt="move.png" width="600" src=".images/move.png"/> | | |
-| Transfer | <img alt="transmission.png" width="600" src=".images/transmission.png"/> | | |
-| Storage Platform | <img alt="storage.png" width="600" src=".images/storage.png"/> | <img alt="add_storage.png" width="600" src=".images/add_storage.png"/> | <img alt="enable_storage.png" width="600" src=".images/enable_storage.png"/> |
-| Profile | <img alt="profile.png" width="600" src=".images/profile.png"/> | <img alt="profile_auth.png" width="600" src=".images/profile_auth.png"/> | |
+Mount any workspace directly in **macOS Finder**, **RaiDrive**, **Cyberduck**, **WinSCP**, or **rclone**:
+
+- **URL**: `http://<host>:<port>/dav/<workspace-slug>/` *(e.g. `http://localhost:8088/dav/default-workspace/`)*
+- **Auth**: HTTP Basic using your Free FS **username (or email)** and **password**
+
+Quick verification via `curl`:
+```bash
+curl -u "admin:admin" -X PROPFIND -H "Depth: 1" http://localhost:8080/dav/default-workspace/
+```
+
+---
+
+## Supported Preview Formats
+
+| Category | Formats |
+| --- | --- |
+| **Images** | `jpg`, `jpeg`, `png`, `gif`, `bmp`, `webp`, `svg`, `tif`, `tiff` |
+| **Documents** | `pdf`, `doc`, `docx`, `xls`, `xlsx`, `csv`, `ppt`, `pptx` |
+| **Code & Text** | `md`, `txt`, `json`, `yaml`, `xml`, `sql`, `java`, `ts`, `tsx`, `js`, `py`, `go`, `rs`, `c`, `cpp`, `sh`, `ps1`, and 100+ languages |
+| **Media** | `mp4`, `webm`, `mkv`, `mov`, `avi`, `flv`, `mp3`, `wav`, `flac`, `aac`, `ogg`, `m4a` |
+| **Archives & Diagrams** | `zip`, `rar`, `7z`, `tar` (browse tree & preview files inside), `drawio` |
 
 ---
 
 ## Project Structure
 
-```
+```text
 free-fs/
-├── fs-admin/                    # Web admin module
-├── fs-dependencies/             # Dependency management (BOM)
-├── fs-framework/                # Framework layer
-│   ├── fs-common-core/          # Common core module
-│   ├── fs-notify/               # Notification module (email)
-│   ├── fs-orm/                  # ORM configuration
-│   ├── fs-preview/              # Preview wrapper
-│   ├── fs-redis/                # Redis configuration
-│   ├── fs-security/             # Security & authentication
-│   ├── fs-swagger/              # API documentation
-│   ├── fs-sse/                  # SSE support
-│   └── fs-storage-plugin/       # Storage plugin framework
-│       ├── storage-plugin-boot/        # Plugin core management
-│       ├── storage-plugin-core/        # Plugin core interface
-│       ├── storage-plugin-local/       # Local storage plugin
-│       ├── storage-plugin-aliyunoss/   # Aliyun OSS plugin
-│       ├── storage-plugin-kodo/        # Qiniu Kodo plugin
-│       ├── storage-plugin-obs/         # Tencent Cloud OBS plugin
-│       ├── storage-plugin-minio/       # MinIO plugin
-│       └── storage-plugin-rustfs/      # RustFS plugin
-└── fs-modules/                  # Business modules
-    ├── fs-file/                 # File management
-    ├── fs-storage/              # Storage platform management
-    ├── fs-system/               # System management (user, workspace, role, permission)
-    ├── fs-log/                  # Logging module
-    └── fs-plan/                 # Scheduled tasks
+├── fs-web/                         # React 19 + Vite 8 + Tailwind CSS 4 frontend
+├── fs-admin/                       # Spring Boot application entry & configs
+├── fs-dependencies/                # Maven BOM dependency management
+├── fs-framework/                   # Core infrastructure modules
+│   ├── fs-common-core/             # Shared utilities & base models
+│   ├── fs-notify/                  # Email notification templates
+│   ├── fs-orm/                     # MyBatis-Flex configuration
+│   ├── fs-preview/                 # Preview engine (Gotenberg + LibreOffice)
+│   ├── fs-redis/                   # Redis & distributed locks
+│   ├── fs-security/                # Sa-Token auth & RBAC
+│   ├── fs-sse/                     # Server-Sent Events real-time push
+│   ├── fs-swagger/                 # OpenAPI / Swagger UI
+│   └── fs-storage-plugin/          # Pluggable SPI storage adapters
+│       ├── storage-plugin-core/
+│       ├── storage-plugin-boot/
+│       ├── storage-plugin-local/
+│       ├── storage-plugin-minio/
+│       ├── storage-plugin-aliyunoss/
+│       ├── storage-plugin-kodo/
+│       ├── storage-plugin-obs/
+│       └── storage-plugin-rustfs/
+├── fs-modules/                     # Business domain modules
+│   ├── fs-file/                    # Files, transfers, shares, collections
+│   ├── fs-webdav/                  # RFC 4918 WebDAV servlet & Basic auth
+│   ├── fs-storage/                 # Storage platform configuration
+│   ├── fs-system/                  # Users, workspaces, roles, permissions
+│   ├── fs-log/                     # Operation & login audit logs
+│   └── fs-plan/                    # Scheduled maintenance jobs
+├── docker/                         # One-click Docker Compose & Dockerfile
+└── _sql/                           # MySQL & PostgreSQL schema scripts
 ```
 
 ---
 
 ## Contributing
 
-We welcome all contributions, whether it's new features, bug fixes, or documentation improvements!
+Contributions, issues, and feature requests are welcome!
 
-### How to Contribute
-
-1. Fork this repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-### Code Standards
-
-- Follow Alibaba Java Coding Guidelines
-- Use Lombok to simplify code
-- Write clear comments
-- Follow [Conventional Commits](https://www.conventionalcommits.org/)
-
-### Commit Convention
-
-```
-feat: New feature
-fix: Bug fix
-docs: Documentation update
-style: Code formatting
-refactor: Code refactoring
-perf: Performance optimization
-test: Testing related
-chore: Build/toolchain update
-```
-
----
-
-## Issue Tracker
-
-If you find a bug or have a feature suggestion, please report it via:
-
-- [Gitee Issues](https://gitee.com/dromara/free-fs/issues)
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feat/your-feature`)
+3. Commit your changes following [Conventional Commits](https://www.conventionalcommits.org/)
+4. Push to your branch and open a Pull Request
 
 ---
 
 ## License
 
-This project is licensed under the [Apache License 2.0](LICENSE).
+Licensed under the [Apache License 2.0](./LICENSE).
 
 ---
 
-## Acknowledgments
+## Community & Support
 
-- [Spring Boot](https://spring.io/projects/spring-boot) - Thanks to the Spring team
-- [MyBatis Flex](https://mybatis-flex.com/) - Thanks to the MyBatis Flex team
-- [Sa-Token](https://sa-token.cc/) - Thanks to the Sa-Token team
-- All contributors and users
+- **GitHub**: [dromara/free-fs](https://github.com/dromara/free-fs) · **Gitee**: [dromara/free-fs](https://gitee.com/dromara/free-fs)
+- **Author**: [@xddcode](https://github.com/xddcode) · **Email**: `xddcodec@gmail.com`
 
----
-
-## Links
-
-- enjoy-iot Open source IoT platform, complete IoT solution - **[https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)**
-
----
-
-## Contact
-
-- GitHub: [@Freedom](https://github.com/xddcode)
-- Gitee: [@Freedom](https://gitee.com/xddcode)
-- Email: xddcodec@gmail.com
-- WeChat:
-
-  **Please indicate your purpose when adding WeChat**
-
-<img alt="wx.png" height="300" src=".images/wx.png" width="250"/>
-
-- WeChat Group:
-
-<img alt="wx.png" height="300" src=".images/wx_group.png" width="250"/>
-
-- WeChat Official Account:
-
-<img alt="wp.png" src=".images/mp.png"/>
-
----
-
-## ❤ Donate
-
-If you think the free-fs project can help you, or bring you convenience and inspiration, or you agree with this project, you can sponsor my efforts!
-
-Please give a ⭐️ to support!
-
-<img alt="pay.png" height="300" src=".images/pay.png" width="250"/>
+| WeChat *(note your purpose)* | WeChat Group | Official Account | Sponsor |
+| :---: | :---: | :---: | :---: |
+| <img src="./.images/wx.png" width="160" alt="WeChat" /> | <img src="./.images/wx_group.png" width="160" alt="WeChat Group" /> | <img src="./.images/mp.png" width="160" alt="Official Account" /> | <img src="./.images/pay.png" width="160" alt="Sponsor" /> |
 
 <div align="center">
 
-Made with ❤️ by [@xddcode](https://gitee.com/xddcode)
+If Free FS helps your team, consider giving it a ⭐️!
 
 </div>

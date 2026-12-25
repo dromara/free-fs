@@ -3,18 +3,26 @@
     "userPlaceholder": "User",
     "groups": {
       "main": "Main",
-      "common": "Common"
+      "common": "Common",
+      "files": "Files",
+      "storage": "Storage",
+      "collaboration": "Collaboration",
+      "workspace": "Workspace"
     },
     "nav": {
-      "home": "Home",
+      "home": "Overview",
       "allFiles": "All files",
-      "transfer": "Transfer",
+      "transfer": "Transfers",
       "storage": "Storage",
       "favorites": "Favorites",
       "recents": "Recent",
       "shares": "Shares",
-      "collections": "File collection",
-      "recycle": "Trash"
+      "collections": "Collections",
+      "recycle": "Trash",
+      "members": "Members",
+      "roles": "Roles",
+      "workspaceSettings": "Workspace settings",
+      "logs": "Activity log"
     },
     "settings": "Settings"
   },
@@ -38,6 +46,11 @@
     "allFiles": "All files",
     "transfer": "Transfer",
     "storage": "Storage",
+    "members": "Members",
+    "roles": "Roles",
+    "workspaceSettings": "Workspace settings",
+    "logs": "Activity log",
+    "account": "Account settings",
     "settings": "Settings",
     "appearance": "Appearance",
     "transferSettings": "Transfer settings"

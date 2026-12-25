@@ -1,51 +1,38 @@
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@/contexts/auth-context'
 import { usePermission } from '@/hooks/use-permission'
-import { Settings } from 'kubai-icons-react/duotone'
-import { useSettingsModal } from '@/contexts/settings-modal-context'
+import { Logo } from '@/components/logo'
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
   SidebarSeparator,
-  useSidebar,
 } from '@/components/ui/sidebar'
-import { WorkspaceSwitcher } from './workspace-switcher'
 import { sidebarData } from './data/sidebar-data'
 import { NavGroup } from './nav-group'
 import { NavUser } from './nav-user'
 
-function SettingsButton() {
-  const { t } = useTranslation('layout')
-  const { state } = useSidebar()
-  const { openSettings } = useSettingsModal()
+function BrandHeader() {
+  const { slug } = useParams<{ slug: string }>()
+  const homeUrl = slug ? `/w/${slug}/` : '/'
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          type='button'
-          tooltip={state === 'collapsed' ? t('sidebar.settings') : undefined}
-          className='group-data-[collapsible=icon]:h-16! group-data-[collapsible=icon]:w-16! group-data-[collapsible=icon]:flex-col! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:gap-1! group-data-[collapsible=icon]:p-2!'
-          onClick={() => openSettings('profile')}
-        >
-          <Settings
-            size={16}
-            trigger='parent'
-            className='shrink-0 text-sidebar-foreground/80 group-hover/menu-button:text-foreground'
-          />
-          <span className='sidebar-nav-label group-data-[collapsible=icon]:text-[11px]'>
-            {t('sidebar.settings')}
-          </span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <Link
+      to={homeUrl}
+      className='flex h-10 items-center gap-2.5 rounded-[9px] px-2 transition-opacity hover:opacity-85 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0'
+    >
+      <Logo className='size-[26px] shrink-0 text-brand' />
+      <span className='truncate text-[15.5px] font-semibold tracking-[-0.02em] text-foreground group-data-[collapsible=icon]:hidden'>
+        Free FS
+      </span>
+      <span className='ml-auto rounded-[5px] bg-muted px-1.5 py-0.5 font-mono text-[10.5px] leading-none text-muted-foreground/85 group-data-[collapsible=icon]:hidden'>
+        3.0
+      </span>
+    </Link>
   )
 }
 
@@ -74,12 +61,12 @@ export function AppSidebar() {
 
   return (
     <Sidebar variant='sidebar' collapsible='icon'>
-      <SidebarHeader>
-        <WorkspaceSwitcher />
+      <SidebarHeader className='h-14 justify-center py-0'>
+        <BrandHeader />
       </SidebarHeader>
       <SidebarContent>
         {navGroups.map((group, index) => (
-          <Fragment key={group.titleKey}>
+          <Fragment key={group.titleKey ?? `group-${index}`}>
             {index > 0 && (
               <SidebarSeparator className='mx-4 hidden group-data-[collapsible=icon]:block' />
             )}
@@ -88,7 +75,6 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <SettingsButton />
         <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail />

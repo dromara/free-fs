@@ -289,6 +289,24 @@ public class RedisRepository {
     }
 
     /**
+     * 仅当 hash 表中不存在该项时放入数据（原子操作）
+     *
+     * @param key   键
+     * @param item  项
+     * @param value 值
+     * @return true 本次新写入，false 已存在
+     */
+    public boolean hSetIfAbsent(String key, String item, Object value) {
+        try {
+            Boolean result = redisTemplate.opsForHash().putIfAbsent(key, item, value);
+            return Boolean.TRUE.equals(result);
+        } catch (Exception e) {
+            log.error("Hash putIfAbsent 失败: key={}, item={}", key, item, e);
+            return false;
+        }
+    }
+
+    /**
      * 向一张hash表中放入数据,如果不存在将创建
      *
      * @param key   键

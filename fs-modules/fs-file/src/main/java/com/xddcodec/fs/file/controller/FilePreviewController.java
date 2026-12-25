@@ -55,11 +55,12 @@ public class FilePreviewController {
      * 文件预览入口
      */
     @GetMapping("/preview/{fileId}")
-    public String preview(@PathVariable String fileId, Model model) {
+    public String preview(@PathVariable String fileId, HttpServletRequest request, Model model) {
         log.info("收到预览请求: fileId={}", fileId);
 
         try {
-            return previewService.preview(fileId, model);
+            String previewToken = request.getParameter("previewToken");
+            return previewService.preview(fileId, previewToken, model);
         } catch (Exception e) {
             log.error("预览过程发生未捕获异常: fileId={}", fileId, e);
             model.addAttribute("errorMessage", I18nUtils.getMessage("preview.system.error"));

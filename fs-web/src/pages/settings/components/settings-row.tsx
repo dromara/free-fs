@@ -26,11 +26,11 @@ export function SettingsBlock({
   className,
 }: SettingsBlockProps) {
   return (
-    <div className={cn('space-y-4 py-5', className)}>
-      <div className='space-y-1'>
-        <p className='text-base leading-snug'>{label}</p>
+    <div className={cn('space-y-3 py-4', className)}>
+      <div className='space-y-0.5'>
+        <p className='text-sm font-medium leading-snug text-foreground'>{label}</p>
         {description ? (
-          <p className='text-sm leading-relaxed text-muted-foreground'>
+          <p className='text-xs leading-relaxed text-muted-foreground'>
             {description}
           </p>
         ) : null}
@@ -53,15 +53,15 @@ export function SettingsRow({
   return (
     <div
       className={cn(
-        'flex flex-col gap-4 py-5 sm:flex-row sm:justify-between sm:gap-8',
+        'flex flex-col gap-3 py-4 sm:flex-row sm:justify-between sm:gap-8',
         align === 'center' ? 'sm:items-center' : 'sm:items-start',
         className
       )}
     >
-      <div className='min-w-0 max-w-xl flex-1 space-y-1'>
-        <p className='text-base leading-snug'>{label}</p>
+      <div className='min-w-0 max-w-xl flex-1 space-y-0.5'>
+        <p className='text-sm font-medium leading-snug text-foreground'>{label}</p>
         {description ? (
-          <p className='text-sm text-muted-foreground leading-relaxed'>
+          <p className='text-xs text-muted-foreground leading-relaxed'>
             {description}
           </p>
         ) : null}

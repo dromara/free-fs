@@ -6,19 +6,19 @@ import com.xddcodec.fs.storage.plugin.core.config.StorageConfig;
 import com.xddcodec.fs.storage.plugin.core.s3.AbstractS3CompatibleStorageService;
 
 /**
- * RustFS 存储插件实现
- * 基于S3兼容协议的对象存储服务
+ * MinIO 存储插件实现
+ * 基于 S3 兼容协议的高性能对象存储服务
  *
  * @Author: xddcode
  * @Date: 2026/01/12 22:06
  */
 @StoragePlugin(
-        identifier = "Minio",
-        name = "Minio对象存储",
-        description = "RustFS 是一个基于 Rust 构建的高性能分布式对象存储系统。Rust 是全球最受开发者喜爱的编程语言之一，RustFS 完美结合了 MinIO 的简洁性与 Rust 的内存安全及高性能优势。它提供完整的 S3 兼容性，完全开源，并专为数据湖、人工智能（AI）和大数据负载进行了优化。",
-        icon = "icon-bendicunchu1",
-        link = "https://github.com/rustfs/rustfs",
-        schemaResource = "classpath:schema/rustfs-schema.json"
+        identifier = "MinIO",
+        name = "MinIO对象存储",
+        description = "MinIO 是一款高性能、与 Amazon S3 API 兼容的开源分布式对象存储系统，支持私有化部署，适用于企业文件存储、数据湖及云原生应用。",
+        icon = "icon-minio",
+        link = "https://min.io/docs/minio/linux/index.html",
+        schemaResource = "classpath:schema/minio-schema.json"
 )
 public class MinioStorageServiceImpl extends AbstractS3CompatibleStorageService<MinioConfig> {
 

@@ -158,7 +158,7 @@ export default function CodeRenderer({
             >
               {copied ? (
                 <>
-                  <Check className='h-3.5 w-3.5 text-emerald-500' />
+                  <Check className='h-3.5 w-3.5 text-success' />
                   已复制
                 </>
               ) : (
@@ -172,7 +172,7 @@ export default function CodeRenderer({
         </div>
 
         <div
-          className={`min-h-0 flex-1 overflow-auto p-4 font-mono text-[13px] leading-6 ${
+          className={`min-h-0 flex-1 overflow-auto p-4 font-mono text-compact leading-6 ${
             wordWrap ? '[&_pre]:whitespace-pre-wrap [&_pre]:break-words' : ''
           }`}
         >

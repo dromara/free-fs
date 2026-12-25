@@ -107,7 +107,8 @@ public class KodoStorageServiceImpl extends AbstractStorageOperationService {
 
     @Override
     public InputStream downloadFile(String objectKey) {
-        return null;
+        ensureNotPrototype();
+        throw new StorageOperationException("七牛云Kodo暂不支持文件流下载");
     }
 
     @Override
@@ -153,50 +154,43 @@ public class KodoStorageServiceImpl extends AbstractStorageOperationService {
 
     @Override
     public InputStream getFileStream(String objectKey) {
-        return null;
+        ensureNotPrototype();
+        throw new StorageOperationException("七牛云Kodo暂不支持获取文件流");
     }
 
     @Override
     public boolean isFileExist(String objectKey) {
-
-        return false;
+        ensureNotPrototype();
+        throw new StorageOperationException("七牛云Kodo暂不支持检查文件存在状态");
     }
 
     @Override
     public String initiateMultipartUpload(String objectKey, String mimeType) {
-//        try {
-//            Configuration configuration = Configuration.create();
-//            Client client = new Client(configuration);
-//            ApiUploadV2InitUpload initUploadApi = new ApiUploadV2InitUpload(client);
-//            ApiUploadV2InitUpload.Request initUploadRequest = new ApiUploadV2InitUpload.Request(urlPrefix, token)
-//                    .setKey(key);
-//            ApiUploadV2InitUpload.Response initUploadResponse = initUploadApi.request(initUploadRequest);
-//            uploadId = initUploadResponse.getUploadId();
-//            System.out.println("init upload:" + initUploadResponse.getResponse());
-//            System.out.println("init upload id::" + initUploadResponse.getUploadId());
-//        } catch (QiniuException e) {
-//            e.printStackTrace();
-//        }
-        return "";
+        ensureNotPrototype();
+        throw new StorageOperationException("七牛云Kodo暂不支持分片上传");
     }
 
     @Override
     public String uploadPart(String objectKey, String uploadId, int partNumber, long partSize, InputStream partInputStream) {
-        return "";
+        ensureNotPrototype();
+        throw new StorageOperationException("七牛云Kodo暂不支持分片上传");
     }
 
     @Override
     public Set<Integer> listParts(String objectKey, String uploadId) {
-        return Set.of();
+        ensureNotPrototype();
+        throw new StorageOperationException("七牛云Kodo暂不支持列举分片");
     }
 
     @Override
     public void completeMultipartUpload(String objectKey, String uploadId, List<Map<String, Object>> partETags) {
-
+        ensureNotPrototype();
+        throw new StorageOperationException("七牛云Kodo暂不支持分片合并");
     }
 
     @Override
     public void abortMultipartUpload(String objectKey, String uploadId) {
-
+        ensureNotPrototype();
+        throw new StorageOperationException("七牛云Kodo暂不支持取消分片上传");
     }
 }

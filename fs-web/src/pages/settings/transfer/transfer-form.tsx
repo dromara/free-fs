@@ -2,13 +2,10 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
-import { InfoCircledIcon } from '@radix-ui/react-icons'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useUserStore } from '@/store/user'
 import { toast } from 'sonner'
 import { userApi } from '@/api/user'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Form,
   FormControl,
@@ -25,51 +22,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
-import { SettingsRow, SettingsBlock } from '../components/settings-row'
-
-// 路径格式校验
-const validatePath = (value: string) => {
-  if (!value || !value.trim()) {
-    return false
-  }
-
-  const path = value.trim()
-
-  const windowsAbsolutePathRegex =
-    /^[a-zA-Z]:\\([\w\s\u4e00-\u9fa5\-().]+\\)*[\w\s\u4e00-\u9fa5\-().]*$/
-  const windowsNetworkPathRegex =
-    /^\\\\[\w\-.]+(\[\w\s\u4e00-\u9fa5\-().]+)+(\[\w\s\u4e00-\u9fa5\-().]+)*$/
-
-  const unixPathRegex = /^\/[\w\s\u4e00-\u9fa5\-./]*$/
-
-  const isWindowsPath =
-    windowsAbsolutePathRegex.test(path) || windowsNetworkPathRegex.test(path)
-  const isUnixPath = unixPathRegex.test(path)
-
-  if (!isWindowsPath && !isUnixPath) {
-    return false
-  }
-
-  if (isWindowsPath) {
-    const illegalChars = /[<>"|?*]/
-    const pathWithoutDrive = path.substring(path.indexOf(':') + 1)
-    if (illegalChars.test(pathWithoutDrive)) {
-      return false
-    }
-  }
-
-  return true
-}
+import { SettingsRow } from '../components/settings-row'
 
 type TransferFormValues = {
-  downloadLocation: string
-  isDefaultDownloadLocation: boolean
   enableDownloadSpeedLimit: boolean
   downloadSpeedLimit?: number
   concurrentUploadQuantity: number
@@ -82,31 +37,30 @@ export function TransferForm() {
   const transferFormSchema = useMemo(
     () =>
       z.object({
-        downloadLocation: z
-          .string()
-          .min(1, t('transfer.validation.downloadRequired'))
-          .refine(validatePath, t('transfer.validation.pathInvalid')),
-        isDefaultDownloadLocation: z.boolean(),
         enableDownloadSpeedLimit: z.boolean(),
         downloadSpeedLimit: z.number().min(1).max(200).optional(),
         concurrentUploadQuantity: z.number().min(1).max(3),
         concurrentDownloadQuantity: z.number().min(1).max(3),
         chunkSize: z.number(),
       }),
-    [t]
+    []
   )
 
   const [loading, setLoading] = useState(false)
-  /** 服务端数据已 reset 进表单后才允许自动保存（避免依赖会延迟更新的 formState.isValid） */
   const settingsReadyRef = useRef(false)
+  const legacyPathRef = useRef<{
+    downloadLocation: string
+    isDefaultDownloadLocation: number
+  }>({
+    downloadLocation: '/Downloads',
+    isDefaultDownloadLocation: 1,
+  })
   const { loadTransferSetting } = useUserStore()
-  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const form = useForm<TransferFormValues>({
     resolver: zodResolver(transferFormSchema),
     defaultValues: {
-      downloadLocation: '',
-      isDefaultDownloadLocation: false,
       enableDownloadSpeedLimit: false,
       downloadSpeedLimit: 5,
       concurrentUploadQuantity: 3,
@@ -118,7 +72,7 @@ export function TransferForm() {
   const enableSpeedLimit = form.watch('enableDownloadSpeedLimit')
 
   useEffect(() => {
-    loadSettings()
+    void loadSettings()
   }, [])
 
   async function loadSettings() {
@@ -126,16 +80,21 @@ export function TransferForm() {
     settingsReadyRef.current = false
     try {
       const settings = await userApi.getTransferSetting()
+      legacyPathRef.current = {
+        downloadLocation: settings.downloadLocation?.trim() || '/Downloads',
+        isDefaultDownloadLocation: settings.isDefaultDownloadLocation ?? 1,
+      }
 
       form.reset({
-        downloadLocation: settings.downloadLocation || '',
-        isDefaultDownloadLocation: settings.isDefaultDownloadLocation === 1,
         enableDownloadSpeedLimit: settings.downloadSpeedLimit > 0,
         downloadSpeedLimit:
           settings.downloadSpeedLimit > 0 ? settings.downloadSpeedLimit : 5,
         concurrentUploadQuantity: settings.concurrentUploadQuantity || 3,
         concurrentDownloadQuantity: settings.concurrentDownloadQuantity || 3,
-        chunkSize: settings.chunkSize || 5 * 1024 * 1024,
+        chunkSize: Math.max(
+          settings.chunkSize || 5 * 1024 * 1024,
+          5 * 1024 * 1024
+        ),
       })
       settingsReadyRef.current = true
     } catch {
@@ -158,8 +117,9 @@ export function TransferForm() {
     setLoading(true)
     try {
       await userApi.updateTransferSetting({
-        downloadLocation: data.downloadLocation,
-        isDefaultDownloadLocation: data.isDefaultDownloadLocation ? 1 : 0,
+        downloadLocation: legacyPathRef.current.downloadLocation,
+        isDefaultDownloadLocation:
+          legacyPathRef.current.isDefaultDownloadLocation,
         downloadSpeedLimit: data.enableDownloadSpeedLimit
           ? data.downloadSpeedLimit || 5
           : -1,
@@ -169,21 +129,11 @@ export function TransferForm() {
       })
       toast.success(t('transfer.saved'))
       await loadTransferSetting()
-    } catch (error) {
+    } catch {
       toast.error(t('transfer.saveFailed'))
     } finally {
       setLoading(false)
     }
-  }
-
-  const handleFieldChange = () => {
-    if (saveTimeoutRef.current) {
-      clearTimeout(saveTimeoutRef.current)
-    }
-
-    saveTimeoutRef.current = setTimeout(() => {
-      void saveAfterValidation()
-    }, 800)
   }
 
   const handleImmediateChange = (callback: () => void) => {
@@ -191,7 +141,7 @@ export function TransferForm() {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current)
     }
-    setTimeout(() => {
+    saveTimeoutRef.current = setTimeout(() => {
       void saveAfterValidation()
     }, 100)
   }
@@ -207,7 +157,7 @@ export function TransferForm() {
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current)
       }
-      setTimeout(() => {
+      saveTimeoutRef.current = setTimeout(() => {
         void saveAfterValidation()
       }, 100)
     }
@@ -219,89 +169,12 @@ export function TransferForm() {
         clearTimeout(saveTimeoutRef.current)
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (
     <Form {...form}>
       <div>
         <div className='divide-y divide-border'>
-          <div className='py-5'>
-            <FormField
-              control={form.control}
-              name='downloadLocation'
-              render={({ field }) => (
-                <FormItem className='space-y-0'>
-                  <SettingsBlock
-                    className='py-0'
-                    label={t('transfer.downloadLocation')}
-                    description={t('transfer.downloadLocationDesc')}
-                  >
-                    <div className='flex w-full min-w-0 items-center gap-2'>
-                      <FormControl>
-                        <Input
-                          placeholder={t('transfer.downloadLocationPlaceholder')}
-                          className='min-w-0 flex-1 font-mono text-sm'
-                          {...field}
-                          onChange={(e) => {
-                            field.onChange(e)
-                            handleFieldChange()
-                          }}
-                          disabled={loading}
-                        />
-                      </FormControl>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              type='button'
-                              variant='outline'
-                              size='icon'
-                              className='shrink-0'
-                            >
-                              <InfoCircledIcon className='h-4 w-4' />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent side='left' className='max-w-xs'>
-                            <p>{t('transfer.pathHintTitle')}</p>
-                            <p>{t('transfer.pathHintWin')}</p>
-                            <p>{t('transfer.pathHintUnix')}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    </div>
-                  </SettingsBlock>
-                  <FormMessage className='pt-1' />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='isDefaultDownloadLocation'
-              render={({ field }) => (
-                <FormItem className='space-y-0'>
-                  <SettingsRow
-                    className='py-0 pt-6'
-                    label={t('transfer.defaultPath')}
-                    description={t('transfer.defaultPathDesc')}
-                  >
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={(checked) => {
-                          handleImmediateChange(() => field.onChange(checked))
-                        }}
-                        className='size-5 sm:mt-0.5'
-                        disabled={loading}
-                      />
-                    </FormControl>
-                  </SettingsRow>
-                </FormItem>
-              )}
-            />
-          </div>
-
           <div className='py-5'>
             <FormField
               control={form.control}
@@ -324,11 +197,15 @@ export function TransferForm() {
                       >
                         <label className='flex cursor-pointer items-center gap-2'>
                           <RadioGroupItem value='false' id='speed-off' />
-                          <span className='text-sm'>{t('transfer.unlimited')}</span>
+                          <span className='text-sm'>
+                            {t('transfer.unlimited')}
+                          </span>
                         </label>
                         <label className='flex cursor-pointer items-center gap-2'>
                           <RadioGroupItem value='true' id='speed-on' />
-                          <span className='text-sm'>{t('transfer.capped')}</span>
+                          <span className='text-sm'>
+                            {t('transfer.capped')}
+                          </span>
                         </label>
                       </RadioGroup>
                     </FormControl>
@@ -474,10 +351,12 @@ export function TransferForm() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value={String(2 * 1024 * 1024)}>2 MB</SelectItem>
                       <SelectItem value={String(5 * 1024 * 1024)}>5 MB</SelectItem>
                       <SelectItem value={String(10 * 1024 * 1024)}>
                         10 MB
+                      </SelectItem>
+                      <SelectItem value={String(20 * 1024 * 1024)}>
+                        20 MB
                       </SelectItem>
                     </SelectContent>
                   </Select>

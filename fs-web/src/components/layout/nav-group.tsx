@@ -47,13 +47,12 @@ function NavItemIcon({
 }) {
   return (
     <Icon
-      size={16}
-      trigger='parent'
+      strokeWidth={active ? 1.9 : 1.75}
       className={cn(
-        'shrink-0 transition-colors',
+        'size-[15.5px] shrink-0 transition-colors',
         active
-          ? 'text-[var(--brand-solid)]'
-          : 'text-sidebar-foreground/80 group-hover/menu-button:text-foreground',
+          ? 'text-brand'
+          : 'text-muted-foreground group-hover/menu-button:text-foreground',
         className
       )}
     />
@@ -85,7 +84,7 @@ export function NavGroup({ titleKey, items }: NavGroupProps) {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>{t(titleKey)}</SidebarGroupLabel>
+      {titleKey && <SidebarGroupLabel>{t(titleKey)}</SidebarGroupLabel>}
       <SidebarMenu>
         {items.map((item) => {
           const key = `${item.titleKey}-${item.url}`
@@ -141,6 +140,7 @@ function SidebarMenuLink({
   const { setOpenMobile } = useSidebar()
   const active = checkIsActive(href, item)
   const label = t(item.titleKey)
+
   return (
     <SidebarMenuItem>
       <SidebarMenuButton

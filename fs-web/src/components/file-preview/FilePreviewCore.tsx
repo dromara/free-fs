@@ -153,7 +153,7 @@ export function FilePreviewCore({
       return (
         <div className='text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center'>
           <FileWarning className='text-destructive h-10 w-10' />
-          <p className='text-foreground text-base font-medium'>预览失败</p>
+          <p className='text-foreground text-base font-semibold'>预览失败</p>
           <p className='max-w-md text-xs'>{error || '未知错误'}</p>
         </div>
       )
@@ -164,7 +164,7 @@ export function FilePreviewCore({
         <div className='text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-4 p-6 text-center'>
           <FileWarning className='text-muted-foreground h-12 w-12' />
           <div className='space-y-1'>
-            <p className='text-foreground text-base font-medium'>
+            <p className='text-foreground text-base font-semibold'>
               {activeMeta.message || '暂不支持在线预览此格式'}
             </p>
             <p className='text-xs'>
@@ -241,7 +241,7 @@ export function FilePreviewCore({
     return (
       <div className='text-muted-foreground flex h-full w-full flex-col items-center justify-center gap-4 p-6 text-center'>
         <FileWarning className='h-12 w-12' />
-        <p className='text-foreground text-base font-medium'>
+        <p className='text-foreground text-base font-semibold'>
           暂不支持在线预览此格式（.{extension || 'unknown'}）
         </p>
         <Button onClick={handleDownload} className='gap-2'>
@@ -291,7 +291,7 @@ export function FilePreviewCore({
             {displayName}
           </span>
           {displayExt && (
-            <span className='bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-[11px] uppercase'>
+            <span className='bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-xs uppercase'>
               {displayExt}
             </span>
           )}
@@ -333,13 +333,14 @@ export function FilePreviewCore({
           )}
           {onClose && (
             <Button
-              variant='ghost'
+              variant='secondary'
               size='icon'
-              className='h-8 w-8'
+              className='size-8 rounded-lg text-muted-foreground hover:text-foreground'
               onClick={onClose}
-              title='关闭 (Esc)'
+              title='关闭预览 (Esc)'
+              aria-label='关闭预览'
             >
-              <X className='h-4 w-4' />
+              <X className='size-4' />
             </Button>
           )}
         </div>

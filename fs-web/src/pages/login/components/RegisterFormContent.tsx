@@ -81,8 +81,8 @@ export default function RegisterFormContent({ onSwitchForm, inviteToken }: Props
 
   return (
     <form onSubmit={handleSubmit} className='space-y-6'>
-      <div className='space-y-2 text-center'>
-        <h3 className='text-2xl font-bold tracking-tight'>{t('createAccount')}</h3>
+      <div className='space-y-1.5 text-left'>
+        <h1 className='text-2xl font-semibold tracking-[-0.015em] text-foreground'>{t('createAccount')}</h1>
         <p className='text-sm text-muted-foreground'>
           {hasInvitation ? t('registerSubtitleInvite') : t('registerSubtitle')}
         </p>
@@ -90,12 +90,12 @@ export default function RegisterFormContent({ onSwitchForm, inviteToken }: Props
 
       {/* 邀请注册提示 */}
       {hasInvitation && (
-        <div className='rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800'>
+        <div className='rounded-lg border border-brand/20 bg-brand-soft p-3 text-sm text-brand-text'>
           <div className='flex items-start gap-2'>
             <Info className='mt-0.5 h-4 w-4 shrink-0' />
             <div>
               <p className='font-medium'>{t('invitationRegisterNotice')}</p>
-              <p className='mt-1 text-xs text-blue-600'>
+              <p className='mt-1 text-xs text-brand-text'>
                 {t('autoJoinWorkspace')}
               </p>
             </div>
@@ -114,7 +114,7 @@ export default function RegisterFormContent({ onSwitchForm, inviteToken }: Props
             onChange={(e) =>
               setFormData({ ...formData, username: e.target.value })
             }
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             disabled={loading}
             required
           />
@@ -132,7 +132,7 @@ export default function RegisterFormContent({ onSwitchForm, inviteToken }: Props
             onChange={(e) =>
               setFormData({ ...formData, password: e.target.value })
             }
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             disabled={loading}
             required
             minLength={6}
@@ -151,7 +151,7 @@ export default function RegisterFormContent({ onSwitchForm, inviteToken }: Props
             onChange={(e) =>
               setFormData({ ...formData, confirmPassword: e.target.value })
             }
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             disabled={loading}
             required
             minLength={6}
@@ -168,7 +168,7 @@ export default function RegisterFormContent({ onSwitchForm, inviteToken }: Props
             placeholder={t('placeholderEmail')}
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             disabled={loading || hasInvitation}
             required
           />
@@ -189,13 +189,13 @@ export default function RegisterFormContent({ onSwitchForm, inviteToken }: Props
             onChange={(e) =>
               setFormData({ ...formData, nickname: e.target.value })
             }
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             disabled={loading}
           />
         </div>
       </div>
 
-      <Button type='submit' className='h-11 w-full' disabled={loading}>
+      <Button type='submit' className='h-10 w-full' disabled={loading}>
         {loading ? t('registering') : t('register')}
       </Button>
 

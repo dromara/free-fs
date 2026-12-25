@@ -2,6 +2,8 @@ import type {
   FileTransferTaskVO,
   FolderDownloadTaskVO,
   InitUploadCmd,
+  InitDownloadCmd,
+  InitDownloadResultVO,
   CheckUploadCmd,
   CheckUploadResultVO,
 } from '@/types/transfer'
@@ -82,7 +84,11 @@ export function getUploadedChunks(taskId: string) {
  * 合并分片
  */
 export function mergeChunks(taskId: string) {
-  return request.post<string>(`/apis/transfer/merge/${taskId}`)
+  return request.post<string>(
+    `/apis/transfer/merge/${taskId}`,
+    null,
+    silentUploadRequestConfig
+  )
 }
 
 /**
@@ -117,10 +123,67 @@ export function resumeUpload(taskId: string) {
 }
 
 /**
+ * 重试失败的上传任务
+ */
+export function retryUpload(taskId: string) {
+  return request.post(
+    `/apis/transfer/retry/${taskId}`,
+    null,
+    silentUploadRequestConfig
+  )
+}
+
+/**
  * 清空已完成任务
  */
 export function clearCompletedTasks() {
   return request.delete('/apis/transfer/clears')
+}
+
+/**
+ * 初始化分片下载任务
+ */
+export function initDownload(params: InitDownloadCmd) {
+  return request.post<InitDownloadResultVO>(
+    '/apis/transfer/init-download',
+    params,
+    silentUploadRequestConfig
+  )
+}
+
+/**
+ * 下载单个分片（返回 ArrayBuffer）
+ */
+export function downloadChunk(
+  taskId: string,
+  chunkIndex: number,
+  signal?: AbortSignal,
+  onDownloadProgress?: (loadedBytes: number) => void
+) {
+  return service.get<ArrayBuffer>('/apis/transfer/download/chunk', {
+    params: { taskId, chunkIndex },
+    responseType: 'arraybuffer',
+    timeout: 0,
+    signal,
+    showErrorMessage: false,
+    onDownloadProgress: onDownloadProgress
+      ? (evt: { loaded?: number }) => {
+          if (typeof evt.loaded === 'number') {
+            onDownloadProgress(evt.loaded)
+          }
+        }
+      : undefined,
+  } as any)
+}
+
+/**
+ * 查询已下载的分片索引
+ */
+export function getDownloadedChunks(taskId: string) {
+  return request.get<number[]>(
+    `/apis/transfer/download/chunks/${taskId}`,
+    silentUploadRequestConfig
+  )
 }
 
 /**

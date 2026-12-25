@@ -25,7 +25,7 @@ export function AppTitle() {
             </div>
             {state === 'expanded' && (
               <div className='grid flex-1 text-left text-sm leading-tight'>
-                <span className='truncate text-base font-bold'>Free Fs</span>
+                <span className='truncate text-base font-semibold'>Free Fs</span>
                 <span className='truncate font-mono text-xs text-muted-foreground'>
                   v{APP_VERSION}
                 </span>

@@ -39,6 +39,21 @@ public class FileObjectReferenceService {
      * 回收站记录仍可恢复，因此同样属于有效引用。
      */
     public FileInfo findReusableFile(String contentMd5, Long size, String storageSettingId) {
+        return findReusableFile(contentMd5, size, storageSettingId, null);
+    }
+
+    /**
+     * 在同一工作空间和存储配置中查找可秒传复用的文件。
+     * 秒传阶段（尚未上传真实字节）限制在同一工作空间内，避免跨空间凭已知哈希越权获取他人文件。
+     */
+    public FileInfo findReusableFileInWorkspace(String contentMd5, Long size, String storageSettingId, String workspaceId) {
+        if (StrUtil.isBlank(workspaceId)) {
+            return null;
+        }
+        return findReusableFile(contentMd5, size, storageSettingId, workspaceId);
+    }
+
+    private FileInfo findReusableFile(String contentMd5, Long size, String storageSettingId, String workspaceId) {
         if (StrUtil.isBlank(contentMd5)) {
             return null;
         }
@@ -49,6 +64,9 @@ public class FileObjectReferenceService {
                 .and(FILE_INFO.IS_DIR.eq(false))
                 .and(FILE_INFO.OBJECT_KEY.isNotNull())
                 .orderBy(FILE_INFO.IS_DELETED.asc(), FILE_INFO.UPLOAD_TIME.asc());
+        if (StrUtil.isNotBlank(workspaceId)) {
+            wrapper.and(FILE_INFO.WORKSPACE_ID.eq(workspaceId));
+        }
         applyStorageSettingFilter(wrapper, storageSettingId);
 
         for (FileInfo candidate : fileInfoService.list(wrapper)) {

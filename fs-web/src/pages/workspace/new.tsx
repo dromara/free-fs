@@ -98,7 +98,7 @@ export default function NewWorkspacePage() {
       <div className='w-full max-w-md space-y-6'>
         <div className='flex flex-col items-center gap-3'>
           <Logo className='h-12 w-12 text-primary' />
-          <h1 className='text-2xl font-bold'>{t('new.title')}</h1>
+          <h1 className='text-2xl font-semibold'>{t('new.title')}</h1>
           <p className='text-center text-sm text-muted-foreground'>
             {t('new.subtitle')}
           </p>
@@ -106,7 +106,7 @@ export default function NewWorkspacePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className='flex items-center gap-2 text-lg'>
+            <CardTitle className='flex items-center gap-2 text-base'>
               <Building2 className='h-5 w-5' />
               {t('new.cardTitle')}
             </CardTitle>

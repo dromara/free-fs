@@ -369,30 +369,50 @@ public class LocalStorageOperationService extends AbstractStorageOperationServic
                 }
             }
 
-            // 合并分片文件
+            // 先合并到临时文件，完成后再原子移动到目标路径，避免中途失败留下残缺文件
             String tempDir = getTempDir(uploadId);
-            try (FileOutputStream fos = new FileOutputStream(targetFile);
-                 FileChannel outChannel = fos.getChannel()) {
+            Path tempMergedPath = Paths.get(fullPath + ".merging." + uploadId);
+            try {
+                try (FileOutputStream fos = new FileOutputStream(tempMergedPath.toFile());
+                     FileChannel outChannel = fos.getChannel()) {
 
-                // 按分片号排序
-                partETags.sort((a, b) -> {
-                    int partNumA = (int) a.get("partNumber");
-                    int partNumB = (int) b.get("partNumber");
-                    return Integer.compare(partNumA, partNumB);
-                });
-                // 依次读取并合并分片
-                for (Map<String, Object> partInfo : partETags) {
-                    int partNumber = (int) partInfo.get("partNumber");
-                    String partFilePath = tempDir + partNumber; // 使用分片号作为文件名
-                    File partFile = new File(partFilePath);
-                    if (!partFile.exists()) {
-                        throw new StorageOperationException("分片文件不存在: " + partFilePath);
+                    // 按分片号排序
+                    partETags.sort((a, b) -> {
+                        int partNumA = (int) a.get("partNumber");
+                        int partNumB = (int) b.get("partNumber");
+                        return Integer.compare(partNumA, partNumB);
+                    });
+                    // 依次读取并合并分片
+                    for (Map<String, Object> partInfo : partETags) {
+                        int partNumber = (int) partInfo.get("partNumber");
+                        String partFilePath = tempDir + partNumber; // 使用分片号作为文件名
+                        File partFile = new File(partFilePath);
+                        if (!partFile.exists()) {
+                            throw new StorageOperationException("分片文件不存在: " + partFilePath);
+                        }
+                        try (FileInputStream fis = new FileInputStream(partFile);
+                             FileChannel inChannel = fis.getChannel()) {
+                            long transferred = 0;
+                            long size = inChannel.size();
+                            while (transferred < size) {
+                                transferred += inChannel.transferTo(transferred, size - transferred, outChannel);
+                            }
+                        }
                     }
-                    try (FileInputStream fis = new FileInputStream(partFile);
-                         FileChannel inChannel = fis.getChannel()) {
-                        inChannel.transferTo(0, inChannel.size(), outChannel);
-                    }
+                    outChannel.force(true);
                 }
+
+                try {
+                    Files.move(tempMergedPath, targetFile.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                            java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                    Files.move(tempMergedPath, targetFile.toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (Exception e) {
+                Files.deleteIfExists(tempMergedPath);
+                throw e;
             }
 
             // 清理临时目录

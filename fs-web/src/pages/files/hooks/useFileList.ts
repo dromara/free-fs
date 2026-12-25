@@ -36,6 +36,7 @@ export function useFileList() {
   const { slug } = useParams<{ slug: string }>()
 
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [fileList, setFileList] = useState<FileItem[]>([])
   const [total, setTotal] = useState(0)
@@ -115,6 +116,7 @@ export function useFileList() {
   const fetchInitial = useCallback(async () => {
     const gen = ++fetchGenerationRef.current
     setLoading(true)
+    setLoadError(false)
     setNoMorePages(false)
     try {
       const isFavoritesView = viewType === 'favorites'
@@ -145,6 +147,7 @@ export function useFileList() {
     } catch (error) {
       console.error('Failed to fetch file list:', error)
       if (gen !== fetchGenerationRef.current) return
+      setLoadError(true)
       setFileList([])
       setTotal(0)
       pageRef.current = 1
@@ -279,6 +282,7 @@ export function useFileList() {
 
   return {
     loading,
+    loadError,
     loadingMore,
     hasMore,
     loadMore,

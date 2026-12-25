@@ -4,6 +4,10 @@
   "refreshOrRelogin": "请刷新页面或重新登录",
   "workspaceLoadError": "工作空间加载失败，请重试",
   "retry": "重试",
+  "refresh": "刷新",
+  "reset": "重置",
+  "resetFilter": "重置筛选",
+  "more": "更多操作",
   "backHome": "返回首页",
   "close": "关闭",
   "cancel": "取消",
@@ -78,5 +82,18 @@
     "clear": "取消选择",
     "clearHint": "取消选择 (Esc)",
     "announce": "已选择 {{count}} 项，批量操作栏可用。"
+  },
+  "errorState": {
+    "title": "加载失败",
+    "description": "无法获取数据，请检查网络或稍后重试。",
+    "retry": "重新加载"
+  },
+  "errorBoundary": {
+    "title": "页面遇到意外错误",
+    "description": "当前视图无法正常渲染，你可以刷新页面或返回首页。",
+    "chunkTitle": "应用已更新",
+    "chunkDescription": "检测到新版本资源，刷新页面即可加载最新内容。",
+    "reload": "刷新页面",
+    "backHome": "返回首页"
   }
 }

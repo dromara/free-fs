@@ -13,10 +13,12 @@ import { cn } from '@/lib/utils'
 
 export type CategoryShortcut = {
   title: string
+  subtitle: string
   href: string
   icon: KubaiIconComponent
   iconBgClass: string
   iconColorClass: string
+  glowClass: string
 }
 
 export const buildCategoryShortcuts = (
@@ -25,47 +27,59 @@ export const buildCategoryShortcuts = (
 ): CategoryShortcut[] => [
   {
     title: t('category.document'),
+    subtitle: 'PDF · DOC · XLS',
     href: `/w/${slug}/files?type=document`,
     icon: FileText,
-    iconBgClass: 'bg-blue-500/10 dark:bg-blue-400/15',
-    iconColorClass: 'text-blue-600 dark:text-blue-400',
+    iconBgClass: 'bg-chart-1/12 ring-chart-1/15',
+    iconColorClass: 'text-chart-1',
+    glowClass: 'bg-chart-1/15',
   },
   {
     title: t('category.image'),
+    subtitle: 'PNG · JPG · SVG',
     href: `/w/${slug}/files?type=image`,
     icon: Image,
-    iconBgClass: 'bg-rose-500/10 dark:bg-rose-400/15',
-    iconColorClass: 'text-rose-600 dark:text-rose-400',
+    iconBgClass: 'bg-chart-5/12 ring-chart-5/15',
+    iconColorClass: 'text-chart-5',
+    glowClass: 'bg-chart-5/15',
   },
   {
     title: t('category.video'),
+    subtitle: 'MP4 · MOV · MKV',
     href: `/w/${slug}/files?type=video`,
     icon: Film,
-    iconBgClass: 'bg-indigo-500/10 dark:bg-indigo-400/15',
-    iconColorClass: 'text-indigo-600 dark:text-indigo-400',
+    iconBgClass: 'bg-chart-4/12 ring-chart-4/15',
+    iconColorClass: 'text-chart-4',
+    glowClass: 'bg-chart-4/15',
   },
   {
     title: t('category.audio'),
+    subtitle: 'MP3 · FLAC · WAV',
     href: `/w/${slug}/files?type=audio`,
     icon: Music,
-    iconBgClass: 'bg-amber-500/10 dark:bg-amber-400/15',
-    iconColorClass: 'text-amber-600 dark:text-amber-400',
+    iconBgClass: 'bg-chart-3/12 ring-chart-3/15',
+    iconColorClass: 'text-chart-3',
+    glowClass: 'bg-chart-3/15',
   },
   {
     title: t('category.other'),
+    subtitle: 'ZIP · TAR · ALL',
     href: `/w/${slug}/files?type=other`,
     icon: FileArchive,
-    iconBgClass: 'bg-slate-500/10 dark:bg-slate-400/15',
-    iconColorClass: 'text-slate-600 dark:text-slate-300',
+    iconBgClass: 'bg-muted ring-border/80',
+    iconColorClass: 'text-muted-foreground',
+    glowClass: 'bg-primary/10',
   },
 ]
 
 export function CategoryShortcutLink({
   title,
+  subtitle,
   href,
   icon: Icon,
   iconBgClass,
   iconColorClass,
+  glowClass,
   className,
 }: CategoryShortcut & { className?: string }) {
   return (
@@ -73,16 +87,25 @@ export function CategoryShortcutLink({
       to={href}
       data-kubai-trigger=''
       className={cn(
-        'group flex h-[68px] w-full min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-border/60 bg-card px-4 text-foreground shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] transition-[background-color,border-color,box-shadow,transform] duration-150 dark:shadow-none',
-        'hover:border-border hover:shadow-[0_0_2px_0_rgba(145,158,171,0.24),0_16px_32px_-4px_rgba(145,158,171,0.16)] dark:hover:bg-accent/60',
+        'group relative flex h-[74px] w-full min-w-0 items-center justify-between gap-2.5 overflow-hidden rounded-xl border border-border bg-card px-4 text-foreground shadow-[var(--cast-card)] transition-[transform,border-color,box-shadow,background-color] duration-200',
+        'hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[var(--cast-raised)]',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none',
         className
       )}
     >
-      <div className='flex min-w-0 items-center gap-3'>
+      {/* 悬停时柔和的分类色环境光 */}
+      <span
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute -top-8 -right-8 size-24 rounded-full opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100',
+          glowClass
+        )}
+      />
+
+      <div className='relative z-10 flex min-w-0 items-center gap-3'>
         <span
           className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-[10px]',
+            'flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-200 group-hover:scale-[1.04]',
             iconBgClass
           )}
           aria-hidden
@@ -94,13 +117,19 @@ export function CategoryShortcutLink({
             className={iconColorClass}
           />
         </span>
-        <span className='truncate text-[13px] font-medium text-foreground'>
-          {title}
-        </span>
+        <div className='flex min-w-0 flex-col gap-0.5'>
+          <span className='truncate text-compact font-semibold text-foreground'>
+            {title}
+          </span>
+          <span className='truncate font-mono text-[10px] tracking-[0.04em] text-muted-foreground'>
+            {subtitle}
+          </span>
+        </div>
       </div>
+
       <ChevronRight
-        className='text-muted-foreground/50 size-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-primary'
-        strokeWidth={1.8}
+        className='relative z-10 size-4 shrink-0 text-muted-foreground/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-brand-text'
+        strokeWidth={1.75}
         aria-hidden
       />
     </Link>

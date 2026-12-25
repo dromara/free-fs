@@ -1,11 +1,18 @@
-<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-    <rect x="0" y="0" width="64" height="64" rx="16" ry="16" fill="#000000"/>
-    <!-- 所有的元素都采用了 stroke-width="7" 和 round 端点，保持极简圆润 -->
-    <!-- 第一行：长线 -->
-    <line x1="18" y1="19" x2="46" y2="19" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
-    <!-- 第二行：中线 + 圆点 -->
-    <line x1="18" y1="32" x2="34" y2="32" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="45" cy="32" r="3.5" fill="#FFFFFF"/>
-    <!-- 第三行：小短线 -->
-    <line x1="18" y1="45" x2="26" y2="45" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Free FS">
+  <defs>
+    <linearGradient id="bg" x1="32" y1="1" x2="32" y2="63" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#27272A" />
+      <stop offset="100%" stop-color="#09090B" />
+    </linearGradient>
+    <linearGradient id="rim" x1="32" y1="1" x2="32" y2="63" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04" />
+    </linearGradient>
+  </defs>
+  <path d="M 32 1 C 48.2 1, 55.6 1, 59.3 4.7 C 63 8.4, 63 15.8, 63 32 C 63 48.2, 63 55.6, 59.3 59.3 C 55.6 63, 48.2 63, 32 63 C 15.8 63, 8.4 63, 4.7 59.3 C 1 55.6, 1 48.2, 1 32 C 1 15.8, 1 8.4, 4.7 4.7 C 8.4 1, 15.8 1, 32 1 Z" fill="url(#bg)" />
+  <path d="M 32 1.75 C 47.9 1.75, 55.1 1.75, 58.65 5.35 C 62.25 8.9, 62.25 16.1, 62.25 32 C 62.25 47.9, 62.25 55.1, 58.65 58.65 C 55.1 62.25, 47.9 62.25, 32 62.25 C 16.1 62.25, 8.9 62.25, 5.35 58.65 C 1.75 55.1, 1.75 47.9, 1.75 32 C 1.75 16.1, 1.75 8.9, 5.35 5.35 C 8.9 1.75, 16.1 1.75, 32 1.75 Z" stroke="url(#rim)" stroke-width="1.25" />
+  <path d="M 19.75 16 H 41.2 L 47 21.8 V 22.25 C 47 23.49 45.99 24.5 44.75 24.5 H 19.75 C 18.23 24.5 17 23.27 17 21.75 V 18.75 C 17 17.23 18.23 16 19.75 16 Z" fill="#FFFFFF" />
+  <rect x="17" y="28" width="18.5" height="8" rx="2.75" fill="#FFFFFF" fill-opacity="0.94" />
+  <circle cx="43" cy="32" r="4" fill="#FFFFFF" fill-opacity="0.68" />
+  <rect x="17" y="39.5" width="10" height="8.5" rx="2.75" fill="#FFFFFF" fill-opacity="0.86" />
 </svg>

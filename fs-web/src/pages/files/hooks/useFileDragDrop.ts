@@ -99,17 +99,18 @@ export function useFileDragDrop(
           const badge = document.createElement('div')
           badge.style.cssText = `
             margin-left: 8px;
-            background: #ef4444;
-            color: white;
+            background: var(--brand-solid);
+            color: var(--primary-foreground);
             border-radius: 50%;
             width: 20px;
             height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
-            font-weight: 700;
-            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+            font-size: 12px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            box-shadow: var(--sheet-shadow);
           `
           badge.textContent = String(draggedItems.length)
           wrapper.appendChild(badge)
@@ -159,17 +160,18 @@ export function useFileDragDrop(
               position: absolute;
               top: ${nameRect.top - cloneRect.top - 6}px;
               left: ${nameRect.right - cloneRect.left + 4}px;
-              background: #ef4444;
-              color: white;
+              background: var(--brand-solid);
+              color: var(--primary-foreground);
               border-radius: 50%;
               width: 20px;
               height: 20px;
               display: flex;
               align-items: center;
               justify-content: center;
-              font-size: 11px;
-              font-weight: 700;
-              box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+              font-size: 12px;
+              font-weight: 600;
+              font-variant-numeric: tabular-nums;
+              box-shadow: var(--sheet-shadow);
             `
             badge.textContent = String(draggedItems.length)
             clone.appendChild(badge)

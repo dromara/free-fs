@@ -1,6 +1,6 @@
 {
-  "welcomeBack": "欢迎回来",
-  "loginAccount": "登录你的 Free Fs 账号",
+  "welcomeBack": "登录 Free FS",
+  "loginAccount": "登录你的 Free FS 工作空间",
   "createAccount": "创建账号",
   "registerSubtitle": "注册你的 Free Fs 账号",
   "registerSubtitleInvite": "通过邀请链接注册，注册后自动加入工作空间",
@@ -44,7 +44,18 @@
   "resetPassword": "重置密码",
   "termsOfService": "用户协议",
   "privacyPolicy": "隐私政策",
-  "footerCopyright": "© 2026 Free Fs Project · Powered by",
+  "footerCopyright": "© 2026 Free FS · Powered by",
+  "showcase": {
+    "eyebrow": "FREE FS 3.0",
+    "headline": "一处管理，连接你的全部存储",
+    "subhead": "统一管理本地、S3、OSS 与 MinIO，支持团队协作、在线预览与安全分享。",
+    "workspace": "研发工作空间",
+    "allFiles": "全部文件",
+    "shares": "我的分享",
+    "storage": "存储配置",
+    "items": "4 项",
+    "storageUsed": "已用存储"
+  },
   "tagline": "Free Cloud Storage",
   "taglineSub": "自由云存储",
   "formTitleLogin": "登录",
@@ -62,7 +73,7 @@
     "socialLoginPending": "{{platform}} 登录...",
     "passwordMismatch": "两次密码输入不一致",
     "registerSuccess": "注册成功",
-    "registerAndJoinSuccess": "注册成功！您已自动加入工作空间",
+    "registerAndJoinSuccess": "注册成功，您已自动加入工作空间",
     "codeSentToMailbox": "验证码已发送到您的邮箱",
     "enterEmailWarning": "请输入邮箱",
     "resetSuccess": "操作成功"

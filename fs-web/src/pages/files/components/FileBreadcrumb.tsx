@@ -37,17 +37,17 @@ export function FileBreadcrumb({
       <Breadcrumb>
         <BreadcrumbList>
           {/* 根目录 */}
-          <BreadcrumbItemUI style={{ opacity: getOpacity(breadcrumbPath.length === 0) }} className='transition-all'>
+          <BreadcrumbItemUI style={{ opacity: getOpacity(breadcrumbPath.length === 0) }} className='transition-opacity'>
             {customTitle ? (
-              <BreadcrumbPage className='text-xl font-semibold tracking-tight text-foreground'>{customTitle}</BreadcrumbPage>
+              <BreadcrumbPage className='text-xl font-semibold tracking-[-0.01em] text-foreground'>{customTitle}</BreadcrumbPage>
             ) : breadcrumbPath.length === 0 ? (
-              <BreadcrumbPage className='text-xl font-semibold tracking-tight text-foreground'>
+              <BreadcrumbPage className='text-xl font-semibold tracking-[-0.01em] text-foreground'>
                 {t('breadcrumb.allFiles')}
               </BreadcrumbPage>
             ) : (
               <BreadcrumbLink
                 onClick={() => onNavigate()}
-                className='cursor-pointer text-xl font-semibold tracking-tight text-foreground hover:text-primary transition-colors'
+                className='cursor-pointer text-xl font-semibold tracking-[-0.01em] text-foreground hover:text-primary transition-colors'
               >
                 {t('breadcrumb.allFiles')}
               </BreadcrumbLink>
@@ -65,13 +65,13 @@ export function FileBreadcrumb({
                   <BreadcrumbSeparator style={{ opacity }} className='transition-opacity'>
                     <ChevronRight className='h-4 w-4' />
                   </BreadcrumbSeparator>
-                  <BreadcrumbItemUI style={{ opacity }} className='transition-all'>
+                  <BreadcrumbItemUI style={{ opacity }} className='transition-opacity'>
                     {isLast ? (
-                      <BreadcrumbPage className='text-xl font-semibold tracking-tight text-foreground'>{item.name}</BreadcrumbPage>
+                      <BreadcrumbPage className='text-xl font-semibold tracking-[-0.01em] text-foreground'>{item.name}</BreadcrumbPage>
                     ) : (
                       <BreadcrumbLink
                         onClick={() => onNavigate(item.id)}
-                        className='cursor-pointer text-xl font-semibold tracking-tight text-foreground hover:text-primary transition-colors'
+                        className='cursor-pointer text-xl font-semibold tracking-[-0.01em] text-foreground hover:text-primary transition-colors'
                       >
                         {item.name}
                       </BreadcrumbLink>

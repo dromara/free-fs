@@ -14,6 +14,7 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.io.IOException;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * 工作空间拦截器 - 从请求头或请求参数提取工作空间ID并验证成员身份
@@ -45,16 +46,23 @@ public class WorkspaceInterceptor implements HandlerInterceptor {
             "/apis/permission/list",
             "/apis/transfer/sse",
             "/apis/file-collections/public",
+            "/apis/share/verify/code",  // 公开分享提取码校验
             "/apis/invitation/verify",  // 邀请验证接口（公开）
             "/apis/invitation/accept"   // 邀请接受接口（需登录但不需要工作空间）
+    );
+
+    /** 公开分享访问端点（无需 X-Workspace-Id，内部按 shareId 绑定所属空间） */
+    private static final Pattern PUBLIC_SHARE_PATTERN = Pattern.compile(
+            "^/apis/share/[^/]+/(info|items|download/.*|folder-download/.*)$"
     );
 
     @Override
     public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) throws IOException {
         String path = req.getRequestURI();
 
-        // 白名单直接放行
-        if (WHITELIST.stream().anyMatch(path::startsWith)) {
+        // 白名单及公开分享访问端点直接放行
+        if (WHITELIST.stream().anyMatch(path::startsWith)
+                || PUBLIC_SHARE_PATTERN.matcher(path).matches()) {
             return true;
         }
 

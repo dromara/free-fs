@@ -1,10 +1,10 @@
 package com.xddcodec.fs.webdav.auth;
 
-import cn.dev33.satoken.secure.SaSecureUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.xddcodec.fs.framework.common.context.WorkspaceContext;
 import com.xddcodec.fs.storage.plugin.core.context.StoragePlatformContext;
 import com.xddcodec.fs.storage.plugin.core.context.StoragePlatformContextHolder;
+import com.xddcodec.fs.system.auth.PasswordHashService;
 import com.xddcodec.fs.system.domain.SysUser;
 import com.xddcodec.fs.system.domain.SysWorkspace;
 import com.xddcodec.fs.system.domain.SysWorkspaceMember;
@@ -51,6 +51,7 @@ public class WebDavBasicAuthFilter implements Filter {
     private final SysUserMapper userMapper;
     private final SysWorkspaceMapper workspaceMapper;
     private final SysWorkspaceMemberMapper memberMapper;
+    private final PasswordHashService passwordHashService;
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -135,7 +136,7 @@ public class WebDavBasicAuthFilter implements Filter {
         if (user == null || user.getStatus() != null && user.getStatus() == 1) {
             return null;
         }
-        if (!SaSecureUtil.sha256(password).equals(user.getPassword())) {
+        if (!passwordHashService.matches(password, user.getPassword())) {
             return null;
         }
         return user;

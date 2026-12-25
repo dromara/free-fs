@@ -138,17 +138,19 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className='space-y-6'>
-      <div className='space-y-2 text-center'>
-        <h3 className='text-2xl font-bold tracking-tight'>{t('welcomeBack')}</h3>
+    <form onSubmit={handleSubmit} className='space-y-5'>
+      <div className='space-y-1.5 text-left'>
+        <h1 className='text-2xl font-semibold tracking-[-0.015em] text-foreground'>
+          {t('welcomeBack')}
+        </h1>
         <p className='text-sm text-muted-foreground'>{t('loginAccount')}</p>
       </div>
 
       {/* 邀请邮箱提示 */}
       {suggestedEmail && (
-        <div className='rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800'>
+        <div className='rounded-lg border border-brand/20 bg-brand-soft p-3 text-sm text-brand-text'>
           <p className='font-medium'>{t('inviteEmailNotice')}</p>
-          <p className='mt-1 text-xs text-blue-600'>
+          <p className='mt-1 text-xs text-brand-text'>
             {t('useEmail')}: <strong>{suggestedEmail}</strong>
           </p>
         </div>
@@ -172,7 +174,7 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
             }
             value={account}
             onChange={(e) => setAccount(e.target.value)}
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             autoComplete={
               loginType === 'password' ? 'username' : 'email'
             }
@@ -191,7 +193,7 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
               placeholder={t('placeholderPassword')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className='h-11 pl-10'
+              className='h-10 pl-10'
               autoComplete='current-password'
               required
             />
@@ -210,14 +212,14 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
                 placeholder={t('placeholderEmailCode')}
                 value={emailCode}
                 onChange={(e) => setEmailCode(e.target.value)}
-                className='h-11 pl-10'
+                className='h-10 pl-10'
                 required
               />
             </div>
             <Button
               type='button'
               variant='outline'
-              className='h-11 shrink-0 px-3'
+              className='h-10 shrink-0 px-3'
               disabled={
                 codeSending || countdown > 0 || !account.trim()
               }
@@ -258,79 +260,78 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
         </button>
       </div>
 
-      <Button type='submit' className='h-11 w-full' disabled={loading}>
+      <Button type='submit' className='h-10 w-full' disabled={loading}>
         {loading ? t('loggingIn') : t('login')}
       </Button>
 
-      <div className='-mt-2 flex items-center justify-start'>
+      <div className='-mt-1 flex items-center justify-between text-compact'>
         <button
           type='button'
           onClick={() => onSwitchForm('forgotPassword')}
-          className='text-sm text-muted-foreground underline-offset-2 hover:underline'
+          className='text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline'
         >
           {t('forgotPassword')}
         </button>
+        <span className='text-muted-foreground'>
+          {t('noAccount')}{' '}
+          <button
+            type='button'
+            className='font-medium text-brand-text underline-offset-4 hover:underline'
+            onClick={() => onSwitchForm('register')}
+          >
+            {t('registerNow')}
+          </button>
+        </span>
       </div>
 
-      <div className='relative'>
+      <div className='relative py-1'>
         <Separator />
-        <span className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground'>
+        <span className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-3 text-xs text-muted-foreground'>
           {t('orContinueWith')}
         </span>
       </div>
 
-      <div className='flex flex-wrap items-center justify-center gap-7'>
+      <div className='grid grid-cols-3 gap-2.5'>
         <button
           type='button'
           onClick={() => handleSocialLogin(t('socialWechat'))}
-          className='inline-flex shrink-0 border-0 bg-transparent p-0 shadow-none transition hover:opacity-85 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none'
+          className='inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card text-compact font-medium text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
         >
           <img
             src='/svg/wechat.svg'
             alt=''
-            className='size-[32px] object-contain'
+            className='size-4 object-contain'
             aria-hidden
           />
-          <span className='sr-only'>{t('loginWithWechat')}</span>
+          <span>{t('socialWechat')}</span>
         </button>
         <button
           type='button'
           onClick={() => handleSocialLogin(t('socialGitee'))}
-          className='inline-flex shrink-0 border-0 bg-transparent p-0 shadow-none transition hover:opacity-85 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none'
+          className='inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card text-compact font-medium text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
         >
           <img
             src='/svg/gitee.svg'
             alt=''
-            className='size-[32px] object-contain'
+            className='size-4 object-contain'
             aria-hidden
           />
-          <span className='sr-only'>{t('loginWithGitee')}</span>
+          <span>{t('socialGitee')}</span>
         </button>
         <button
           type='button'
           onClick={() => handleSocialLogin(t('socialGithub'))}
-          className='inline-flex shrink-0 border-0 bg-transparent p-0 shadow-none transition hover:opacity-85 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none'
+          className='inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card text-compact font-medium text-foreground transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
         >
           <img
             src='/svg/github.svg'
             alt=''
-            className='size-[32px] object-contain'
+            className='size-4 object-contain'
             aria-hidden
           />
-          <span className='sr-only'>{t('loginWithGithub')}</span>
+          <span>{t('socialGithub')}</span>
         </button>
       </div>
-
-      <p className='text-center text-sm text-muted-foreground'>
-        {t('noAccount')}{' '}
-        <button
-          type='button'
-          className='underline underline-offset-2 hover:text-foreground'
-          onClick={() => onSwitchForm('register')}
-        >
-          {t('registerNow')}
-        </button>
-      </p>
     </form>
   )
 }

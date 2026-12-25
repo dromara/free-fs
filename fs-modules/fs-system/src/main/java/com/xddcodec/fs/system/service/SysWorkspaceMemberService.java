@@ -22,7 +22,11 @@ public interface SysWorkspaceMemberService extends IService<SysWorkspaceMember> 
      * @param pageSize 每页大小
      * @return 成员列表
      */
-    Page<WorkspaceMemberVO> getMembers(String workspaceId, int pageNumber, int pageSize);
+    default Page<WorkspaceMemberVO> getMembers(String workspaceId, int pageNumber, int pageSize) {
+        return getMembers(workspaceId, pageNumber, pageSize, null);
+    }
+
+    Page<WorkspaceMemberVO> getMembers(String workspaceId, int pageNumber, int pageSize, String keyword);
 
     /**
      * 更新成员角色

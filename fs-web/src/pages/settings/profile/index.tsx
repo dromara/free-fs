@@ -1,14 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/contexts/auth-context'
-import { Copy, Check } from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { copyTextToClipboard } from '@/utils/copy-to-clipboard'
 import { Button } from '@/components/ui/button'
-import {
-  SettingsPageDescription,
-  SettingsPageTitle,
-} from '../components/settings-page-header'
 import { ProfileForm } from './profile-form'
 import { AccountSecuritySection } from './account-security-section'
 
@@ -24,76 +20,58 @@ export function SettingsProfile() {
       setCopiedUserId(true)
       setTimeout(() => setCopiedUserId(false), 2000)
       toast.success(t('profile.copied'))
-    } catch (error) {
+    } catch {
       toast.error(t('profile.copyFailed'))
     }
   }
 
   return (
-    <div className='flex flex-1 flex-col'>
-      <header className='flex-none'>
-        <SettingsPageTitle>{t('profile.pageTitle')}</SettingsPageTitle>
-        <SettingsPageDescription>
-          {t('profile.pageDescription')}
-        </SettingsPageDescription>
-      </header>
+    <div className='flex flex-col gap-5'>
+      {/* 个人资料卡片 */}
+      <section className='rounded-xl border border-border/75 bg-card p-5'>
+        <div className='mb-4'>
+          <h3 className='text-sm font-semibold text-foreground'>
+            {t('profile.sectionAccount')}
+          </h3>
+          <p className='mt-0.5 text-xs text-muted-foreground'>
+            {t('profile.pageDescription')}
+          </p>
+        </div>
 
-      <div className='mt-8 flex flex-col gap-10'>
-        <section className='min-w-0'>
-          <div className='border-b border-border pb-2'>
-            <h3 className='text-xl font-semibold tracking-tight'>
-              {t('profile.sectionAccount')}
-            </h3>
-          </div>
-          <div className='pt-5'>
-            <ProfileForm />
-          </div>
-        </section>
+        <ProfileForm />
 
-        <section className='min-w-0'>
-          <div className='border-b border-border pb-2'>
-            <h3 className='text-xl font-semibold tracking-tight'>
-              {t('profile.sectionSecurity')}
-            </h3>
+        <div className='mt-5 flex items-center justify-between gap-4 border-t border-border/60 pt-4'>
+          <span className='text-xs text-muted-foreground'>
+            {t('profile.userIdLabel')}
+          </span>
+          <div className='flex items-center gap-1.5'>
+            <code className='rounded-md bg-muted/60 px-2 py-0.5 font-mono text-xs text-foreground'>
+              {user?.id || '-'}
+            </code>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon'
+              className='size-7 shrink-0 text-muted-foreground hover:text-foreground'
+              onClick={() => void handleCopyUserId()}
+            >
+              {copiedUserId ? (
+                <Check className='size-3.5 text-success' />
+              ) : (
+                <Copy className='size-3.5' />
+              )}
+            </Button>
           </div>
-          <div className='pt-5'>
-            <AccountSecuritySection />
-          </div>
-        </section>
+        </div>
+      </section>
 
-        <section className='min-w-0'>
-          <div className='border-b border-border pb-2'>
-            <h3 className='text-xl font-semibold tracking-tight'>
-              {t('profile.sectionUserId')}
-            </h3>
-          </div>
-          <div className='pt-5'>
-            <div className='flex items-center justify-between'>
-              <div className='text-sm text-muted-foreground'>
-                {t('profile.userIdLabel')}
-              </div>
-              <div className='flex items-center gap-2'>
-                <div className='text-sm text-foreground'>
-                  {user?.id || '-'}
-                </div>
-                <Button
-                  type='button'
-                  variant='ghost'
-                  size='icon'
-                  className='h-8 w-8 shrink-0'
-                  onClick={handleCopyUserId}
-                >
-                  {copiedUserId ? (
-                    <Check className='h-4 w-4 text-green-600' />
-                  ) : (
-                    <Copy className='h-4 w-4' />
-                  )}
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+      {/* 账号安全卡片 */}
+      <section className='rounded-xl border border-border/75 bg-card p-5'>
+        <h3 className='mb-1 text-sm font-semibold text-foreground'>
+          {t('profile.sectionSecurity')}
+        </h3>
+        <AccountSecuritySection />
+      </section>
     </div>
   )
 }

@@ -13,7 +13,7 @@
   "acceptInvite": "接受邀请",
   "cancel": "取消",
   "processing": "处理中...",
-  "acceptSuccess": "接受邀请成功！",
+  "acceptSuccess": "已接受邀请",
   "acceptFailed": "接受邀请失败",
   "emailMismatch": "当前登录账号 ({{currentEmail}}) 与邀请邮箱 ({{inviteEmail}}) 不匹配，请使用正确的账号登录"
 }

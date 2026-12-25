@@ -130,6 +130,43 @@ export function calculateFileMD5(file: File): Promise<string> {
 }
 
 /**
+ * 计算与服务端一致的复合指纹（v2）及所有分片的 MD5 映射
+ * 规范：
+ * - 空文件：md5("v2:0:0:")
+ * - 非空文件：md5("v2:" + chunkSize + ":" + file.size + ":" + chunkMd5_0 + "," + ... + "," + chunkMd5_{n-1})
+ * 同时缓存每片 MD5，上传分片时直接复用，避免重复哈希。
+ */
+export async function calculateCompositeMD5(
+  file: File,
+  chunkSize: number
+): Promise<{ fileMd5: string; chunkMd5s: Map<number, string> }> {
+  const chunkMd5s = new Map<number, string>()
+  if (file.size === 0) {
+    return {
+      fileMd5: SparkMD5.hash('v2:0:0:'),
+      chunkMd5s,
+    }
+  }
+
+  const totalChunks = Math.ceil(file.size / chunkSize)
+  const orderedMd5s: string[] = new Array(totalChunks)
+
+  for (let i = 0; i < totalChunks; i += 1) {
+    const start = i * chunkSize
+    const end = Math.min(start + chunkSize, file.size)
+    const chunkMd5 = (await calculateBlobMD5(file.slice(start, end))).toLowerCase()
+    chunkMd5s.set(i, chunkMd5)
+    orderedMd5s[i] = chunkMd5
+  }
+
+  const canonical = `v2:${chunkSize}:${file.size}:${orderedMd5s.join(',')}`
+  return {
+    fileMd5: SparkMD5.hash(canonical),
+    chunkMd5s,
+  }
+}
+
+/**
  * 计算Blob（分片）的MD5值
  */
 export function calculateBlobMD5(blob: Blob): Promise<string> {

@@ -13,12 +13,15 @@ import {
   ArrowDown,
   ArrowUpDown,
   ClipboardPaste,
+  Search,
+  X,
 } from 'lucide-react'
 import { useSearchParams, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import { NoPermission } from '@/components/no-permission'
 import {
   ContextMenu,
@@ -71,6 +74,7 @@ import UploadModal from './components/UploadModal'
 import FolderDownloadPanel from './components/FolderDownloadPanel'
 import { useFileList } from './hooks/useFileList'
 import { useFileOperations } from './hooks/useFileOperations'
+import { useMarqueeSelection } from './hooks/useMarqueeSelection'
 import { useTransferStore } from '@/store/transfer'
 
 type ViewMode = 'list' | 'grid'
@@ -225,6 +229,18 @@ export default function FilesPage() {
     canWrite,
     operations,
   ])
+
+  const {
+    marqueeRect,
+    handleMouseDown: handleMarqueeMouseDown,
+    shouldSuppressClick,
+  } = useMarqueeSelection({
+    containerRef: fileScrollAreaRef,
+    enabled:
+      !fileList.loading && !fileList.loadError && fileList.fileList.length > 0,
+    selectedKeys,
+    onSelectionChange: setSelectedKeys,
+  })
 
   /**
    * 当目录变化时清空选中状态
@@ -431,33 +447,34 @@ export default function FilesPage() {
 
   return (
     <div className='flex h-full flex-col'>
-      {/* 顶部标题与操作栏（与次级栏合并为单一头部区块，避免双线堆叠） */}
-      <div className='flex items-center gap-4 px-6 pt-4 pb-2'>
-        <SidebarTrigger className='md:hidden' />
-
-        {/* 面包屑导航 */}
-        <div className='min-w-0 flex-1'>
-          <FileBreadcrumb
-            breadcrumbPath={fileList.breadcrumbPath}
-            customTitle={
-              fileList.breadcrumbPath.length === 0 &&
-              (isFavoritesView || isRecentsView || isTypeFilter || isDirFilter)
-                ? specialViewTitle
-                : undefined
-            }
-            onNavigate={fileList.navigateToFolder}
-          />
+      {/* 顶部标题与页面级动作栏 */}
+      <div className='flex w-full flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3'>
+        <div className='flex min-w-0 flex-1 items-center gap-3'>
+          <SidebarTrigger className='md:hidden' />
+          <div className='min-w-0 flex-1'>
+            <FileBreadcrumb
+              breadcrumbPath={fileList.breadcrumbPath}
+              customTitle={
+                fileList.breadcrumbPath.length === 0 &&
+                (isFavoritesView ||
+                  isRecentsView ||
+                  isTypeFilter ||
+                  isDirFilter)
+                  ? specialViewTitle
+                  : undefined
+              }
+              onNavigate={fileList.navigateToFolder}
+            />
+          </div>
         </div>
 
-        {/* 右侧工具栏 */}
+        {/* 右侧页面级操作 */}
         <Toolbar
-          searchKeyword={fileList.searchInput}
-          onSearchChange={fileList.setSearchInput}
-          onSearch={fileList.commitSearch}
           onUpload={handleOpenUploadModal}
           onUploadDirectory={handleOpenUploadDirectoryModal}
           onCreateFolder={operations.openCreateFolderModal}
           onRefresh={fileList.refresh}
+          refreshing={fileList.loading}
           onPaste={() => operations.handlePaste(fileList.currentParentId)}
           clipboardItemCount={operations.clipboardItemCount}
           pasting={operations.pasting}
@@ -465,115 +482,200 @@ export default function FilesPage() {
         />
       </div>
 
-      {/* 次级工具栏：统计信息和视图切换（去框化 + 分段控制器） */}
-      <div className='flex h-10 items-center justify-between border-b border-border/60 px-6'>
-        <div className='flex items-center gap-2.5'>
-          {viewMode === 'grid' && fileList.fileList.length > 0 && (
-            <Checkbox
-              checked={isAllSelected}
-              onCheckedChange={handleSelectAll}
-              aria-label={t('index.ariaSelectAll')}
-            />
-          )}
-          <span className='text-compact tabular-nums text-muted-foreground'>
-            {selectedKeys.length > 0
-              ? t('index.selectedCount', { count: selectedKeys.length })
-              : t('index.totalCount', { total: fileList.total })}
-          </span>
-        </div>
-        <div className='flex items-center gap-1.5'>
-          <div className='flex items-center'>
-            <Select
-              value={fileList.orderBy}
-              onValueChange={(field) =>
-                fileList.handleSortChange(field, fileList.orderDirection)
-              }
-            >
-              <SelectTrigger
-                className='h-7 w-auto border-transparent bg-transparent px-2 text-compact text-muted-foreground shadow-none hover:bg-accent hover:text-foreground'
-                size='sm'
-                aria-label={t('sort.fieldAria')}
-              >
-                <ArrowUpDown className='size-3.5 text-muted-foreground' />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='displayName'>{t('sort.name')}</SelectItem>
-                <SelectItem value='updateTime'>{t('sort.modified')}</SelectItem>
-                <SelectItem value='suffix'>{t('sort.type')}</SelectItem>
-                <SelectItem value='size'>{t('sort.size')}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon'
-              className='size-7 shrink-0 text-muted-foreground hover:text-foreground'
-              onClick={() =>
-                fileList.handleSortChange(
-                  fileList.orderBy,
-                  fileList.orderDirection === 'ASC' ? 'DESC' : 'ASC'
-                )
-              }
-              aria-label={
-                fileList.orderDirection === 'ASC'
-                  ? t('sort.ascending')
-                  : t('sort.descending')
-              }
-              title={
-                fileList.orderDirection === 'ASC'
-                  ? t('sort.ascending')
-                  : t('sort.descending')
-              }
-            >
-              {fileList.orderDirection === 'ASC' ? (
-                <ArrowUp className='size-3.5' />
-              ) : (
-                <ArrowDown className='size-3.5' />
-              )}
-            </Button>
-          </div>
-          <ToggleGroup
-            type='single'
-            value={viewMode}
-            onValueChange={(value) => value && setViewMode(value as ViewMode)}
-            className='rounded-lg bg-muted p-0.5'
-          >
-            <ToggleGroupItem
-              value='grid'
-              aria-label={t('index.ariaGrid')}
-              size='sm'
-              className='h-6 w-7 rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-[var(--sheet-shadow)]'
-            >
-              <LayoutGrid className='size-3.5' />
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              value='list'
-              aria-label={t('index.ariaList')}
-              size='sm'
-              className='h-6 w-7 rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-[var(--sheet-shadow)]'
-            >
-              <List className='size-3.5' />
-            </ToggleGroupItem>
-          </ToggleGroup>
-        </div>
-      </div>
-
-      {/* 主内容区域 */}
-      <div className='flex-1 overflow-hidden'>
+      {/* 主内容区域：单层一体化卡片（卡片内统一筛选栏 + 网格/列表内容） */}
+      <div className='flex min-h-0 flex-1 flex-col px-6 pt-2 pb-5'>
         <ContextMenu>
           <ContextMenuTrigger asChild>
-            <div
-              ref={fileScrollAreaRef}
-              className='h-full overflow-auto p-6'
-              onClick={(e) => {
-                const tgt = e.target as HTMLElement
-                if (tgt.closest('[data-file-id]')) return
-                if (tgt.closest('thead')) return
-                if (tgt.closest('button')) return
-                clearSelection()
-              }}
-            >
+            <div className='flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[var(--cast-card)]'>
+              {/* 卡片内统一工具栏：搜索 + 全选（网格） + 排序 + 视图切换 */}
+              <div
+                className={cn(
+                  'flex flex-wrap items-center justify-between gap-2.5 px-4 pt-3.5 pb-3',
+                  viewMode === 'grid' && 'border-b border-border/60'
+                )}
+              >
+                <div className='flex flex-1 flex-wrap items-center gap-2.5'>
+                  <div className='relative w-full sm:w-72'>
+                    <Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground' />
+                    <Input
+                      placeholder={t('toolbar.searchPlaceholder')}
+                      value={fileList.searchInput}
+                      onChange={(e) => fileList.setSearchInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          fileList.commitSearch(fileList.searchInput)
+                        }
+                      }}
+                      className='h-8 bg-background pr-7 pl-8 text-compact shadow-none'
+                    />
+                    {fileList.searchInput ? (
+                      <button
+                        type='button'
+                        aria-label={tc('close')}
+                        onClick={() => {
+                          fileList.setSearchInput('')
+                          fileList.commitSearch('')
+                        }}
+                        className='absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground'
+                      >
+                        <X className='size-3.5' />
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {(fileList.searchInput || fileList.searchKeyword) && (
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground'
+                      onClick={() => {
+                        fileList.setSearchInput('')
+                        fileList.commitSearch('')
+                      }}
+                    >
+                      <span>{tc('reset')}</span>
+                      <X className='size-3.5' />
+                    </Button>
+                  )}
+
+                  {viewMode === 'grid' && fileList.fileList.length > 0 && (
+                    <label className='inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground select-none hover:text-foreground'>
+                      <Checkbox
+                        checked={isAllSelected}
+                        onCheckedChange={handleSelectAll}
+                        aria-label={t('index.ariaSelectAll')}
+                      />
+                      <span>
+                        {selectedKeys.length > 0
+                          ? t('index.selectedCount', {
+                              count: selectedKeys.length,
+                            })
+                          : t('index.ariaSelectAll')}
+                      </span>
+                    </label>
+                  )}
+                </div>
+
+                <div className='flex items-center gap-2'>
+                  <div className='flex items-center gap-1'>
+                    <Select
+                      value={fileList.orderBy}
+                      onValueChange={(field) =>
+                        fileList.handleSortChange(
+                          field,
+                          fileList.orderDirection
+                        )
+                      }
+                    >
+                      <SelectTrigger
+                        className='h-8 w-auto min-w-[104px] bg-background px-2.5 text-xs shadow-none'
+                        size='sm'
+                        aria-label={t('sort.fieldAria')}
+                      >
+                        <ArrowUpDown className='size-3.5 text-muted-foreground' />
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='displayName'>
+                          {t('sort.name')}
+                        </SelectItem>
+                        <SelectItem value='updateTime'>
+                          {t('sort.modified')}
+                        </SelectItem>
+                        <SelectItem value='suffix'>
+                          {t('sort.type')}
+                        </SelectItem>
+                        <SelectItem value='size'>{t('sort.size')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='icon'
+                      className='size-8 shrink-0 bg-background text-muted-foreground shadow-none hover:text-foreground'
+                      onClick={() =>
+                        fileList.handleSortChange(
+                          fileList.orderBy,
+                          fileList.orderDirection === 'ASC' ? 'DESC' : 'ASC'
+                        )
+                      }
+                      aria-label={
+                        fileList.orderDirection === 'ASC'
+                          ? t('sort.ascending')
+                          : t('sort.descending')
+                      }
+                      title={
+                        fileList.orderDirection === 'ASC'
+                          ? t('sort.ascending')
+                          : t('sort.descending')
+                      }
+                    >
+                      {fileList.orderDirection === 'ASC' ? (
+                        <ArrowUp className='size-3.5' />
+                      ) : (
+                        <ArrowDown className='size-3.5' />
+                      )}
+                    </Button>
+                  </div>
+
+                  <ToggleGroup
+                    type='single'
+                    value={viewMode}
+                    onValueChange={(value) =>
+                      value && setViewMode(value as ViewMode)
+                    }
+                    className='h-8 rounded-lg bg-muted/60 p-0.5'
+                  >
+                    <ToggleGroupItem
+                      value='grid'
+                      aria-label={t('index.ariaGrid')}
+                      size='sm'
+                      className='h-7 w-7 rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs'
+                    >
+                      <LayoutGrid className='size-3.5' />
+                    </ToggleGroupItem>
+                    <ToggleGroupItem
+                      value='list'
+                      aria-label={t('index.ariaList')}
+                      size='sm'
+                      className='h-7 w-7 rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs'
+                    >
+                      <List className='size-3.5' />
+                    </ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
+              </div>
+
+              {/* 滚动文件区域（支持左键空白处拖拽框选） */}
+              <div
+                ref={fileScrollAreaRef}
+                className={cn(
+                  'relative min-h-0 flex-1 overflow-auto',
+                  viewMode === 'grid' ? 'p-4' : 'px-4 pb-4'
+                )}
+                onMouseDown={handleMarqueeMouseDown}
+                onClick={(e) => {
+                  if (shouldSuppressClick()) return
+                  const tgt = e.target as HTMLElement
+                  if (tgt.closest('[data-file-id]')) return
+                  if (tgt.closest('thead')) return
+                  if (tgt.closest('button')) return
+                  clearSelection()
+                }}
+              >
+              {marqueeRect && marqueeRect.width > 0 && marqueeRect.height > 0 && (
+                <div
+                  aria-hidden
+                  className='pointer-events-none fixed z-40 rounded-[6px] border border-brand/70 bg-brand/12 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]'
+                  style={{
+                    left: marqueeRect.left,
+                    top: marqueeRect.top,
+                    width: marqueeRect.width,
+                    height: marqueeRect.height,
+                  }}
+                />
+              )}
               {fileList.loading ? (
                 viewMode === 'grid' ? (
                   <FileGridSkeleton />
@@ -682,6 +784,7 @@ export default function FilesPage() {
                   )}
                 </div>
               )}
+              </div>
             </div>
           </ContextMenuTrigger>
           <ContextMenuContent>
@@ -723,6 +826,16 @@ export default function FilesPage() {
             </ContextMenuItem>
           </ContextMenuContent>
         </ContextMenu>
+
+        {!fileList.loading && !fileList.loadError && (
+          <div className='mt-3 flex items-center justify-between px-1 text-compact text-muted-foreground tabular-nums'>
+            <span>
+              {selectedKeys.length > 0
+                ? `${t('index.selectedCount', { count: selectedKeys.length })} · ${t('index.totalCount', { total: fileList.total })}`
+                : t('index.totalCount', { total: fileList.total })}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* 拖拽移动提示：fixed 底部，避免插入文档流导致布局抖动 */}

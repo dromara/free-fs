@@ -1,6 +1,6 @@
 {
-  "welcomeBack": "Welcome back",
-  "loginAccount": "Sign in to your Free Fs account",
+  "welcomeBack": "Sign in to Free FS",
+  "loginAccount": "Sign in to your Free FS workspace",
   "createAccount": "Create an account",
   "registerSubtitle": "Create your Free Fs account",
   "registerSubtitleInvite": "You're registering via invite and will join the workspace after sign-up",
@@ -44,7 +44,18 @@
   "resetPassword": "Reset password",
   "termsOfService": "Terms of Service",
   "privacyPolicy": "Privacy Policy",
-  "footerCopyright": "© 2026 Free Fs Project · Powered by",
+  "footerCopyright": "© 2026 Free FS · Powered by",
+  "showcase": {
+    "eyebrow": "FREE FS 3.0",
+    "headline": "One workspace for every storage backend",
+    "subhead": "Unify Local, S3, OSS, and MinIO with team workspaces, live preview, and secure sharing.",
+    "workspace": "Engineering",
+    "allFiles": "All files",
+    "shares": "Shared",
+    "storage": "Storage",
+    "items": "4 items",
+    "storageUsed": "Storage used"
+  },
   "tagline": "Free Cloud Storage",
   "taglineSub": "Your cloud, your way",
   "formTitleLogin": "Sign in",
@@ -62,7 +73,7 @@
     "socialLoginPending": "Signing in with {{platform}}...",
     "passwordMismatch": "Passwords do not match",
     "registerSuccess": "Account created",
-    "registerAndJoinSuccess": "Account created! You've automatically joined the workspace",
+    "registerAndJoinSuccess": "Account created. You have joined the workspace",
     "codeSentToMailbox": "Verification code sent to your email",
     "enterEmailWarning": "Enter your email",
     "resetSuccess": "Done"

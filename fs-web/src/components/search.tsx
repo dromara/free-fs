@@ -22,7 +22,7 @@ export function Search({
       type='button'
       variant='ghost'
       className={cn(
-        'group relative h-8 min-w-0 w-[240px] max-w-[min(100%,240px)] shrink-0 justify-start overflow-hidden rounded-lg border border-transparent bg-muted/70 px-3 text-[13px] font-normal text-muted-foreground shadow-none transition-colors hover:bg-muted sm:pe-12',
+        'group relative h-8.5 min-w-0 w-[248px] max-w-[min(100%,248px)] shrink-0 justify-start overflow-hidden rounded-[var(--field-radius)] border border-border/75 bg-card px-3 text-compact font-normal text-muted-foreground shadow-none transition-[background-color,border-color,color] hover:border-[var(--stroke-strong)] hover:text-foreground sm:pe-12',
         className
       )}
       onClick={() => setOpen(true)}
@@ -31,8 +31,8 @@ export function Search({
       <span className='ms-2 truncate pr-1 text-left'>
         {defaultPlaceholder}
       </span>
-      <kbd className='pointer-events-none absolute end-2 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-md border border-border/80 bg-background px-1.5 font-mono text-[10px] font-medium leading-none text-muted-foreground select-none sm:flex'>
-        <span className='text-[11px]'>⌘</span>K
+      <kbd className='pointer-events-none absolute end-2 top-1/2 hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-md border border-border/80 bg-background px-1.5 font-mono text-xs font-medium leading-none text-muted-foreground select-none sm:flex'>
+        <span className='text-xs'>⌘</span>K
       </kbd>
     </Button>
   )

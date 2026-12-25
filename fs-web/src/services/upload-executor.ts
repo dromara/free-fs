@@ -1,10 +1,16 @@
-import { checkUpload, uploadChunk, getUploadedChunks } from '@/api/transfer'
-import { calculateFileMD5, calculateBlobMD5 } from '@/utils/md5'
+import {
+  checkUpload,
+  uploadChunk,
+  getUploadedChunks,
+  mergeChunks,
+} from '@/api/transfer'
+import { calculateCompositeMD5, calculateBlobMD5 } from '@/utils/md5'
 
 export interface ChunkUploadResult {
   chunkIndex: number
   success: boolean
   error?: string
+  conflictStatus?: 'paused' | 'cancelled'
 }
 
 interface UploadTaskContext {
@@ -13,6 +19,7 @@ interface UploadTaskContext {
   totalChunks: number
   chunkSize: number
   uploadedChunks: Set<number>
+  chunkMd5s: Map<number, string>
   inFlightBytes: Map<number, number>
   isPaused: boolean
   isCancelled: boolean
@@ -32,6 +39,22 @@ export interface UploadExecutorCallbacks {
   onTransition: (taskId: string, status: string) => void
   onProgress: (taskId: string, data: ProgressUpdateData) => void
   onError: (taskId: string, errorMessage: string) => void
+}
+
+function getTaskConflictState(error: unknown): 'paused' | 'cancelled' | null {
+  if (!error || typeof error !== 'object') return null
+  const err = error as {
+    code?: number
+    message?: string
+    response?: { status?: number; data?: { code?: number; msg?: string } }
+  }
+  const code = err.code ?? err.response?.data?.code ?? err.response?.status
+  const msg = (err.message || err.response?.data?.msg || '').toUpperCase()
+  if (code === 409 || msg.includes('TASK_PAUSED') || msg.includes('TASK_CANCELED')) {
+    if (msg.includes('CANCEL')) return 'cancelled'
+    return 'paused'
+  }
+  return null
 }
 
 function isNetworkError(error: unknown): boolean {
@@ -57,10 +80,14 @@ function sleep(ms: number): Promise<void> {
 class UploadExecutor {
   private static instance: UploadExecutor | null = null
   public readonly CHUNK_SIZE = 5 * 1024 * 1024
+  public readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024
   public readonly DEFAULT_CONCURRENCY = 3
+  public readonly MAX_CONCURRENT_FILES = 3
   public readonly MAX_RETRY_COUNT = 3
   private readonly RETRY_BASE_DELAY = 1000
   private taskContexts = new Map<string, UploadTaskContext>()
+  private activeFileTasks = new Set<string>()
+  private pendingFileQueue: Array<{ taskId: string; resolve: (acquired: boolean) => void }> = []
   private concurrency = this.DEFAULT_CONCURRENCY
   private callbacks: UploadExecutorCallbacks | null = null
 
@@ -87,13 +114,71 @@ class UploadExecutor {
     return Math.ceil(fileSize / chunkSize)
   }
 
+  private acquireFileSlot(taskId: string): Promise<boolean> {
+    if (this.activeFileTasks.has(taskId)) {
+      return Promise.resolve(true)
+    }
+    if (this.activeFileTasks.size < this.MAX_CONCURRENT_FILES) {
+      this.activeFileTasks.add(taskId)
+      return Promise.resolve(true)
+    }
+    return new Promise((resolve) => {
+      this.pendingFileQueue.push({ taskId, resolve })
+    })
+  }
+
+  private releaseFileSlot(taskId: string): void {
+    this.activeFileTasks.delete(taskId)
+    while (
+      this.activeFileTasks.size < this.MAX_CONCURRENT_FILES &&
+      this.pendingFileQueue.length > 0
+    ) {
+      const next = this.pendingFileQueue.shift()!
+      const ctx = this.taskContexts.get(next.taskId)
+      if (!ctx || ctx.isPaused || ctx.isCancelled) {
+        next.resolve(false)
+        continue
+      }
+      this.activeFileTasks.add(next.taskId)
+      next.resolve(true)
+    }
+  }
+
+  private removeFromPendingQueue(taskId: string): void {
+    const remaining: typeof this.pendingFileQueue = []
+    for (const item of this.pendingFileQueue) {
+      if (item.taskId === taskId) {
+        item.resolve(false)
+      } else {
+        remaining.push(item)
+      }
+    }
+    this.pendingFileQueue = remaining
+  }
+
+  private async triggerMergeFallback(taskId: string): Promise<void> {
+    try {
+      const fileId = await mergeChunks(taskId)
+      if (fileId) {
+        this.notifyTransition(taskId, 'completed')
+        this.cleanup(taskId)
+      }
+    } catch (error) {
+      // 自动合并可能已在执行中或已完成，交由 SSE / 轮询收敛状态
+      const msg = error instanceof Error ? error.message : ''
+      if (msg && !msg.includes('合并中') && !msg.includes('status')) {
+        console.debug('合并兜底请求返回:', taskId, msg)
+      }
+    }
+  }
+
   public async start(
     taskId: string,
     file: File,
     concurrency?: number,
     chunkSize?: number
   ): Promise<void> {
-    const taskChunkSize = chunkSize ?? this.CHUNK_SIZE
+    const taskChunkSize = Math.max(chunkSize ?? this.CHUNK_SIZE, this.MIN_CHUNK_SIZE)
     const totalChunks = this.calculateChunkCount(file.size, taskChunkSize)
     const taskConcurrency = concurrency ?? this.concurrency
 
@@ -103,6 +188,7 @@ class UploadExecutor {
       totalChunks,
       chunkSize: taskChunkSize,
       uploadedChunks: new Set(),
+      chunkMd5s: new Map(),
       inFlightBytes: new Map(),
       isPaused: false,
       isCancelled: false,
@@ -113,10 +199,16 @@ class UploadExecutor {
 
     this.taskContexts.set(taskId, context)
 
+    const acquired = await this.acquireFileSlot(taskId)
+    if (!acquired || context.isCancelled || context.isPaused) {
+      return
+    }
+
     try {
       this.notifyTransition(taskId, 'checking')
 
-      const fileMd5 = await calculateFileMD5(file)
+      const { fileMd5, chunkMd5s } = await calculateCompositeMD5(file, taskChunkSize)
+      context.chunkMd5s = chunkMd5s
 
       if (context.isCancelled || context.isPaused) {
         return
@@ -154,6 +246,7 @@ class UploadExecutor {
 
       if (context.uploadedChunks.size === totalChunks) {
         this.notifyTransition(taskId, 'merging')
+        void this.triggerMergeFallback(taskId)
       }
     } catch (error) {
       if (isNetworkError(error)) {
@@ -162,6 +255,8 @@ class UploadExecutor {
         const errorMessage = error instanceof Error ? error.message : '上传失败'
         this.notifyError(taskId, errorMessage)
       }
+    } finally {
+      this.releaseFileSlot(taskId)
     }
   }
 
@@ -169,6 +264,7 @@ class UploadExecutor {
     const context = this.taskContexts.get(taskId)
     if (!context) return
     context.isPaused = true
+    this.removeFromPendingQueue(taskId)
     // 立即中止在途分片请求并清零在途字节，避免暂停后后台继续上传
     context.activeUploads.forEach((controller) => {
       controller.abort()
@@ -177,11 +273,44 @@ class UploadExecutor {
     context.inFlightBytes.clear()
   }
 
+  public async resumeWithFile(
+    taskId: string,
+    file: File,
+    concurrency?: number,
+    chunkSize?: number
+  ): Promise<void> {
+    const taskChunkSize = Math.max(chunkSize ?? this.CHUNK_SIZE, this.MIN_CHUNK_SIZE)
+    const totalChunks = this.calculateChunkCount(file.size, taskChunkSize)
+    const taskConcurrency = concurrency ?? this.concurrency
+
+    const context: UploadTaskContext = {
+      taskId,
+      file,
+      totalChunks,
+      chunkSize: taskChunkSize,
+      uploadedChunks: new Set(),
+      chunkMd5s: new Map(),
+      inFlightBytes: new Map(),
+      isPaused: false,
+      isCancelled: false,
+      activeUploads: new Map(),
+      retryCount: new Map(),
+      concurrency: taskConcurrency,
+    }
+    this.taskContexts.set(taskId, context)
+    return this.resume(taskId)
+  }
+
   public async resume(taskId: string): Promise<void> {
     const context = this.taskContexts.get(taskId)
     if (!context) return
 
     context.isPaused = false
+
+    const acquired = await this.acquireFileSlot(taskId)
+    if (!acquired || context.isCancelled || context.isPaused) {
+      return
+    }
 
     try {
       const backendUploadedChunks = await getUploadedChunks(taskId)
@@ -200,6 +329,7 @@ class UploadExecutor {
 
       if (context.uploadedChunks.size === context.totalChunks) {
         this.notifyTransition(taskId, 'merging')
+        void this.triggerMergeFallback(taskId)
       } else {
         throw new Error(
           `分片不完整：已上传 ${context.uploadedChunks.size}/${context.totalChunks}`
@@ -212,6 +342,8 @@ class UploadExecutor {
         const errorMessage = error instanceof Error ? error.message : '上传失败'
         this.notifyError(taskId, errorMessage)
       }
+    } finally {
+      this.releaseFileSlot(taskId)
     }
   }
 
@@ -221,6 +353,7 @@ class UploadExecutor {
 
     context.isCancelled = true
     context.isPaused = false
+    this.removeFromPendingQueue(taskId)
 
     context.activeUploads.forEach((controller) => {
       controller.abort()
@@ -228,6 +361,7 @@ class UploadExecutor {
     context.activeUploads.clear()
 
     this.cleanup(taskId)
+    this.releaseFileSlot(taskId)
   }
 
   public isRunning(taskId: string): boolean {
@@ -324,6 +458,8 @@ class UploadExecutor {
         if (result.success) {
           uploadedChunks.add(chunkIndex)
           this.notifyProgress(taskId, context)
+        } else if (result.conflictStatus) {
+          break
         } else if (!context.isCancelled && !context.isPaused) {
           throw new Error(result.error || `分片 ${chunkIndex} 上传失败`)
         }
@@ -347,8 +483,10 @@ class UploadExecutor {
     const start = chunkIndex * chunkSize
     const end = Math.min(start + chunkSize, file.size)
     const chunkBlob = file.slice(start, end)
-    // 仅计算一次分片 MD5，避免网络重试时重复哈希浪费 CPU
-    const chunkMd5 = await calculateBlobMD5(chunkBlob)
+    // 优先复用预校验阶段计算过的分片 MD5，避免重复哈希浪费 CPU
+    const chunkMd5 =
+      context.chunkMd5s.get(chunkIndex) || (await calculateBlobMD5(chunkBlob))
+    context.chunkMd5s.set(chunkIndex, chunkMd5)
 
     while (retryCount <= this.MAX_RETRY_COUNT) {
       if (context.isPaused || context.isCancelled) {
@@ -381,6 +519,27 @@ class UploadExecutor {
       } catch (error) {
         context.activeUploads.delete(chunkIndex)
         context.inFlightBytes.delete(chunkIndex)
+
+        const conflictStatus = getTaskConflictState(error)
+        if (conflictStatus) {
+          if (conflictStatus === 'cancelled') {
+            context.isCancelled = true
+          } else {
+            context.isPaused = true
+          }
+          context.activeUploads.forEach((controller) => {
+            controller.abort()
+          })
+          context.activeUploads.clear()
+          context.inFlightBytes.clear()
+          this.notifyTransition(taskId, conflictStatus)
+          return {
+            chunkIndex,
+            success: false,
+            conflictStatus,
+            error: conflictStatus === 'cancelled' ? '任务已取消' : '任务已暂停',
+          }
+        }
 
         if (context.isCancelled || context.isPaused) {
           return { chunkIndex, success: false, error: '任务已暂停或取消' }

@@ -21,9 +21,10 @@ public class TransferTaskCacheManager {
     private final RedisRepository redisRepository;
     private static final String TASK_PREFIX = "transfer:task:";
     private static final String CHUNKS_PREFIX = "transfer:chunks:";
+    private static final String CHUNK_MD5S_PREFIX = "transfer:chunkMd5s:";
     private static final String BYTES_PREFIX = "transfer:bytes:";
     private static final String START_TIME_PREFIX = "transfer:startTime:";
-    private static final String MERGE_LOCK_PREFIX = "transfer:lock:merge:";
+    public static final String MERGE_LOCK_PREFIX = "transfer:lock:merge:";
     private static final long TASK_EXPIRE_DAYS = 7 * 24 * 60 * 60;
 
     /**
@@ -72,13 +73,47 @@ public class TransferTaskCacheManager {
     }
 
     /**
-     * 记录已传输的分片（上传下载通用）
+     * 记录已传输的分片（上传下载通用，原子去重）
+     *
+     * @return true 表示该分片为首次记录；false 表示此前已记录过
      */
-    public void addTransferredChunk(String taskId, Integer chunkIndex, String etag) {
+    public boolean addTransferredChunk(String taskId, Integer chunkIndex, String etag) {
         String key = CHUNKS_PREFIX + taskId;
-        redisRepository.hset(key, String.valueOf(chunkIndex), etag);
+        boolean newlyAdded = redisRepository.hSetIfAbsent(key, String.valueOf(chunkIndex), etag);
         redisRepository.expire(key, TASK_EXPIRE_DAYS);
-        log.debug("保存分片ETag: taskId={}, chunkIndex={}, etag={}", taskId, chunkIndex, etag);
+        log.debug("保存分片ETag: taskId={}, chunkIndex={}, etag={}, newlyAdded={}",
+                taskId, chunkIndex, etag, newlyAdded);
+        return newlyAdded;
+    }
+
+    /**
+     * 记录服务端校验后的分片真实 MD5（用于合并阶段计算可信复合指纹）
+     */
+    public void addChunkMd5(String taskId, Integer chunkIndex, String chunkMd5) {
+        String key = CHUNK_MD5S_PREFIX + taskId;
+        redisRepository.hset(key, String.valueOf(chunkIndex), chunkMd5);
+        redisRepository.expire(key, TASK_EXPIRE_DAYS);
+    }
+
+    /**
+     * 获取所有分片的服务端真实 MD5（按分片号排序）
+     */
+    public Map<Integer, String> getChunkMd5Map(String taskId) {
+        String key = CHUNK_MD5S_PREFIX + taskId;
+        Map<Object, Object> entries = redisRepository.hmget(key);
+        if (entries == null || entries.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Integer, String> result = new TreeMap<>();
+        for (Map.Entry<Object, Object> entry : entries.entrySet()) {
+            try {
+                Integer chunkIndex = Integer.parseInt(entry.getKey().toString());
+                result.put(chunkIndex, entry.getValue().toString());
+            } catch (NumberFormatException e) {
+                log.error("解析分片MD5索引失败: key={}", entry.getKey(), e);
+            }
+        }
+        return result;
     }
 
     /**
@@ -205,11 +240,27 @@ public class TransferTaskCacheManager {
         redisRepository.del(
                 TASK_PREFIX + taskId,
                 CHUNKS_PREFIX + taskId,
+                CHUNK_MD5S_PREFIX + taskId,
                 BYTES_PREFIX + taskId,
                 START_TIME_PREFIX + taskId,
+                "transfer:complete:" + taskId,
                 "download:chunks:" + taskId  // 清理下载任务的分片记录
         );
         log.info("清理任务缓存: taskId={}", taskId);
+    }
+
+    /**
+     * 重试任务前重置分片与进度缓存
+     */
+    public void resetTaskForRetry(String taskId) {
+        redisRepository.del(
+                CHUNKS_PREFIX + taskId,
+                CHUNK_MD5S_PREFIX + taskId,
+                BYTES_PREFIX + taskId,
+                START_TIME_PREFIX + taskId,
+                "transfer:complete:" + taskId
+        );
+        log.info("已重置重试任务分片缓存: taskId={}", taskId);
     }
 
     /**
@@ -228,6 +279,7 @@ public class TransferTaskCacheManager {
         long seconds = days * 24 * 60 * 60;
         redisRepository.expire(TASK_PREFIX + taskId, seconds);
         redisRepository.expire(CHUNKS_PREFIX + taskId, seconds);
+        redisRepository.expire(CHUNK_MD5S_PREFIX + taskId, seconds);
         redisRepository.expire(BYTES_PREFIX + taskId, seconds);
         redisRepository.expire(START_TIME_PREFIX + taskId, seconds);
     }

@@ -74,6 +74,7 @@ export default function UploadModal({
 }: UploadModalProps) {
   const { t } = useTranslation('files')
   const [fileList, setFileList] = useState<FileWithPath[]>([])
+  const [emptyDirs, setEmptyDirs] = useState<string[]>([])
   const [isDragging, setIsDragging] = useState(false)
 
   const { startUploadSession, createTask, createTasksWithDirectory } =
@@ -82,22 +83,20 @@ export default function UploadModal({
   useEffect(() => {
     if (!open) {
       setFileList([])
+      setEmptyDirs([])
     }
   }, [open])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []) as FileWithPath[]
+    e.target.value = ''
+    if (files.length === 0) return
 
     if (isDirectoryMode) {
       // 目录模式：不限制数量
-      setFileList([...fileList, ...files])
+      setFileList((prev) => [...prev, ...files])
     } else {
-      // 文件模式：限制 10 个
-      if (files.length + fileList.length > 10) {
-        toast.warning(t('upload.toastMax'))
-        return
-      }
-      setFileList([...fileList, ...files])
+      setFileList((prev) => [...prev, ...files])
     }
   }
 
@@ -121,6 +120,7 @@ export default function UploadModal({
 
     const items = Array.from(e.dataTransfer.items)
     const files: FileWithPath[] = []
+    const droppedEmptyDirs: string[] = []
 
     const readAllEntries = (
       reader: FileSystemDirectoryReader
@@ -140,7 +140,7 @@ export default function UploadModal({
         readBatch()
       })
 
-    // 递归读取文件夹，并行处理同级 entries
+    // 递归读取文件夹，并行处理同级 entries，同时保留空文件夹路径
     const readEntry = async (entry: any, path = ''): Promise<void> => {
       if (entry.isFile) {
         const file = await new Promise<File>((resolve, reject) =>
@@ -154,12 +154,17 @@ export default function UploadModal({
         })
         files.push(file as FileWithPath)
       } else if (entry.isDirectory) {
+        const dirPath = path + entry.name
         const children = await readAllEntries(
           (entry as FileSystemDirectoryEntry).createReader()
         )
+        if (children.length === 0) {
+          droppedEmptyDirs.push(dirPath)
+          return
+        }
         await Promise.all(
           children.map((childEntry) =>
-            readEntry(childEntry, path + entry.name + '/')
+            readEntry(childEntry, dirPath + '/')
           )
         )
       }
@@ -171,33 +176,34 @@ export default function UploadModal({
 
     if (entries.length > 0) {
       try {
-        // 并行处理所有顶层拖拽项
+        // 并行处理所有顶层拖拽项（支持单文件、多文件、文件夹、混合拖拽）
         await Promise.all(entries.map((entry) => readEntry(entry)))
       } catch {
         toast.error(t('upload.readFolderFailed'))
         return
       }
-      if (files.length > 0) {
-        setFileList((prev) => [...prev, ...files])
+      if (files.length > 0 || droppedEmptyDirs.length > 0) {
+        if (files.length > 0) {
+          setFileList((prev) => [...prev, ...files])
+        }
+        if (droppedEmptyDirs.length > 0) {
+          setEmptyDirs((prev) =>
+            Array.from(new Set([...prev, ...droppedEmptyDirs]))
+          )
+        }
         return
       }
     }
 
     // fallback：使用传统方式
     const fallbackFiles = Array.from(e.dataTransfer.files) as FileWithPath[]
-    if (!isDirectoryMode && fallbackFiles.length > 0) {
-      setFileList((prev) => {
-        if (!isDirectoryMode && fallbackFiles.length + prev.length > 10) {
-          toast.warning(t('upload.toastMax'))
-          return prev
-        }
-        return [...prev, ...fallbackFiles]
-      })
+    if (fallbackFiles.length > 0) {
+      setFileList((prev) => [...prev, ...fallbackFiles])
     }
-  }, [isDirectoryMode, t])
+  }, [t])
 
   const handleSubmit = () => {
-    if (fileList.length === 0) {
+    if (fileList.length === 0 && emptyDirs.length === 0) {
       toast.warning(
         isDirectoryMode ? t('upload.pickFolder') : t('upload.pickFile')
       )
@@ -205,6 +211,11 @@ export default function UploadModal({
     }
 
     const selectedFiles = [...fileList]
+    const selectedEmptyDirs = [...emptyDirs]
+    const hasDirectoryStructure =
+      isDirectoryMode ||
+      selectedEmptyDirs.length > 0 ||
+      selectedFiles.some((f) => f.webkitRelativePath?.includes('/'))
     const sessionId = startUploadSession()
 
     // 先关闭弹窗并让浏览器完成一帧渲染，避免大量文件的路径解析和
@@ -215,18 +226,26 @@ export default function UploadModal({
       window.setTimeout(() => {
         void (async () => {
           try {
-            if (isDirectoryMode) {
-              await createTasksWithDirectory(selectedFiles, parentId, sessionId)
-            } else {
-              await Promise.all(
-                selectedFiles.map((file) =>
-                  createTask(file, parentId, sessionId)
-                )
+            if (hasDirectoryStructure) {
+              await createTasksWithDirectory(
+                selectedFiles,
+                parentId,
+                sessionId,
+                selectedEmptyDirs
               )
+            } else {
+              // 分批初始化多文件上传，避免大量文件同时打爆 init 接口
+              const INIT_BATCH_SIZE = 5
+              for (let i = 0; i < selectedFiles.length; i += INIT_BATCH_SIZE) {
+                const batch = selectedFiles.slice(i, i + INIT_BATCH_SIZE)
+                await Promise.all(
+                  batch.map((file) => createTask(file, parentId, sessionId))
+                )
+              }
             }
 
             toast.success(
-              isDirectoryMode
+              hasDirectoryStructure
                 ? t('operations.uploadFolderAdded')
                 : t('operations.uploadFileAdded'),
               {
@@ -245,9 +264,9 @@ export default function UploadModal({
     })
   }
 
-  // 获取显示的文件名
+  // 获取显示的文件名（混合上传或目录模式均展示相对路径）
   const getDisplayName = (file: FileWithPath) => {
-    if (isDirectoryMode && file.webkitRelativePath) {
+    if (file.webkitRelativePath && file.webkitRelativePath.includes('/')) {
       return file.webkitRelativePath
     }
     return file.name
@@ -288,7 +307,7 @@ export default function UploadModal({
             ) : (
               <Upload className='mb-4 h-12 w-12 text-primary' />
             )}
-            <div className='text-base font-medium text-foreground'>
+            <div className='text-base font-semibold text-foreground'>
               {isDirectoryMode
                 ? t('upload.dropFolder')
                 : t('upload.dropFile')}
@@ -300,9 +319,33 @@ export default function UploadModal({
             </div>
           </label>
 
-          {fileList.length > 0 && (
+          {(fileList.length > 0 || emptyDirs.length > 0) && (
             <TooltipProvider>
               <div className='mt-4 max-h-60 space-y-2 overflow-y-auto'>
+                {emptyDirs.map((dir) => (
+                  <div
+                    key={`empty-dir-${dir}`}
+                    className='flex items-center justify-between gap-2 rounded-lg border bg-card p-3 transition-colors hover:bg-accent/50'
+                  >
+                    <div className='flex min-w-0 flex-1 items-center gap-3'>
+                      <FolderUp className='h-4 w-4 shrink-0 text-primary' />
+                      <div className='min-w-0 flex-1'>
+                        <p className='truncate text-sm font-medium'>{dir}</p>
+                        <p className='text-xs text-muted-foreground'>空文件夹</p>
+                      </div>
+                    </div>
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      className='h-8 w-8 shrink-0'
+                      onClick={() =>
+                        setEmptyDirs((prev) => prev.filter((d) => d !== dir))
+                      }
+                    >
+                      <X className='h-4 w-4' />
+                    </Button>
+                  </div>
+                ))}
                 {fileList.map((file, index) => (
                   <FileItem
                     key={index}
@@ -321,7 +364,10 @@ export default function UploadModal({
           <Button variant='outline' onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button onClick={handleSubmit} disabled={fileList.length === 0}>
+          <Button
+            onClick={handleSubmit}
+            disabled={fileList.length === 0 && emptyDirs.length === 0}
+          >
             {t('upload.addToList')}
           </Button>
         </DialogFooter>

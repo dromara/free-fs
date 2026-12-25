@@ -1,5 +1,6 @@
 import { sseService } from '@/services/sse.service'
 import { uploadExecutor } from '@/services/upload-executor'
+import { downloadExecutor } from '@/services/download-executor'
 import type {
   TransferTask,
   TaskStatus,
@@ -14,14 +15,21 @@ import {
   getTransferFiles,
   pauseUpload,
   resumeUpload,
+  retryUpload,
   cancelUpload,
   initUpload,
+  initDownload,
   clearCompletedTasks as clearCompletedTasksApi,
 } from '@/api/transfer'
 import { createFolder } from '@/api/file'
 import { UPLOAD_LIMITS, formatFileSize, shouldFilterFile } from '@/config/upload-limits'
 import { progressCalculator } from '@/utils/progress-calculator'
 import { stateMachine } from '@/utils/transfer-state-machine'
+import {
+  buildZipBlob,
+  triggerSingleBlobSave,
+  type ZipInputEntry,
+} from '@/utils/zip-builder'
 import i18n from '@/i18n'
 import { useUserStore } from './user'
 
@@ -39,6 +47,7 @@ interface TransferStore {
   // Getters
   getTaskList: () => TransferTask[]
   getUploadingTasks: () => TransferTask[]
+  getDownloadingTasks: () => TransferTask[]
   getCompletedTasks: () => TransferTask[]
   getCurrentSessionTasks: () => TransferTask[]
 
@@ -54,17 +63,37 @@ interface TransferStore {
   createTask: (
     file: File,
     parentId?: string,
-    sessionId?: string
+    sessionId?: string,
+    groupMeta?: {
+      batchGroupId?: string
+      batchGroupName?: string
+      relativePath?: string
+    }
   ) => Promise<string>
+  createDownloadTask: (
+    file: { id: string; displayName: string; size: number },
+    fileHandle?: FileSystemFileHandle,
+    batchId?: string,
+    batchGroupName?: string
+  ) => Promise<string>
+  enqueueDownloadTasks: (
+    items: Array<{
+      file: { id: string; displayName: string; size: number }
+      fileHandle?: FileSystemFileHandle
+    }>,
+    options?: { zipFileName?: string }
+  ) => Promise<void>
   createTasksWithDirectory: (
     files: File[],
     parentId?: string,
-    sessionId?: string
+    sessionId?: string,
+    emptyDirs?: string[]
   ) => Promise<void>
   pauseTask: (taskId: string) => Promise<void>
   resumeTask: (taskId: string) => Promise<void>
+  resumeTaskWithFile: (taskId: string, file: File) => Promise<void>
   cancelTask: (taskId: string) => Promise<void>
-  retryTask: (taskId: string) => Promise<void>
+  retryTask: (taskId: string, reselectedFile?: File) => Promise<void>
   clearCompletedTasks: () => Promise<void>
   initSSE: () => Promise<void>
   disconnectSSE: () => void
@@ -89,7 +118,139 @@ let callbacksInitialized = false
 let hasCheckedUnfinishedTasks = false
 let pollingTimerId: number | null = null
 let beforeUnloadWarningSetup = false
+let syncTasksSeq = 0
+interface PendingDownloadQueueItem {
+  tempTaskId: string
+  file: { id: string; displayName: string; size: number }
+  fileHandle?: FileSystemFileHandle
+  batchId?: string
+  batchGroupName?: string
+}
+interface TaskGroupMeta {
+  batchGroupId: string
+  batchGroupName: string
+  relativePath?: string
+}
+const TRANSFER_GROUP_META_KEY = 'free-fs-transfer-group-meta-v1'
+const MAX_STORED_GROUP_META = 500
+
+function loadGroupMetaMap(): Record<string, TaskGroupMeta> {
+  if (typeof window === 'undefined') return {}
+  try {
+    const raw = window.localStorage.getItem(TRANSFER_GROUP_META_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+let groupMetaCache: Record<string, TaskGroupMeta> = loadGroupMetaMap()
+
+function saveTaskGroupMeta(taskId: string, meta?: TaskGroupMeta) {
+  if (!meta?.batchGroupId || !meta?.batchGroupName) return
+  groupMetaCache[taskId] = meta
+  const keys = Object.keys(groupMetaCache)
+  if (keys.length > MAX_STORED_GROUP_META) {
+    const trimmed: Record<string, TaskGroupMeta> = {}
+    keys.slice(keys.length - MAX_STORED_GROUP_META).forEach((k) => {
+      trimmed[k] = groupMetaCache[k]
+    })
+    groupMetaCache = trimmed
+  }
+  try {
+    window.localStorage.setItem(
+      TRANSFER_GROUP_META_KEY,
+      JSON.stringify(groupMetaCache)
+    )
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+function getTaskGroupMeta(taskId: string): TaskGroupMeta | undefined {
+  return groupMetaCache[taskId]
+}
+interface BatchZipState {
+  zipFileName: string
+  remaining: number
+  entries: ZipInputEntry[]
+}
+const pendingDownloadQueue: PendingDownloadQueueItem[] = []
+const activeDownloadBatches = new Map<string, BatchZipState>()
+const taskToBatchId = new Map<string, string>()
+let isDrainingDownloadQueue = false
+
+async function settleBatchItem(
+  batchId: string | undefined,
+  entry?: ZipInputEntry
+): Promise<void> {
+  if (!batchId) return
+  const batch = activeDownloadBatches.get(batchId)
+  if (!batch) return
+  if (entry) {
+    batch.entries.push(entry)
+  }
+  batch.remaining -= 1
+  if (batch.remaining <= 0) {
+    activeDownloadBatches.delete(batchId)
+    if (batch.entries.length === 1) {
+      triggerSingleBlobSave(batch.entries[0].blob, batch.entries[0].name)
+    } else if (batch.entries.length > 1) {
+      const zipBlob = await buildZipBlob(batch.entries)
+      triggerSingleBlobSave(zipBlob, batch.zipFileName)
+    }
+  }
+}
 const POLLING_INTERVAL = 3000
+const MIN_CHUNK_SIZE = 5 * 1024 * 1024
+const MAX_MULTIPART_CHUNKS = 10000
+
+function resolveEffectiveChunkSize(
+  fileSize: number,
+  configuredChunkSize?: number
+): number {
+  const base = Math.max(configuredChunkSize || MIN_CHUNK_SIZE, MIN_CHUNK_SIZE)
+  if (fileSize <= 0) return base
+  const minForLimit = Math.ceil(fileSize / MAX_MULTIPART_CHUNKS)
+  return Math.max(base, minForLimit)
+}
+
+function createNeedReselectFileError(): Error & { code: string } {
+  const err = new Error('请重新选择原文件以继续上传') as Error & {
+    code: string
+  }
+  err.code = 'NEED_RESELECT_FILE'
+  return err
+}
+
+function ensureUploadExecutorCallbacks(get: () => TransferStore): void {
+  if (callbacksInitialized) return
+  callbacksInitialized = true
+  uploadExecutor.setCallbacks({
+    onTransition: (taskId, status) => {
+      get().transitionTo(taskId, status as TaskStatus)
+    },
+    onProgress: (taskId, data) => {
+      get().updateProgress(taskId, data)
+    },
+    onError: (taskId, errorMessage) => {
+      get().setTaskError(taskId, errorMessage)
+    },
+  })
+  downloadExecutor.setCallbacks({
+    onTransition: (taskId, status) => {
+      get().transitionTo(taskId, status as TaskStatus)
+    },
+    onProgress: (taskId, data) => {
+      get().updateProgress(taskId, data)
+    },
+    onError: (taskId, errorMessage) => {
+      get().setTaskError(taskId, errorMessage)
+    },
+  })
+}
 
 function normalizeTaskStatus(
   status: FileTransferTaskVO['status']
@@ -101,9 +262,16 @@ function convertVOToTask(vo: FileTransferTaskVO): TransferTask {
   const now = Date.now()
   const progress = vo.progress ?? 0
   const formattedProgress = Math.round(progress)
+  const startMs = vo.startTime ? new Date(vo.startTime).getTime() : NaN
+  const completeMs = vo.completeTime ? new Date(vo.completeTime).getTime() : NaN
+  const createdAt = Number.isFinite(startMs) ? startMs : now
+  const completedAt = Number.isFinite(completeMs) ? completeMs : undefined
+
+  const groupMeta = getTaskGroupMeta(vo.taskId)
 
   return {
     taskId: vo.taskId,
+    taskType: vo.taskType ?? 'upload',
     fileName: vo.fileName,
     fileSize: vo.fileSize,
     status: normalizeTaskStatus(vo.status),
@@ -112,12 +280,64 @@ function convertVOToTask(vo: FileTransferTaskVO): TransferTask {
     speed: vo.speed ?? 0,
     remainingTime: vo.remainTime ?? 0,
     errorMessage: vo.errorMsg,
-    createdAt: vo.startTime ? new Date(vo.startTime).getTime() : now,
-    updatedAt: now,
+    createdAt,
+    updatedAt: completedAt ?? now,
+    completedAt,
     parentId: vo.parentId,
     totalChunks: vo.totalChunks,
     uploadedChunks: vo.uploadedChunks,
     chunkSize: vo.chunkSize,
+    batchGroupId: groupMeta?.batchGroupId,
+    batchGroupName: groupMeta?.batchGroupName,
+    relativePath: groupMeta?.relativePath,
+  }
+}
+
+async function drainDownloadQueue(
+  get: () => TransferStore,
+  set: (partial: Partial<TransferStore>) => void
+): Promise<void> {
+  if (isDrainingDownloadQueue) return
+  isDrainingDownloadQueue = true
+  try {
+    while (pendingDownloadQueue.length > 0) {
+      const maxConcurrent =
+        useUserStore.getState().transferSetting?.concurrentDownloadQuantity || 3
+      const activeDownloads = Array.from(get().tasks.values()).filter(
+        (task) =>
+          task.taskType === 'download' &&
+          !task.taskId.startsWith('dl-queue-') &&
+          ['initialized', 'downloading', 'paused'].includes(task.status)
+      ).length
+
+      if (activeDownloads >= maxConcurrent) {
+        break
+      }
+
+      const nextItem = pendingDownloadQueue.shift()
+      if (!nextItem) break
+
+      // 移除占位排队项，换为真实后端任务
+      const withoutTemp = new Map(get().tasks)
+      withoutTemp.delete(nextItem.tempTaskId)
+      set({ tasks: withoutTemp })
+
+      try {
+        await get().createDownloadTask(
+          nextItem.file,
+          nextItem.fileHandle,
+          nextItem.batchId,
+          nextItem.batchGroupName
+        )
+      } catch (err: any) {
+        const msg =
+          err?.response?.data?.msg || err?.message || '初始化下载任务失败'
+        toast.error(`${nextItem.file.displayName}: ${msg}`)
+        void settleBatchItem(nextItem.batchId)
+      }
+    }
+  } finally {
+    isDrainingDownloadQueue = false
   }
 }
 
@@ -136,15 +356,26 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
   getUploadingTasks: () =>
     get()
       .getTaskList()
-      .filter((task) =>
-        [
-          'idle',
-          'initialized',
-          'checking',
-          'uploading',
-          'paused',
-          'merging',
-        ].includes(task.status)
+      .filter(
+        (task) =>
+          task.taskType !== 'download' &&
+          [
+            'idle',
+            'initialized',
+            'checking',
+            'uploading',
+            'paused',
+            'merging',
+          ].includes(task.status)
+      ),
+
+  getDownloadingTasks: () =>
+    get()
+      .getTaskList()
+      .filter(
+        (task) =>
+          task.taskType === 'download' &&
+          ['idle', 'initialized', 'downloading', 'paused'].includes(task.status)
       ),
 
   getCompletedTasks: () =>
@@ -179,12 +410,16 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
 
     const updatedTask = stateMachine.transition(task, newStatus)
     if (updatedTask) {
+      const finalizedTask: TransferTask =
+        newStatus === 'completed'
+          ? { ...updatedTask, completedAt: updatedTask.completedAt ?? Date.now() }
+          : updatedTask
       const newTasks = new Map(tasks)
-      newTasks.set(taskId, updatedTask)
+      newTasks.set(taskId, finalizedTask)
       set({ tasks: newTasks })
 
       if (newStatus === 'completed' && !completedActionsTriggered.has(taskId)) {
-        get().triggerCompletedActions(updatedTask)
+        get().triggerCompletedActions(finalizedTask)
       }
 
       get().checkAndStartPolling()
@@ -198,6 +433,19 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     const { completedActionsTriggered, fileCache, fileListRefreshVersion } =
       get()
     completedActionsTriggered.add(task.taskId)
+
+    if (task.taskType === 'download') {
+      toast.success(
+        i18n.t('transfer:page.toastDownloadComplete', {
+          name: task.fileName,
+          defaultValue: `「${task.fileName}」下载完成`,
+        })
+      )
+      progressCalculator.clear(task.taskId)
+      void drainDownloadQueue(get, set)
+      return
+    }
+
     set({ fileListRefreshVersion: fileListRefreshVersion + 1 })
 
     toast.success(
@@ -240,11 +488,25 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       if (!errorNotificationTriggered.has(taskId)) {
         errorNotificationTriggered.add(taskId)
         toast.error(
-          i18n.t('files:uploadPanel.toastFileFailed', {
-            name: task.fileName,
-            message: errorMessage,
-          })
+          task.taskType === 'download'
+            ? i18n.t('transfer:page.toastDownloadFailed', {
+                name: task.fileName,
+                message: errorMessage,
+                defaultValue: `文件 "${task.fileName}" 下载失败: ${errorMessage}`,
+              })
+            : i18n.t('files:uploadPanel.toastFileFailed', {
+                name: task.fileName,
+                message: errorMessage,
+              })
         )
+      }
+      if (task.taskType === 'download') {
+        const batchId = taskToBatchId.get(taskId)
+        if (batchId) {
+          taskToBatchId.delete(taskId)
+          void settleBatchItem(batchId)
+        }
+        void drainDownloadQueue(get, set)
       }
     }
   },
@@ -390,10 +652,13 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
   },
 
   syncTasks: async () => {
+    const seq = ++syncTasksSeq
     try {
       const taskVOs = await getTransferFiles()
-      const { tasks } = get()
+      // 丢弃过期响应，避免慢请求覆盖较新的本地/服务端状态
+      if (seq !== syncTasksSeq) return
 
+      const { tasks } = get()
       const newTasks = new Map(tasks)
 
       // 确保 taskVOs 是数组
@@ -468,10 +733,27 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       })
 
       const backendTaskIds = new Set(taskList.map((vo) => vo.taskId))
-      newTasks.forEach((_, taskId) => {
+      const now = Date.now()
+      newTasks.forEach((task, taskId) => {
         if (!backendTaskIds.has(taskId)) {
-          newTasks.delete(taskId)
-          progressCalculator.clear(taskId)
+          // 保护正在本地执行中、本地排队中或刚刚创建的任务，防止并发拉取列表时把新上传/下载任务误删
+          const isLocallyActive =
+            taskId.startsWith('dl-queue-') ||
+            Boolean(uploadExecutor.getTaskContext(taskId)) ||
+            Boolean(downloadExecutor.getTaskContext(taskId)) ||
+            ([
+              'idle',
+              'initialized',
+              'checking',
+              'uploading',
+              'downloading',
+              'merging',
+            ].includes(task.status) &&
+              now - task.createdAt < 15_000)
+          if (!isLocallyActive) {
+            newTasks.delete(taskId)
+            progressCalculator.clear(taskId)
+          }
         }
       })
 
@@ -496,7 +778,7 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     return sessionId
   },
 
-  createTask: async (file, parentId, sessionId) => {
+  createTask: async (file, parentId, sessionId, groupMeta) => {
     // 从用户 store 获取传输设置
     const userStore = useUserStore.getState()
     if (!userStore.transferSetting) {
@@ -504,25 +786,12 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     }
 
     const settings = userStore.transferSetting!
-    const chunkSize = settings.chunkSize
+    const chunkSize = resolveEffectiveChunkSize(file.size, settings.chunkSize)
     const concurrency = settings.concurrentUploadQuantity
 
-    if (!callbacksInitialized) {
-      callbacksInitialized = true
-      uploadExecutor.setCallbacks({
-        onTransition: (taskId, status) => {
-          get().transitionTo(taskId, status as TaskStatus)
-        },
-        onProgress: (taskId, data) => {
-          get().updateProgress(taskId, data)
-        },
-        onError: (taskId, errorMessage) => {
-          get().setTaskError(taskId, errorMessage)
-        },
-      })
-    }
+    ensureUploadExecutorCallbacks(get)
 
-    const totalChunks = Math.ceil(file.size / chunkSize)
+    const totalChunks = file.size === 0 ? 0 : Math.ceil(file.size / chunkSize)
 
     const taskId = await initUpload({
       fileName: file.name,
@@ -533,10 +802,19 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       mimeType: file.type || 'application/octet-stream',
     })
 
+    if (groupMeta?.batchGroupId && groupMeta?.batchGroupName) {
+      saveTaskGroupMeta(taskId, {
+        batchGroupId: groupMeta.batchGroupId,
+        batchGroupName: groupMeta.batchGroupName,
+        relativePath: groupMeta.relativePath,
+      })
+    }
+
     const now = Date.now()
 
     const task: TransferTask = {
       taskId,
+      taskType: 'upload',
       fileName: file.name,
       fileSize: file.size,
       status: 'idle',
@@ -551,6 +829,9 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       totalChunks,
       uploadedChunks: 0,
       chunkSize,
+      batchGroupId: groupMeta?.batchGroupId,
+      batchGroupName: groupMeta?.batchGroupName,
+      relativePath: groupMeta?.relativePath,
     }
 
     const { tasks, fileCache, sessionTasks, currentSessionId } = get()
@@ -583,7 +864,12 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     return taskId
   },
 
-  createTasksWithDirectory: async (files, parentId, sessionId) => {
+  createTasksWithDirectory: async (
+    files,
+    parentId,
+    sessionId,
+    emptyDirs = []
+  ) => {
     interface FileWithPath {
       webkitRelativePath?: string
     }
@@ -654,7 +940,7 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       toast.info(`已自动过滤 ${filteredCount} 个系统文件`)
     }
 
-    if (filteredFiles.length === 0) {
+    if (filteredFiles.length === 0 && emptyDirs.length === 0) {
       toast.warning('没有可上传的文件')
       return
     }
@@ -664,8 +950,18 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     const dirMap = new Map<string, string>() // path -> folderId
     const filesByDir = new Map<string, File[]>() // dirPath -> files
 
-    // 收集所有目录路径
+    // 收集所有目录路径（含空文件夹路径）
     const allDirs = new Set<string>()
+    emptyDirs.forEach((rawDir) => {
+      const cleaned = rawDir.replace(/^\/+|\/+$/g, '')
+      if (!cleaned) return
+      const parts = cleaned.split('/').filter(Boolean)
+      let currentPath = ''
+      for (let i = 0; i < parts.length; i++) {
+        currentPath += (i > 0 ? '/' : '') + parts[i]
+        allDirs.add(currentPath)
+      }
+    })
     filteredFiles.forEach((file) => {
       const relativePath = file.webkitRelativePath || file.name
       const pathParts = relativePath.split('/')
@@ -737,19 +1033,47 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
         }
       }
 
-      // ========== 上传所有文件 ==========
-      
-      const uploadPromises: Promise<string>[] = []
-      
+      // ========== 分批初始化上传任务，避免千级文件瞬间并发压垮接口 ==========
+      const folderGroupSeed = sessionId || `dir-${Date.now()}`
+      const tasksToInit: Array<{
+        file: File
+        targetParentId?: string
+        groupMeta?: {
+          batchGroupId?: string
+          batchGroupName?: string
+          relativePath?: string
+        }
+      }> = []
       filesByDir.forEach((dirFiles, dirPath) => {
         const targetParentId = dirPath ? dirMap.get(dirPath) : parentId
-        
+        const rootFolderName = dirPath ? dirPath.split('/')[0] : undefined
         dirFiles.forEach((file) => {
-          uploadPromises.push(get().createTask(file, targetParentId, sessionId))
+          const relPath =
+            (file as File & { webkitRelativePath?: string })
+              .webkitRelativePath || file.name
+          tasksToInit.push({
+            file,
+            targetParentId,
+            groupMeta: rootFolderName
+              ? {
+                  batchGroupId: `folder-${folderGroupSeed}-${rootFolderName}`,
+                  batchGroupName: rootFolderName,
+                  relativePath: relPath,
+                }
+              : undefined,
+          })
         })
       })
 
-      await Promise.all(uploadPromises)
+      const INIT_BATCH_SIZE = 5
+      for (let i = 0; i < tasksToInit.length; i += INIT_BATCH_SIZE) {
+        const batch = tasksToInit.slice(i, i + INIT_BATCH_SIZE)
+        await Promise.all(
+          batch.map(({ file, targetParentId, groupMeta }) =>
+            get().createTask(file, targetParentId, sessionId, groupMeta)
+          )
+        )
+      }
       
       toast.success(`已添加 ${filteredFiles.length} 个文件到上传队列`)
     } catch (error) {
@@ -758,12 +1082,156 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     }
   },
 
+  createDownloadTask: async (file, fileHandle, batchId, batchGroupName) => {
+    const userStore = useUserStore.getState()
+    if (!userStore.transferSetting) {
+      await userStore.loadTransferSetting()
+    }
+    const settings = useUserStore.getState().transferSetting
+    const configuredChunkSize = settings?.chunkSize || MIN_CHUNK_SIZE
+    const concurrency = settings?.concurrentDownloadQuantity || 3
+
+    ensureUploadExecutorCallbacks(get)
+
+    const initRes = await initDownload({
+      fileId: file.id,
+      chunkSize: configuredChunkSize,
+    })
+
+    if (batchId) {
+      taskToBatchId.set(initRes.taskId, batchId)
+      if (batchGroupName) {
+        saveTaskGroupMeta(initRes.taskId, {
+          batchGroupId: batchId,
+          batchGroupName,
+        })
+      }
+    }
+
+    const now = Date.now()
+    const downloadedCount = initRes.downloadedChunks?.length ?? 0
+    const initialProgress =
+      initRes.totalChunks > 0
+        ? Math.min(100, Math.round((downloadedCount / initRes.totalChunks) * 100))
+        : 0
+
+    const task: TransferTask = {
+      taskId: initRes.taskId,
+      taskType: 'download',
+      fileName: initRes.fileName || file.displayName,
+      fileSize: initRes.fileSize ?? file.size,
+      status: 'downloading',
+      progress: initialProgress,
+      uploadedBytes: Math.min(
+        initRes.fileSize ?? file.size,
+        downloadedCount * initRes.chunkSize
+      ),
+      speed: 0,
+      remainingTime: 0,
+      createdAt: now,
+      updatedAt: now,
+      totalChunks: initRes.totalChunks,
+      uploadedChunks: downloadedCount,
+      chunkSize: initRes.chunkSize,
+      batchGroupId: batchId,
+      batchGroupName,
+    }
+
+    const newTasks = new Map(get().tasks)
+    newTasks.set(initRes.taskId, task)
+    set({ tasks: newTasks })
+    get().checkAndStartPolling()
+
+    downloadExecutor
+      .start({
+        taskId: initRes.taskId,
+        fileName: task.fileName,
+        fileSize: task.fileSize,
+        totalChunks: initRes.totalChunks,
+        chunkSize: initRes.chunkSize,
+        downloadedChunks: initRes.downloadedChunks || [],
+        concurrency,
+        fileHandle,
+        onCompleteBlob: batchId
+          ? (blob) => {
+              taskToBatchId.delete(initRes.taskId)
+              void settleBatchItem(batchId, {
+                name: task.fileName,
+                blob,
+              })
+            }
+          : undefined,
+      })
+      .catch(() => {
+        // Error already reported via callback
+      })
+
+    return initRes.taskId
+  },
+
+  enqueueDownloadTasks: async (items, options) => {
+    if (items.length === 0) return
+
+    const userStore = useUserStore.getState()
+    if (!userStore.transferSetting) {
+      await userStore.loadTransferSetting()
+    }
+
+    const now = Date.now()
+    const newTasks = new Map(get().tasks)
+
+    let batchId: string | undefined
+    let batchGroupName: string | undefined
+    if (options?.zipFileName && items.length > 1) {
+      batchId = `dl-batch-${now}-${Math.random().toString(36).slice(2, 7)}`
+      batchGroupName = options.zipFileName.replace(/\.zip$/i, '')
+      activeDownloadBatches.set(batchId, {
+        zipFileName: options.zipFileName,
+        remaining: items.length,
+        entries: [],
+      })
+    }
+
+    items.forEach((item, idx) => {
+      const tempTaskId = `dl-queue-${now}-${idx}-${Math.random().toString(36).slice(2, 7)}`
+      pendingDownloadQueue.push({
+        tempTaskId,
+        file: item.file,
+        fileHandle: item.fileHandle,
+        batchId,
+        batchGroupName,
+      })
+      newTasks.set(tempTaskId, {
+        taskId: tempTaskId,
+        taskType: 'download',
+        fileName: item.file.displayName,
+        fileSize: item.file.size,
+        status: 'idle',
+        progress: 0,
+        uploadedBytes: 0,
+        speed: 0,
+        remainingTime: 0,
+        createdAt: now + idx,
+        updatedAt: now + idx,
+        batchGroupId: batchId,
+        batchGroupName,
+      })
+    })
+
+    set({ tasks: newTasks })
+    await drainDownloadQueue(get, set)
+  },
+
   pauseTask: async (taskId) => {
     const { tasks } = get()
     const task = tasks.get(taskId)
     if (!task) throw new Error(`Task not found: ${taskId}`)
 
-    uploadExecutor.pause(taskId)
+    if (task.taskType === 'download') {
+      downloadExecutor.pause(taskId)
+    } else {
+      uploadExecutor.pause(taskId)
+    }
 
     if (!get().transitionTo(taskId, 'paused')) {
       throw new Error(`Cannot pause task in status: ${task.status}`)
@@ -778,9 +1246,38 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
   },
 
   resumeTask: async (taskId) => {
-    const { tasks } = get()
+    const { tasks, fileCache } = get()
     const task = tasks.get(taskId)
     if (!task) throw new Error(`Task not found: ${taskId}`)
+
+    if (task.taskType === 'download') {
+      if (!downloadExecutor.getTaskContext(taskId)) {
+        throw new Error('下载会话已失效，请在文件列表中重新发起下载')
+      }
+      ensureUploadExecutorCallbacks(get)
+      if (!get().transitionTo(taskId, 'downloading')) {
+        throw new Error(`Cannot resume download task in status: ${task.status}`)
+      }
+      try {
+        await resumeUpload(taskId)
+        downloadExecutor.resume(taskId).catch(() => {
+          // Silent
+        })
+      } catch (error) {
+        get().transitionTo(taskId, task.status)
+        throw error
+      }
+      return
+    }
+
+    const hasExecutorContext = Boolean(uploadExecutor.getTaskContext(taskId))
+    const cachedFile = fileCache.get(taskId)
+    if (!hasExecutorContext && !cachedFile) {
+      // 页面刷新后浏览器丢失了 File 引用，必须引导用户重新选择原文件，不能只改后端状态导致假 uploading
+      throw createNeedReselectFileError()
+    }
+
+    ensureUploadExecutorCallbacks(get)
 
     if (!get().transitionTo(taskId, 'uploading')) {
       throw new Error(`Cannot resume task in status: ${task.status}`)
@@ -788,13 +1285,48 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
 
     try {
       await resumeUpload(taskId)
-      uploadExecutor.resume(taskId).catch(() => {
-        // Silent
-      })
+      if (hasExecutorContext) {
+        uploadExecutor.resume(taskId).catch(() => {
+          // Silent
+        })
+      } else if (cachedFile) {
+        const userStore = useUserStore.getState()
+        const concurrency =
+          userStore.transferSetting?.concurrentUploadQuantity || 3
+        const taskChunkSize =
+          task.chunkSize ||
+          resolveEffectiveChunkSize(
+            cachedFile.size,
+            userStore.transferSetting?.chunkSize
+          )
+        uploadExecutor
+          .resumeWithFile(taskId, cachedFile, concurrency, taskChunkSize)
+          .catch(() => {
+            // Silent
+          })
+      }
     } catch (error) {
       get().transitionTo(taskId, task.status)
       throw error
     }
+  },
+
+  resumeTaskWithFile: async (taskId, file) => {
+    const { tasks, fileCache } = get()
+    const task = tasks.get(taskId)
+    if (!task) throw new Error(`Task not found: ${taskId}`)
+
+    if (file.size !== task.fileSize) {
+      throw new Error(
+        `所选文件大小不一致（期望 ${formatFileSize(task.fileSize)}，实际 ${formatFileSize(file.size)}），请选择原文件`
+      )
+    }
+
+    const newFileCache = new Map(fileCache)
+    newFileCache.set(taskId, file)
+    set({ fileCache: newFileCache })
+
+    await get().resumeTask(taskId)
   },
 
   cancelTask: async (taskId) => {
@@ -802,7 +1334,26 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     const task = tasks.get(taskId)
     if (!task) throw new Error(`Task not found: ${taskId}`)
 
-    uploadExecutor.cancel(taskId)
+    // 尚未向后端初始化的本地排队下载任务，直接从队列移除即可
+    const queuedIdx = pendingDownloadQueue.findIndex(
+      (q) => q.tempTaskId === taskId
+    )
+    if (queuedIdx !== -1) {
+      const [removed] = pendingDownloadQueue.splice(queuedIdx, 1)
+      const nextTasks = new Map(get().tasks)
+      nextTasks.delete(taskId)
+      set({ tasks: nextTasks })
+      if (removed?.batchId) {
+        void settleBatchItem(removed.batchId)
+      }
+      return
+    }
+
+    if (task.taskType === 'download') {
+      downloadExecutor.cancel(taskId)
+    } else {
+      uploadExecutor.cancel(taskId)
+    }
 
     if (!get().transitionTo(taskId, 'cancelled')) {
       throw new Error(`Cannot cancel task in status: ${task.status}`)
@@ -815,13 +1366,21 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       const newFileCache = new Map(fileCache)
       newFileCache.delete(taskId)
       set({ fileCache: newFileCache })
+      if (task.taskType === 'download') {
+        const batchId = taskToBatchId.get(taskId)
+        if (batchId) {
+          taskToBatchId.delete(taskId)
+          void settleBatchItem(batchId)
+        }
+        void drainDownloadQueue(get, set)
+      }
     } catch (error) {
       get().transitionTo(taskId, task.status)
       throw error
     }
   },
 
-  retryTask: async (taskId) => {
+  retryTask: async (taskId, reselectedFile) => {
     const {
       tasks,
       fileCache,
@@ -835,10 +1394,26 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       throw new Error(`Cannot retry task in status: ${task.status}`)
     }
 
-    const file = fileCache.get(taskId)
+    let file = fileCache.get(taskId)
     if (!file) {
-      throw new Error('File not found in cache, cannot retry')
+      if (!reselectedFile) {
+        throw createNeedReselectFileError()
+      }
+      if (reselectedFile.size !== task.fileSize) {
+        throw new Error(
+          `所选文件大小不一致（期望 ${formatFileSize(task.fileSize)}，实际 ${formatFileSize(reselectedFile.size)}），请选择原文件`
+        )
+      }
+      file = reselectedFile
+      const newFileCache = new Map(fileCache)
+      newFileCache.set(taskId, file)
+      set({ fileCache: newFileCache })
     }
+
+    ensureUploadExecutorCallbacks(get)
+
+    // 先通知后端重置失败任务（中止旧分片、清理缓存并将状态置为 initialized）
+    await retryUpload(taskId)
 
     progressCalculator.reset(taskId)
     completedActionsTriggered.delete(taskId)
@@ -848,9 +1423,10 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
       throw new Error('Failed to transition task to initialized state')
     }
 
-    const updatedTask = tasks.get(taskId)
+    const latestTasks = get().tasks
+    const updatedTask = latestTasks.get(taskId)
     if (updatedTask) {
-      const newTasks = new Map(tasks)
+      const newTasks = new Map(latestTasks)
       newTasks.set(taskId, {
         ...updatedTask,
         progress: 0,
@@ -866,10 +1442,12 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
     const userStore = useUserStore.getState()
     const currentConcurrency =
       userStore.transferSetting?.concurrentUploadQuantity || 3
-    const currentChunkSize =
-      userStore.transferSetting?.chunkSize || 5 * 1024 * 1024
+    // 沿用该任务创建时的 chunkSize，确保与后端 task.chunkSize / totalChunks 完全一致
+    const taskChunkSize =
+      task.chunkSize ||
+      resolveEffectiveChunkSize(file.size, userStore.transferSetting?.chunkSize)
     uploadExecutor
-      .start(taskId, file, currentConcurrency, currentChunkSize)
+      .start(taskId, file, currentConcurrency, taskChunkSize)
       .catch(() => {
         // Silent
       })

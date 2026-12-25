@@ -130,7 +130,7 @@ export function BulkSelectionBar({
           'fixed bottom-6 left-1/2 z-50 isolate -translate-x-1/2',
           'rounded-full border border-border/80 bg-card/95 px-3.5 py-2 shadow-lg backdrop-blur-md',
           'flex items-center gap-2.5',
-          'transition-all duration-200 ease-out',
+          'transition-[opacity,transform] duration-150 ease-out',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
         )}
       >

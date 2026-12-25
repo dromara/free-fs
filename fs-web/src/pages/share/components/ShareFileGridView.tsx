@@ -1,8 +1,8 @@
 import type { FileItem } from '@/types/file'
-import { Eye, Download, MoreVertical } from 'lucide-react'
+import { Download, Eye, MoreVertical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { formatFileTime } from '@/utils/format'
+import { formatDate, formatFileSize } from '@/utils/format'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -34,89 +34,91 @@ export function ShareFileGridView({
   const handleDoubleClick = (file: FileItem) => {
     if (file.isDir) {
       onFileClick(file)
+    } else if (hasPreviewPermission()) {
+      onPreview(file)
     }
   }
 
   return (
-    <div className='p-4'>
-      <div className='grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-4'>
-        {fileList.map((file) => (
-          <div
-            key={file.id}
-            className={cn(
-              'group relative rounded-lg p-4 pb-2 text-center transition-all',
-              'hover:bg-accent',
-              file.isDir && 'cursor-pointer'
-            )}
-            onDoubleClick={() => handleDoubleClick(file)}
-          >
-            {/* 更多操作 */}
-            {((!file.isDir && hasPreviewPermission()) ||
-              hasDownloadPermission()) && (
-              <div className='absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100'>
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger
-                    asChild
+    <div className='grid grid-cols-[repeat(auto-fill,minmax(164px,1fr))] items-stretch gap-3'>
+      {fileList.map((file) => (
+        <div
+          key={file.id}
+          className={cn(
+            'group relative flex cursor-pointer flex-col rounded-xl p-2 transition-colors duration-150 select-none',
+            'hover:bg-muted/50'
+          )}
+          onDoubleClick={() => handleDoubleClick(file)}
+        >
+          {/* 卡片右上角竖三点菜单 */}
+          {((!file.isDir && hasPreviewPermission()) ||
+            hasDownloadPermission()) && (
+            <div className='absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100'>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger
+                  asChild
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='size-7 bg-background/95 shadow-sm backdrop-blur-sm transition-colors hover:bg-background'
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      className='h-7 w-7 bg-background/95 shadow-sm backdrop-blur-sm hover:scale-105 hover:bg-background hover:shadow-md'
-                      onClick={(e) => e.stopPropagation()}
+                    <MoreVertical className='size-4' />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align='end'>
+                  {!file.isDir && hasPreviewPermission() && (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onPreview(file)
+                      }}
                     >
-                      <MoreVertical className='h-4 w-4' />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align='end'>
-                    {!file.isDir && hasPreviewPermission() && (
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onPreview(file)
-                        }}
-                      >
-                        <Eye className='mr-2 h-4 w-4' />
-                        {t('fileList.preview')}
-                      </DropdownMenuItem>
-                    )}
-                    {hasDownloadPermission() && (
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onDownload(file)
-                        }}
-                      >
-                        <Download className='mr-2 h-4 w-4' />
-                        {t('fileList.download')}
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            )}
-
-            {/* 文件图标 */}
-            <div className='mb-3 flex h-20 items-center justify-center pt-1'>
-              <FileIcon
-                type={file.isDir ? 'dir' : file.suffix || ''}
-                size={56}
-                className='transition-transform group-hover:scale-105'
-              />
+                      <Eye className='size-4' />
+                      {t('fileList.preview')}
+                    </DropdownMenuItem>
+                  )}
+                  {hasDownloadPermission() && (
+                    <DropdownMenuItem
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onDownload(file)
+                      }}
+                    >
+                      <Download className='size-4' />
+                      {t('fileList.download')}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
+          )}
 
-            {/* 文件名 */}
-            <div className='mb-1 truncate px-1 text-sm leading-snug font-normal text-foreground'>
-              {file.displayName}
-            </div>
-
-            {/* 修改时间 */}
-            <div className='text-xs text-muted-foreground'>
-              {formatFileTime(file.updateTime)}
-            </div>
+          {/* 无底框居中舞台（与主文件页完全一致） */}
+          <div className='mb-1.5 flex h-24 w-full items-center justify-center'>
+            <FileIcon
+              type={file.isDir ? 'dir' : file.suffix || ''}
+              size={file.isDir ? 68 : 58}
+            />
           </div>
-        ))}
-      </div>
+
+          <div className='flex items-center justify-center px-1'>
+            <span
+              className='max-w-full truncate text-center text-compact font-medium text-foreground'
+              title={file.displayName}
+            >
+              {file.displayName}
+            </span>
+          </div>
+          <div className='mt-0.5 truncate px-1 text-center text-[11px] tabular-nums text-muted-foreground'>
+            {file.isDir
+              ? `${t('fileList.folderType')} · ${formatDate(file.updateTime, 'YYYY/MM/DD')}`
+              : `${formatFileSize(file.size)} · ${formatDate(file.updateTime, 'YYYY/MM/DD')}`}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

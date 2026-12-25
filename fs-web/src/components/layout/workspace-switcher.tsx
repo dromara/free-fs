@@ -2,16 +2,18 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import {
-  RiAddLine,
-  RiBuildingLine,
-  RiExpandUpDownLine,
-  RiSettings3Line,
-  RiUserAddLine,
-} from '@remixicon/react'
+  Check,
+  ChevronsUpDown,
+  Plus,
+  Settings,
+  UserPlus,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { useWorkspaceStore } from '@/store/workspace'
 import { useAuth } from '@/contexts/auth-context'
 import { useSettingsModal } from '@/contexts/settings-modal-context'
+import { Logo } from '@/components/logo'
+import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +28,11 @@ import {
   SidebarMenuButton,
   useSidebar,
 } from '@/components/ui/sidebar'
+
+function getWorkspaceInitial(name?: string) {
+  if (!name) return 'F'
+  return name.trim().charAt(0).toUpperCase()
+}
 
 export function WorkspaceSwitcher() {
   const { t } = useTranslation('layout')
@@ -69,108 +76,143 @@ export function WorkspaceSwitcher() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size='lg'
-              className='group-data-[collapsible=icon]:h-auto! group-data-[collapsible=icon]:w-auto! group-data-[collapsible=icon]:p-2!'
+              className='h-11 gap-2.5 rounded-[10px] px-2 hover:bg-foreground/[0.04] data-[state=open]:bg-foreground/[0.045] group-data-[collapsible=icon]:h-10! group-data-[collapsible=icon]:w-10! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!'
             >
-              <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
-                <RiBuildingLine className='h-4 w-4' />
-              </div>
+              <Logo
+                className='size-7 shrink-0 text-foreground'
+                glyphColor='var(--background)'
+              />
               {state === 'expanded' && (
                 <>
-                  <div className='grid flex-1 text-left text-sm leading-tight'>
-                    <span className='truncate font-semibold'>
+                  <div className='grid flex-1 text-left leading-tight'>
+                    <span className='truncate text-[13.5px] font-semibold tracking-[-0.01em] text-foreground'>
                       {displayName}
                     </span>
+                    <span className='truncate text-[11px] font-normal text-muted-foreground/85'>
+                      {currentWorkspace
+                        ? t('workspaceSwitcher.memberCount', {
+                            count: currentWorkspace.memberCount,
+                          })
+                        : 'Free FS'}
+                    </span>
                   </div>
-                  <RiExpandUpDownLine className='ml-auto h-4 w-4 shrink-0 opacity-50' />
+                  <ChevronsUpDown
+                    strokeWidth={1.75}
+                    className='ml-auto size-3.5 shrink-0 text-muted-foreground/70'
+                  />
                 </>
               )}
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className='w-80 rounded-lg'
+            className='w-72 p-1.5'
             side={isMobile ? 'bottom' : 'right'}
             align='start'
-            sideOffset={4}
+            sideOffset={8}
           >
             {currentWorkspace && (
               <>
-                <div className='p-4 pb-3'>
-                  <div className='flex items-start gap-3'>
-                    <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
-                      <RiBuildingLine className='h-6 w-6' />
+                <div className='px-2 py-2'>
+                  <div className='flex items-center gap-2.5'>
+                    <div className='flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-foreground text-sm font-semibold text-background'>
+                      {getWorkspaceInitial(currentWorkspace.name)}
                     </div>
-                    <div className='flex-1 min-w-0'>
-                      <h3 className='font-semibold text-base leading-tight truncate'>
+                    <div className='min-w-0 flex-1'>
+                      <div className='truncate text-sm font-semibold text-foreground'>
                         {currentWorkspace.name}
-                      </h3>
-                      <p className='text-sm text-muted-foreground mt-1'>
+                      </div>
+                      <div className='text-xs text-muted-foreground'>
                         {t('workspaceSwitcher.memberCount', {
                           count: currentWorkspace.memberCount,
                         })}
-                      </p>
+                      </div>
                     </div>
                   </div>
-                  <div className='flex gap-2 mt-3'>
-                    <button
+                  <div className='mt-3 flex gap-1.5'>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
                       onClick={(e) => {
                         e.stopPropagation()
-                        openSettings('workspace')
+                        navigate(`/w/${currentWorkspace.slug}/workspace-settings`)
                       }}
-                      className='flex-1 flex items-center justify-center gap-2 h-8 px-3 text-xs rounded-md border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors'
+                      className='h-7.5 flex-1 gap-1.5 text-xs'
                     >
-                      <RiSettings3Line className='h-4 w-4' />
+                      <Settings strokeWidth={1.75} className='size-3.5' />
                       <span>{t('workspaceSwitcher.settings')}</span>
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      type='button'
+                      variant='outline'
+                      size='sm'
                       onClick={(e) => {
                         e.stopPropagation()
-                        openSettings('members')
+                        navigate(`/w/${currentWorkspace.slug}/members`)
                       }}
-                      className='flex-1 flex items-center justify-center gap-2 h-8 px-3 text-xs rounded-md border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors'
+                      className='h-7.5 flex-1 gap-1.5 text-xs'
                     >
-                      <RiUserAddLine className='h-4 w-4' />
+                      <UserPlus strokeWidth={1.75} className='size-3.5' />
                       <span>{t('workspaceSwitcher.inviteMembers')}</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 <DropdownMenuSeparator />
               </>
             )}
-            <DropdownMenuLabel className='text-xs text-muted-foreground'>
+            <DropdownMenuLabel className='px-2 py-1 text-[11px] font-medium text-muted-foreground/80'>
               {t('workspaceSwitcher.sectionTitle')}
             </DropdownMenuLabel>
-            {workspaces.map((ws) => (
-              <DropdownMenuItem
-                key={ws.id}
-                onClick={() => handleSwitch(ws.id)}
-                className='cursor-pointer gap-2'
-                disabled={switching}
-              >
-                <div className='flex h-6 w-6 shrink-0 items-center justify-center rounded bg-primary/10 text-primary'>
-                  <RiBuildingLine className='h-4 w-4' />
-                </div>
-                <div className='flex flex-1 flex-col gap-0.5 overflow-hidden'>
-                  <span className='truncate'>{ws.name}</span>
-                  <span className='truncate text-xs text-muted-foreground'>
-                    {t('workspaceSwitcher.memberCount', { count: ws.memberCount })}
-                  </span>
-                </div>
-                {ws.id === currentWorkspaceId && (
-                  <span className='ml-auto text-xs text-muted-foreground'>
-                    {t('workspaceSwitcher.current')}
-                  </span>
-                )}
-              </DropdownMenuItem>
-            ))}
+            <div className='space-y-0.5'>
+              {workspaces.map((ws) => {
+                const isCurrent = ws.id === currentWorkspaceId
+                return (
+                  <DropdownMenuItem
+                    key={ws.id}
+                    onClick={() => handleSwitch(ws.id)}
+                    className='cursor-pointer gap-2.5 rounded-[7px] px-2 py-1.5'
+                    disabled={switching}
+                  >
+                    <div
+                      className={
+                        isCurrent
+                          ? 'flex size-6 shrink-0 items-center justify-center rounded-[6px] bg-brand-soft text-xs font-semibold text-brand-text'
+                          : 'flex size-6 shrink-0 items-center justify-center rounded-[6px] bg-muted text-xs font-medium text-muted-foreground'
+                      }
+                    >
+                      {getWorkspaceInitial(ws.name)}
+                    </div>
+                    <div className='flex min-w-0 flex-1 flex-col'>
+                      <span className='truncate text-compact font-medium text-foreground'>
+                        {ws.name}
+                      </span>
+                      <span className='truncate text-[11px] text-muted-foreground'>
+                        {t('workspaceSwitcher.memberCount', {
+                          count: ws.memberCount,
+                        })}
+                      </span>
+                    </div>
+                    {isCurrent && (
+                      <Check
+                        strokeWidth={2}
+                        className='ml-auto size-3.5 shrink-0 text-brand'
+                      />
+                    )}
+                  </DropdownMenuItem>
+                )
+              })}
+            </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              className='cursor-pointer gap-2'
+              className='cursor-pointer gap-2.5 rounded-[7px] px-2 py-1.5 text-muted-foreground focus:text-foreground'
               onClick={() => navigate('/workspace/new')}
             >
-              <div className='flex h-6 w-6 items-center justify-center rounded border border-dashed'>
-                <RiAddLine className='h-3.5 w-3.5' />
+              <div className='flex size-6 items-center justify-center rounded-[6px] border border-dashed border-border'>
+                <Plus strokeWidth={1.75} className='size-3.5' />
               </div>
-              <span>{t('workspaceSwitcher.createWorkspace')}</span>
+              <span className='text-compact font-medium'>
+                {t('workspaceSwitcher.createWorkspace')}
+              </span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -39,7 +39,11 @@ export const workspaceApi = {
   /** 获取工作空间成员列表（分页） */
   getMembers: (params: WorkspaceMemberQueryParams) =>
     request.get<PageResult<WorkspaceMember>>('/apis/workspace/members', {
-      params,
+      params: {
+        pageNumber: params.page,
+        pageSize: params.size,
+        keyword: params.keyword,
+      },
     }),
 
   /** 更新成员角色 */

@@ -1,16 +1,20 @@
 package com.xddcodec.fs.file.controller;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.xddcodec.fs.file.domain.FileInfo;
 import com.xddcodec.fs.file.preview.ArchiveFilePreviewService;
 import com.xddcodec.fs.file.service.FileInfoService;
+import com.xddcodec.fs.framework.common.constant.RedisKey;
 import com.xddcodec.fs.framework.common.enums.FileTypeEnum;
 import com.xddcodec.fs.framework.preview.cache.OfficePdfPreviewCache;
 import com.xddcodec.fs.framework.preview.config.FilePreviewConfig;
 import com.xddcodec.fs.framework.preview.core.PreviewStrategy;
 import com.xddcodec.fs.framework.preview.factory.PreviewStrategyManager;
 import com.xddcodec.fs.framework.preview.strategy.impl.archive.ArchiveUtil;
+import com.xddcodec.fs.framework.redis.repository.RedisRepository;
 import com.xddcodec.fs.storage.facade.StorageServiceFacade;
 import com.xddcodec.fs.storage.plugin.core.IStorageOperationService;
+import com.xddcodec.fs.system.mapper.SysWorkspaceMemberMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -28,6 +32,7 @@ import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -48,17 +53,29 @@ public class FileStreamController {
     private final PreviewStrategyManager strategyManager;
     private final ArchiveFilePreviewService archiveFilePreviewService;
     private final OfficePdfPreviewCache officePdfPreviewCache;
+    private final RedisRepository redisRepository;
+    private final SysWorkspaceMemberMapper workspaceMemberMapper;
 
     private static final Pattern RANGE_PATTERN = Pattern.compile("bytes=(\\d*)-(\\d*)");
+    /** 可能触发浏览器同源脚本执行的高危后缀，预览流统一降级为纯文本输出 */
+    private static final Set<String> ACTIVE_WEB_EXTENSIONS = Set.of(
+            "html", "htm", "xhtml", "shtml", "mhtml", "xml", "js", "mjs", "swf"
+    );
+    private static final String PREVIEW_SANDBOX_CSP = "default-src 'none'; sandbox";
 
     @GetMapping("/preview/{fileId}")
     public ResponseEntity<StreamingResponseBody> preview(
             @PathVariable String fileId,
+            @RequestParam(value = "previewToken", required = false) String previewToken,
             @RequestHeader(value = HttpHeaders.RANGE, required = false) String rangeHeader) {
 
         FileInfo fileInfo = fileInfoService.getById(fileId);
-        if (fileInfo == null) {
+        if (fileInfo == null || Boolean.TRUE.equals(fileInfo.getIsDeleted())) {
             return ResponseEntity.notFound().build();
+        }
+
+        if (!isAuthorizedForPreviewStream(fileInfo, previewToken)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
         IStorageOperationService storage = storageServiceFacade
@@ -207,8 +224,9 @@ public class FileStreamController {
         String responseExtension = strategy.getResponseExtension(originalSuffix);
         String fileName = changeExtension(displayName, responseExtension);
 
-        headers.setContentType(MediaTypeFactory.getMediaType(fileName)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM));
+        headers.setContentType(resolveSafePreviewMediaType(fileName, responseExtension));
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("Content-Security-Policy", PREVIEW_SANDBOX_CSP);
 
         if (isRange || !strategy.needConvert()) {
             headers.setContentLength(sourceByteLength);
@@ -219,7 +237,7 @@ public class FileStreamController {
 
         if (strategy.supportRange()) {
             headers.set(HttpHeaders.ACCEPT_RANGES, "bytes");
-            headers.setCacheControl("public, max-age=604800");
+            headers.setCacheControl("private, max-age=604800");
         } else {
             headers.set(HttpHeaders.ACCEPT_RANGES, "none");
             headers.setCacheControl("no-cache");
@@ -238,9 +256,10 @@ public class FileStreamController {
         String responseExtension = strategy.getResponseExtension(file.getSuffix());
         String fileName = changeExtension(file.getDisplayName(), responseExtension);
 
-        // 设置 Content-Type
-        headers.setContentType(MediaTypeFactory.getMediaType(fileName)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM));
+        // 设置安全 Content-Type（阻止 HTML/JS/XML 等文件同源 XSS）
+        headers.setContentType(resolveSafePreviewMediaType(fileName, responseExtension));
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("Content-Security-Policy", PREVIEW_SANDBOX_CSP);
 
         // 智能设置 Content-Length：转换流不设置长度，Range请求必须设置
         if (isRange || !strategy.needConvert()) {
@@ -252,13 +271,49 @@ public class FileStreamController {
 
         if (strategy.supportRange()) {
             headers.set(HttpHeaders.ACCEPT_RANGES, "bytes");
-            headers.setCacheControl("public, max-age=604800");
+            headers.setCacheControl("private, max-age=604800");
         } else {
             headers.set(HttpHeaders.ACCEPT_RANGES, "none");
             headers.setCacheControl("no-cache");
         }
 
         return headers;
+    }
+
+    /**
+     * 校验预览流访问权限：
+     * 1. 有效的 previewToken（Redis 匹配 fileId 与 workspaceId）；或
+     * 2. 已登录用户且为文件所属工作空间成员（用于前端已登录状态加载缩略图与媒体流）。
+     */
+    private boolean isAuthorizedForPreviewStream(FileInfo fileInfo, String previewToken) {
+        if (previewToken != null && !previewToken.isBlank()) {
+            Object cachedFileId = redisRepository.get(RedisKey.getPreviewTokenKey(previewToken));
+            Object cachedWsId = redisRepository.get(RedisKey.getPreviewWorkspaceKey(previewToken));
+            if (cachedFileId != null
+                    && fileInfo.getId().equals(String.valueOf(cachedFileId))
+                    && cachedWsId != null
+                    && fileInfo.getWorkspaceId() != null
+                    && fileInfo.getWorkspaceId().equals(String.valueOf(cachedWsId))) {
+                return true;
+            }
+        }
+        if (StpUtil.isLogin()) {
+            String userId = StpUtil.getLoginIdAsString();
+            if (fileInfo.getWorkspaceId() != null
+                    && workspaceMemberMapper.findByWorkspaceAndUser(fileInfo.getWorkspaceId(), userId) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private MediaType resolveSafePreviewMediaType(String fileName, String extension) {
+        String ext = extension == null ? "" : extension.toLowerCase(Locale.ROOT);
+        if (ACTIVE_WEB_EXTENSIONS.contains(ext)) {
+            return new MediaType(MediaType.TEXT_PLAIN, StandardCharsets.UTF_8);
+        }
+        return MediaTypeFactory.getMediaType(fileName)
+                .orElse(MediaType.APPLICATION_OCTET_STREAM);
     }
 
     private void copyStream(InputStream in, OutputStream out) throws IOException {

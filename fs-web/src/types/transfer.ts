@@ -6,6 +6,7 @@ export type TaskStatus =
   | 'initialized'
   | 'checking'
   | 'uploading'
+  | 'downloading'
   | 'paused'
   | 'merging'
   | 'completed'
@@ -17,6 +18,7 @@ export type TaskStatus =
  */
 export interface TransferTask {
   taskId: string
+  taskType?: 'upload' | 'download'
   fileName: string
   fileSize: number
   status: TaskStatus
@@ -27,12 +29,17 @@ export interface TransferTask {
   errorMessage?: string
   createdAt: number
   updatedAt: number
+  completedAt?: number
   parentId?: string
   mimeType?: string
   fileMd5?: string
   totalChunks?: number
   uploadedChunks?: number
   chunkSize?: number
+  /** 文件夹上传 / 批量下载归组元数据（用于传输列表父子折叠展示） */
+  batchGroupId?: string
+  batchGroupName?: string
+  relativePath?: string
 }
 
 /**
@@ -132,6 +139,26 @@ export interface CheckUploadResultVO {
   fileId?: string
   taskId: string
   message?: string
+}
+
+/**
+ * 初始化分片下载请求参数
+ */
+export interface InitDownloadCmd {
+  fileId: string
+  chunkSize?: number
+}
+
+/**
+ * 初始化分片下载响应结果
+ */
+export interface InitDownloadResultVO {
+  taskId: string
+  fileName: string
+  fileSize: number
+  totalChunks: number
+  chunkSize: number
+  downloadedChunks: number[]
 }
 
 /**

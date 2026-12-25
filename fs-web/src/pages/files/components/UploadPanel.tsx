@@ -96,9 +96,9 @@ export default function UploadPanel({ onSuccess }: UploadPanelProps) {
           {isUploading ? (
             <div className='size-4 animate-spin rounded-full border-2 border-primary border-t-transparent' />
           ) : (
-            <CheckCircle2 className='size-4 text-emerald-600 dark:text-emerald-400' />
+            <CheckCircle2 className='size-4 text-success' />
           )}
-          <span className='text-[13px] font-medium'>{summaryText}</span>
+          <span className='text-compact font-medium'>{summaryText}</span>
           <X
             className='size-3.5 text-muted-foreground transition-colors hover:text-foreground'
             onClick={(e) => {
@@ -110,7 +110,7 @@ export default function UploadPanel({ onSuccess }: UploadPanelProps) {
       ) : (
         <div className='flex max-h-[400px] w-[360px] flex-col'>
           <div className='flex items-center justify-between border-b border-border/60 px-4 py-3'>
-            <span className='text-[13px] font-semibold'>{summaryText}</span>
+            <span className='text-compact font-semibold'>{summaryText}</span>
             <X
               className='size-4 cursor-pointer text-muted-foreground transition-colors hover:text-foreground'
               onClick={() => setShowPanel(false)}
@@ -194,7 +194,7 @@ export default function UploadPanel({ onSuccess }: UploadPanelProps) {
 
                     {/* Completed */}
                     {task.status === 'completed' && (
-                      <span className='mt-1 block text-xs text-green-600'>
+                      <span className='mt-1 block text-xs text-success'>
                         已上传至 目标文件夹
                       </span>
                     )}

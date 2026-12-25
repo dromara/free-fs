@@ -19,6 +19,7 @@ import {
 } from '@/api/transfer'
 import { openFilePreviewWithToken } from '@/utils/preview'
 import { getCurrentWorkspaceId, useWorkspaceStore } from '@/store/workspace'
+import { useTransferStore } from '@/store/transfer'
 
 export type FolderDownloadPanelTask = FolderDownloadTaskVO & {
   downloadStarted?: boolean
@@ -564,45 +565,129 @@ export function useFileOperations(
   }, [folderDownloadTasks, handleFolderDownloadTaskUpdate])
 
   /**
-   * 下载文件
+   * 浏览器直链下载兜底（不支持 File System Access API 且超大文件时使用）
    */
-  const handleDownload = useCallback((files: FileItem | FileItem[]) => {
-    const fileArray = Array.isArray(files) ? files : [files]
-    const normalFiles = fileArray.filter((file) => !file.isDir)
-    const folders = fileArray.filter((file) => file.isDir)
+  const triggerDirectBrowserDownload = useCallback(
+    (file: FileItem) => {
+      const params = buildDownloadParams()
+      const downloadUrl = `${import.meta.env.VITE_API_BASE_URL}/apis/transfer/download/${file.id}?${params.toString()}`
+      const link = document.createElement('a')
+      link.href = downloadUrl
+      link.download = file.displayName
+      link.style.display = 'none'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    },
+    [buildDownloadParams]
+  )
 
-    // 使用延迟下载避免浏览器阻止多个下载
-    normalFiles.forEach((file, index) => {
-      setTimeout(() => {
-        // 构建下载链接，将 token 和 workspaceId 放到 URL 参数中
-        const params = buildDownloadParams()
-        
-        const downloadUrl = `${import.meta.env.VITE_API_BASE_URL}/apis/transfer/download/${file.id}?${params.toString()}`
+  /**
+   * 下载文件（走分片下载引擎并进入传输列表，支持限速、并发与暂停恢复）
+   *
+   * - ≤ 250MB 的单文件 / 批量多文件：零弹窗直接进入分片下载队列，完成后自动保存到浏览器默认下载目录
+   * - > 250MB 的单文件（Chrome/Edge）：弹出一次 showSaveFilePicker（允许桌面/下载目录）按分片流式直写磁盘，避免大文件占内存
+   * - > 250MB 且无法使用直写句柄时：自动回退浏览器原生流式直链下载
+   */
+  const handleDownload = useCallback(
+    async (files: FileItem | FileItem[]) => {
+      const fileArray = Array.isArray(files) ? files : [files]
+      const normalFiles = fileArray.filter((file) => !file.isDir)
+      const folders = fileArray.filter((file) => file.isDir)
 
-        const link = document.createElement('a')
-        link.href = downloadUrl
-        link.download = file.displayName
-        link.style.display = 'none'
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
-      }, index * 200) // 每个文件延迟 200ms
-    })
+      const MAX_IN_MEMORY_DOWNLOAD_BYTES = 250 * 1024 * 1024
+      const canUseSavePicker =
+        typeof window !== 'undefined' &&
+        typeof (window as any).showSaveFilePicker === 'function'
 
-    folders.forEach((folder, index) => {
-      setTimeout(() => {
-        void startFolderDownload(folder)
-      }, index * 200)
-    })
+      let startedCount = 0
 
-    if (normalFiles.length > 0) {
-      const successMsg =
-        normalFiles.length === 1
-          ? t('operations.downloadOne')
-          : t('operations.downloadMany', { count: normalFiles.length })
-      toast.success(successMsg)
-    }
-  }, [buildDownloadParams, startFolderDownload, t])
+      if (normalFiles.length === 1) {
+        const file = normalFiles[0]
+        const isLargeFile = (file.size || 0) > MAX_IN_MEMORY_DOWNLOAD_BYTES
+        let fileHandle: FileSystemFileHandle | undefined
+
+        if (isLargeFile && canUseSavePicker) {
+          try {
+            fileHandle = await (window as any).showSaveFilePicker({
+              suggestedName: file.displayName,
+            })
+          } catch (err: any) {
+            // 用户主动取消保存对话框，直接中止
+            if (err?.name === 'AbortError') return
+          }
+        }
+
+        if (isLargeFile && !fileHandle) {
+          triggerDirectBrowserDownload(file)
+          startedCount = 1
+        } else {
+          // 统一走下载队列，并发已满时自动排队等待，不报并发超限错误
+          await useTransferStore.getState().enqueueDownloadTasks([
+            {
+              file: {
+                id: file.id,
+                displayName: file.displayName,
+                size: file.size || 0,
+              },
+              fileHandle,
+            },
+          ])
+          startedCount = 1
+        }
+      } else if (normalFiles.length > 1) {
+        const queueItems: Array<{
+          file: { id: string; displayName: string; size: number }
+        }> = []
+        let directFallbackIndex = 0
+
+        for (const file of normalFiles) {
+          if ((file.size || 0) > MAX_IN_MEMORY_DOWNLOAD_BYTES) {
+            // 超大文件在批量下载中错峰走浏览器原生流式下载，避免内存溢出与目录权限拦截
+            const delay = directFallbackIndex * 250
+            directFallbackIndex += 1
+            window.setTimeout(() => {
+              triggerDirectBrowserDownload(file)
+            }, delay)
+            startedCount += 1
+          } else {
+            queueItems.push({
+              file: {
+                id: file.id,
+                displayName: file.displayName,
+                size: file.size || 0,
+              },
+            })
+            startedCount += 1
+          }
+        }
+
+        if (queueItems.length > 0) {
+          await useTransferStore.getState().enqueueDownloadTasks(
+            queueItems,
+            queueItems.length > 1
+              ? { zipFileName: `批量下载_${queueItems.length}个文件.zip` }
+              : undefined
+          )
+        }
+      }
+
+      folders.forEach((folder, index) => {
+        setTimeout(() => {
+          void startFolderDownload(folder)
+        }, index * 200)
+      })
+
+      if (startedCount > 0) {
+        const successMsg =
+          startedCount === 1
+            ? t('operations.downloadOne')
+            : t('operations.downloadMany', { count: startedCount })
+        toast.success(successMsg)
+      }
+    },
+    [startFolderDownload, t, triggerDirectBrowserDownload]
+  )
 
   /**
    * 收藏/取消收藏

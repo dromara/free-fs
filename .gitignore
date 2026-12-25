@@ -48,3 +48,6 @@ __pycache__/
 *.pyc
 LibreOffice/
 
+### Local Docker secrets ###
+docker/.env
+

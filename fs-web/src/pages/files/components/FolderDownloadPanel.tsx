@@ -51,7 +51,7 @@ export default function FolderDownloadPanel({
                   <div className='h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent' />
                 ) : task.status === 'completed' ||
                   task.status === 'downloading' ? (
-                  <CheckCircle2 className='h-5 w-5 text-green-600' />
+                  <CheckCircle2 className='h-5 w-5 text-success' />
                 ) : (
                   <AlertCircle className='h-5 w-5 text-destructive' />
                 )}

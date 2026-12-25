@@ -65,6 +65,13 @@ public interface FileTransferTaskService extends IService<FileTransferTask> {
     void resumeTransfer(String taskId);
 
     /**
+     * 重试失败的上传任务
+     *
+     * @param taskId 任务ID
+     */
+    void retryTransfer(String taskId);
+
+    /**
      * 合并分片
      *
      * @param taskId 合并分片任务ID
@@ -99,6 +106,16 @@ public interface FileTransferTaskService extends IService<FileTransferTask> {
      * @return
      */
     FileDownloadVO downloadFile(String fileId);
+
+    /**
+     * 按字节范围下载文件（用于普通下载断点续传）
+     *
+     * @param fileId    文件ID
+     * @param startByte 起始字节（包含）
+     * @param endByte   结束字节（包含，可为空表示到文件末尾）
+     * @return 下载信息
+     */
+    FileDownloadVO downloadFileRange(String fileId, long startByte, Long endByte);
 
     /**
      * 创建文件夹下载打包任务

@@ -1,8 +1,8 @@
 import type { PermissionCodeType } from '@/types/permission'
-import type { KubaiIconComponent } from 'kubai-icons-react'
+import type { LucideIcon } from 'lucide-react'
 
-/** 侧边栏导航图标：统一采用 Kubai Two-tone */
-type SidebarNavIcon = KubaiIconComponent
+/** 侧边栏导航图标：统一采用轻量 Lucide 线性图标 */
+type SidebarNavIcon = LucideIcon
 
 type User = {
   name: string
@@ -37,7 +37,7 @@ type NavCollapsible = BaseNavItem & {
 type NavItem = NavCollapsible | NavLink
 
 type NavGroup = {
-  titleKey: string
+  titleKey?: string
   items: NavItem[]
 }
 

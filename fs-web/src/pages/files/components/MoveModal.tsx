@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FileItem } from '@/types/file'
 import { Home, FolderPlus, Check, X } from 'lucide-react'
-import FolderIconSvg from '../../../../public/fi/folder'
 import { toast } from 'sonner'
 import { getFolders, createFolder } from '@/api/file'
 import { cn } from '@/lib/utils'
@@ -221,7 +220,7 @@ export function MoveModal({
                   }
                   tabIndex={-1}
                 >
-                  <FolderIconSvg size={16} />
+                  <FileIcon type='dir' size={16} />
                   <span>{folder.displayName}</span>
                 </button>
               </div>
@@ -236,7 +235,7 @@ export function MoveModal({
               </div>
             ) : folders.length === 0 && !isCreatingFolder ? (
               <div className='flex h-[300px] flex-col items-center justify-center text-muted-foreground'>
-                <FolderIconSvg size={48} className='mb-3 opacity-50' />
+                <FileIcon type='dir' size={48} className='mb-3 opacity-50' />
                 <p className='text-sm'>{t('move.emptyFolders')}</p>
               </div>
             ) : (
@@ -312,7 +311,7 @@ export function MoveModal({
 
           {/* 提示信息 */}
           {isSameDirectory ? (
-            <div className='flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/20 dark:text-amber-300'>
+            <div className='flex items-start gap-2 rounded-lg border border-warning/25 bg-warning-soft p-3 text-sm text-warning-text'>
               <svg
                 className='mt-0.5 h-4 w-4 flex-shrink-0'
                 fill='currentColor'
@@ -327,7 +326,7 @@ export function MoveModal({
               <span>{t('move.hintSameDir')}</span>
             </div>
           ) : (
-            <div className='flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950/20 dark:text-blue-300'>
+            <div className='flex items-start gap-2 rounded-lg border border-brand/20 bg-brand-soft p-3 text-sm text-brand-text'>
               <svg
                 className='mt-0.5 h-4 w-4 flex-shrink-0'
                 fill='currentColor'

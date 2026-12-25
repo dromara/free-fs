@@ -9,7 +9,11 @@
   "storageCard": {
     "title": "Storage",
     "usedLabel": "Space used",
-    "manage": "Manage storage"
+    "manage": "Manage storage",
+    "statusLive": "Online",
+    "recentCountLabel": "Recent",
+    "recentCountUnit": "files",
+    "unitLabel": "Unit"
   },
   "recentFiles": {
     "title": "Recent files",
@@ -33,6 +37,7 @@
     "timeRangeAria": "Time range",
     "loadFailed": "Failed to load. Try again later.",
     "noData": "No data",
-    "areaName": "Used storage"
+    "areaName": "Used storage",
+    "peakLabel": "Period peak"
   }
 }

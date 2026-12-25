@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ErrorState } from '@/components/error-state'
+import { TableCardSkeleton } from '@/components/loading-skeletons'
 import {
   flexRender,
   getCoreRowModel,
@@ -7,7 +9,7 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table'
 import type { FileRecycleItem } from '@/types/file'
-import { Undo2, Trash2, FileText } from 'lucide-react'
+import { Undo2, Trash2, FileText, RefreshCw, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   getRecyclePage,
@@ -59,9 +61,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { FileIcon } from '@/components/file-icon'
+import { Input } from '@/components/ui/input'
 import { useToolbarSearch } from '@/hooks/useToolbarSearch'
 import { FileBreadcrumb } from './FileBreadcrumb'
-import { Toolbar } from './Toolbar'
 import { FileListRowActionIcon } from './FileListView'
 import { DataTablePagination } from '@/components/data-table'
 
@@ -75,6 +77,7 @@ const RECYCLE_TABLE_HEAD: Record<string, string> = {
 
 export default function RecycleBinView() {
   const { t } = useTranslation('files')
+  const { t: tc } = useTranslation('common')
   const { hasPermission } = usePermission()
   const canWrite = hasPermission('file:write')
   const canRestore = canWrite
@@ -84,6 +87,7 @@ export default function RecycleBinView() {
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [fileList, setFileList] = useState<FileRecycleItem[]>([])
   const [total, setTotal] = useState(0)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
@@ -110,6 +114,9 @@ export default function RecycleBinView() {
       })
       setFileList(result.records)
       setTotal(Number(result.total ?? 0))
+      setLoadError(false)
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -290,7 +297,7 @@ export default function RecycleBinView() {
                   className='shrink-0'
                 />
               </div>
-              <span className='truncate text-sm font-normal text-foreground/90'>
+              <span className='truncate text-sm font-normal text-foreground'>
                 {file.displayName}
               </span>
             </div>
@@ -326,59 +333,49 @@ export default function RecycleBinView() {
           const file = row.original
           return (
             <div
-              className='text-center'
+              className='flex items-center justify-center gap-1'
               onClick={(e) => e.stopPropagation()}
             >
-              <DropdownMenu
-                modal={false}
-                onOpenChange={(open) =>
-                  setOpenMenuId(open ? file.id : null)
-                }
-              >
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant='ghost'
-                    size='icon'
-                    className={cn(
-                      'size-8 rounded-lg text-muted-foreground transition-colors',
-                      'hover:bg-primary/10 hover:text-primary',
-                      'group-hover:text-primary',
-                      openMenuId === file.id &&
-                        'bg-primary/10 text-primary'
-                    )}
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={t('recycle.ariaMore')}
-                  >
-                    <FileListRowActionIcon />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align='end'>
-                  {canRestore && (
-                    <DropdownMenuItem
+              {canRestore && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      className='size-8 rounded-lg text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand-text'
                       onClick={(e) => {
                         e.stopPropagation()
                         handleRestoreSingle(file.id, file.displayName)
                       }}
+                      aria-label={t('recycle.menuRestore')}
                     >
                       <Undo2 className='size-4' />
-                      {t('recycle.menuRestore')}
-                    </DropdownMenuItem>
-                  )}
-                  {canRestore && canDelete && <DropdownMenuSeparator />}
-                  {canDelete && (
-                    <DropdownMenuItem
-                      className='text-destructive focus:text-destructive'
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{t('recycle.menuRestore')}</TooltipContent>
+                </Tooltip>
+              )}
+              {canDelete && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      className='size-8 rounded-lg text-muted-foreground transition-colors hover:bg-danger-soft hover:text-danger-text'
                       onClick={(e) => {
                         e.stopPropagation()
                         handleDeleteSingle(file.id, file.displayName)
                       }}
+                      aria-label={t('recycle.menuDeleteForever')}
                     >
                       <Trash2 className='size-4' />
-                      {t('recycle.menuDeleteForever')}
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {t('recycle.menuDeleteForever')}
+                  </TooltipContent>
+                </Tooltip>
+              )}
             </div>
           )
         },
@@ -416,73 +413,121 @@ export default function RecycleBinView() {
 
   return (
     <div className='flex h-full flex-col'>
-      <div className='flex items-center gap-4 border-b px-6 py-4'>
-        <div className='min-w-0 flex-1'>
-          <FileBreadcrumb
-            breadcrumbPath={[]}
-            customTitle={t('recycle.title')}
-            onNavigate={() => {}}
-          />
-        </div>
+      <div>
+        <div className='flex w-full flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3'>
+          <div className='min-w-0 flex-1'>
+            <FileBreadcrumb
+              breadcrumbPath={[]}
+              customTitle={t('recycle.title')}
+              onNavigate={() => {}}
+            />
+          </div>
 
-        <Toolbar
-          searchKeyword={searchInput}
-          onSearchChange={setSearchInput}
-          onSearch={commitSearch}
-          onUpload={() => {}}
-          onCreateFolder={() => {}}
-          onRefresh={handleRefresh}
-          hideActions={true}
-        />
-
-        <Button
-          variant='destructive'
-          size='sm'
-          disabled={total === 0}
-          onClick={handleClearRecycle}
-          hidden={!canClear}
-        >
-          <Trash2 className='mr-2 h-4 w-4' />
-          {t('recycle.clearTrash')}
-        </Button>
-      </div>
-
-      <div className='flex items-center justify-between border-b border-border/60 px-6 py-2'>
-        <div className='flex items-center gap-3'>
-          <span className='text-sm text-muted-foreground'>
-            {selectedIds.length > 0
-              ? t('recycle.selectedHint', { count: selectedIds.length })
-              : t('recycle.totalHint', { total })}
-          </span>
+          <div className='flex items-center gap-2'>
+            <Button
+              variant='outline'
+              size='sm'
+              className='h-8 gap-1.5 text-compact'
+              onClick={handleRefresh}
+              disabled={loading}
+            >
+              <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
+              <span>{tc('refresh')}</span>
+            </Button>
+            <Button
+              variant='destructive'
+              size='sm'
+              className='h-8'
+              disabled={total === 0}
+              onClick={handleClearRecycle}
+              hidden={!canClear}
+            >
+              <Trash2 className='size-3.5' />
+              {t('recycle.clearTrash')}
+            </Button>
+          </div>
         </div>
       </div>
 
       <div className='flex-1 overflow-hidden'>
         <div className='flex h-full min-h-0 flex-col'>
-          {loading ? (
-            <div className='flex h-full items-center justify-center'>
-              <p className='text-muted-foreground'>{t('common.loading')}</p>
-            </div>
-          ) : fileList.length === 0 ? (
-            <div className='flex h-full items-center justify-center'>
-              <Empty className='border-none'>
-                <EmptyHeader>
-                  <EmptyMedia variant='icon'>
-                    <FileText className='h-12 w-12' />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('recycle.emptyTitle')}</EmptyTitle>
-                  <EmptyDescription>
-                    {searchKeyword
-                      ? t('recycle.emptySearch')
-                      : t('recycle.emptyDefault')}
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            </div>
-          ) : (
-            <>
-              <div className='min-h-0 flex-1 overflow-auto px-6 pt-5 pb-6'>
-                <div className='overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] dark:shadow-none'>
+          <div className='min-h-0 flex-1 overflow-auto'>
+            <div className='w-full px-6 pt-2 pb-6'>
+              <div className='overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-[var(--cast-card)]'>
+                {/* 贴合式筛选栏 */}
+                <div className='mb-3.5 flex flex-wrap items-center justify-between gap-2.5'>
+                  <div className='flex flex-1 flex-wrap items-center gap-2'>
+                    <div className='relative w-full sm:w-72'>
+                      <Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground' />
+                      <Input
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') commitSearch()
+                        }}
+                        placeholder={t('toolbar.searchPlaceholder')}
+                        className='h-8 bg-background pr-7 pl-8 text-compact shadow-none'
+                      />
+                      {searchInput ? (
+                        <button
+                          type='button'
+                          aria-label={tc('close')}
+                          onClick={() => {
+                            setSearchInput('')
+                            commitSearch('')
+                          }}
+                          className='absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground'
+                        >
+                          <X className='size-3.5' />
+                        </button>
+                      ) : null}
+                    </div>
+                    {(searchInput || searchKeyword) && (
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground'
+                        onClick={() => {
+                          setSearchInput('')
+                          commitSearch('')
+                        }}
+                      >
+                        <span>{tc('reset')}</span>
+                        <X className='size-3.5' />
+                      </Button>
+                    )}
+                  </div>
+                  {selectedIds.length > 0 && (
+                    <span className='text-xs text-muted-foreground tabular-nums'>
+                      {t('recycle.selectedHint', { count: selectedIds.length })}
+                    </span>
+                  )}
+                </div>
+
+                {loading ? (
+                  <TableCardSkeleton rows={6} bordered={false} />
+                ) : loadError ? (
+                  <div className='py-14'>
+                    <ErrorState onRetry={handleRefresh} />
+                  </div>
+                ) : fileList.length === 0 ? (
+                  <div className='py-14'>
+                    <Empty className='border-none'>
+                      <EmptyHeader>
+                        <EmptyMedia variant='icon'>
+                          <FileText className='size-7' />
+                        </EmptyMedia>
+                        <EmptyTitle>{t('recycle.emptyTitle')}</EmptyTitle>
+                        <EmptyDescription>
+                          {searchKeyword
+                            ? t('recycle.emptySearch')
+                            : t('recycle.emptyDefault')}
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
+                  </div>
+                ) : (
                   <Table>
                     <TableHeader>
                       {table.getHeaderGroups().map((headerGroup) => (
@@ -547,13 +592,15 @@ export default function RecycleBinView() {
                       )}
                     </TableBody>
                   </Table>
+                )}
+              </div>
+              {!loading && !loadError && fileList.length > 0 && (
+                <div className='mt-4 px-1'>
+                  <DataTablePagination table={table} totalCount={total} />
                 </div>
-              </div>
-              <div className='shrink-0 border-t px-6 py-3'>
-                <DataTablePagination table={table} />
-              </div>
-            </>
-          )}
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

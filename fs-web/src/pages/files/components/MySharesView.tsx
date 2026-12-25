@@ -6,6 +6,8 @@ import {
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ErrorState } from '@/components/error-state'
+import { TableCardSkeleton } from '@/components/loading-skeletons'
 import {
   flexRender,
   getCoreRowModel,
@@ -21,7 +23,10 @@ import {
   RouteOff,
   Link as LinkIcon,
   Check,
+  RefreshCw,
+  Search,
   Trash2,
+  X,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -91,10 +96,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
 import { useToolbarSearch } from '@/hooks/useToolbarSearch'
 import { FileListRowActionIcon } from './FileListView'
 import { FileBreadcrumb } from './FileBreadcrumb'
-import { Toolbar } from './Toolbar'
 import { DataTablePagination } from '@/components/data-table'
 
 const SHARE_TABLE_HEAD: Record<string, string> = {
@@ -117,6 +122,7 @@ export function MySharesView() {
   const canClearShares = canShare
 
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [shareList, setShareList] = useState<ShareItem[]>([])
   const [total, setTotal] = useState(0)
   const [selectedKeys, setSelectedKeys] = useState<string[]>([])
@@ -149,6 +155,7 @@ export function MySharesView() {
 
   const fetchSharePage = useCallback(async () => {
     setLoading(true)
+    setLoadError(false)
     try {
       const result = await getMySharePage({
         keyword: searchKeyword || undefined,
@@ -157,6 +164,8 @@ export function MySharesView() {
       })
       setShareList(result.records)
       setTotal(Number(result.total ?? 0))
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
@@ -460,7 +469,9 @@ export function MySharesView() {
         cell: ({ row }) => (
           <div className='flex items-center gap-3'>
             <LinkIcon className='h-4 w-4 shrink-0 text-primary' />
-            <span className='truncate text-sm'>{row.original.shareName}</span>
+            <span className='truncate text-sm font-medium transition-colors group-hover:text-brand-text'>
+              {row.original.shareName}
+            </span>
           </div>
         ),
       },
@@ -473,7 +484,7 @@ export function MySharesView() {
           return share.isPermanent ? (
             <Badge
               variant='outline'
-              className='border-green-600 text-green-600'
+              className='border-success text-success-text'
             >
               {t('myShares.permanent')}
             </Badge>
@@ -537,7 +548,7 @@ export function MySharesView() {
               {(!share.scope || share.scope.includes('download')) && (
                 <Badge
                   variant='secondary'
-                  className='bg-green-100 text-xs text-green-700'
+                  className='bg-success-soft text-xs text-success-text'
                 >
                   {t('myShares.permDownload')}
                 </Badge>
@@ -566,9 +577,27 @@ export function MySharesView() {
           const share = row.original
           return (
             <div
-              className='text-center'
+              className='flex items-center justify-center gap-0.5'
               onClick={(e) => e.stopPropagation()}
             >
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    className='size-8 rounded-lg text-muted-foreground transition-colors hover:bg-brand-soft hover:text-brand-text'
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleQuickCopy(share)
+                    }}
+                    aria-label={t('myShares.quickCopy')}
+                  >
+                    <Copy className='size-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{t('myShares.quickCopy')}</TooltipContent>
+              </Tooltip>
+
               <DropdownMenu modal={false}>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -576,9 +605,8 @@ export function MySharesView() {
                     size='icon'
                     className={cn(
                       'size-8 rounded-lg text-muted-foreground transition-colors',
-                      'hover:bg-primary/10 hover:text-primary',
-                      'group-hover:text-primary',
-                      'data-[state=open]:bg-primary/10 data-[state=open]:text-primary'
+                      'hover:bg-accent hover:text-foreground',
+                      'data-[state=open]:bg-accent data-[state=open]:text-foreground'
                     )}
                     onClick={(e) => e.stopPropagation()}
                     onPointerDown={(e) => e.stopPropagation()}
@@ -588,15 +616,6 @@ export function MySharesView() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align='end'>
-                  <DropdownMenuItem
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleQuickCopy(share)
-                    }}
-                  >
-                    <Copy className='size-4' />
-                    {t('myShares.quickCopy')}
-                  </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={(e) => {
                       e.stopPropagation()
@@ -671,75 +690,123 @@ export function MySharesView() {
 
   return (
     <div className='flex h-full flex-col'>
-      {/* 顶部工具栏 */}
-      <div className='flex items-center gap-4 px-6 pt-4 pb-2'>
-        <div className='min-w-0 flex-1'>
-          <FileBreadcrumb
-            breadcrumbPath={[]}
-            customTitle={t('myShares.title')}
-            onNavigate={() => {}}
-          />
-        </div>
-        <Toolbar
-          searchKeyword={searchInput}
-          onSearchChange={setSearchInput}
-          onSearch={commitSearch}
-          onUpload={() => {}}
-          onCreateFolder={() => {}}
-          onRefresh={handleRefresh}
-          hideActions={true}
-        />
-        {canClearShares && (
-          <Button
-            variant='destructive'
-            size='sm'
-            disabled={total === 0}
-            onClick={handleClearAllShares}
-          >
-            <Trash2 className='mr-2 h-4 w-4' />
-            {t('myShares.clearAllButton')}
-          </Button>
-        )}
-      </div>
-
-      {/* 次级工具栏：统计信息 */}
-      <div className='flex items-center justify-between border-b border-border/60 px-6 py-2'>
-        <div className='flex items-center gap-3'>
-          <span className='text-sm text-muted-foreground'>
-            {selectedKeys.length > 0
-              ? t('myShares.selectedHint', { count: selectedKeys.length })
-              : t('myShares.totalHint', { total })}
-          </span>
+      {/* 顶部标题与页面级动作栏 */}
+      <div>
+        <div className='flex w-full flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3'>
+          <div className='min-w-0 flex-1'>
+            <FileBreadcrumb
+              breadcrumbPath={[]}
+              customTitle={t('myShares.title')}
+              onNavigate={() => {}}
+            />
+          </div>
+          <div className='flex items-center gap-2'>
+            <Button
+              variant='outline'
+              size='sm'
+              className='h-8 gap-1.5 text-compact'
+              onClick={handleRefresh}
+              disabled={loading}
+            >
+              <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
+              <span>{tc('refresh')}</span>
+            </Button>
+            {canClearShares && (
+              <Button
+                variant='destructive'
+                size='sm'
+                className='h-8'
+                disabled={total === 0}
+                onClick={handleClearAllShares}
+              >
+                <Trash2 className='size-3.5' />
+                {t('myShares.clearAllButton')}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* 主内容区域 */}
+      {/* 主内容区域：一体化卡片（贴合筛选栏 + 表格） */}
       <div className='flex-1 overflow-hidden'>
         <div className='flex h-full min-h-0 flex-col'>
-          {loading ? (
-            <div className='flex h-full items-center justify-center'>
-              <p className='text-muted-foreground'>{tc('loading')}</p>
-            </div>
-          ) : shareList.length === 0 ? (
-            <div className='flex h-full items-center justify-center'>
-              <Empty className='border-none'>
-                <EmptyHeader>
-                  <EmptyMedia variant='icon'>
-                    <LinkIcon className='h-12 w-12' />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('myShares.emptySharesTitle')}</EmptyTitle>
-                  <EmptyDescription>
-                    {searchKeyword
-                      ? t('myShares.emptySearch')
-                      : t('myShares.emptyDefault')}
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            </div>
-          ) : (
-            <>
-              <div className='min-h-0 flex-1 overflow-auto px-6 pt-5 pb-6'>
-                <div className='overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] dark:shadow-none'>
+          <div className='min-h-0 flex-1 overflow-auto'>
+            <div className='w-full px-6 pt-2 pb-6'>
+              <div className='overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-[var(--cast-card)]'>
+                {/* 贴合式筛选栏 */}
+                <div className='mb-3.5 flex flex-wrap items-center justify-between gap-2.5'>
+                  <div className='flex flex-1 flex-wrap items-center gap-2'>
+                    <div className='relative w-full sm:w-72'>
+                      <Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground' />
+                      <Input
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') commitSearch()
+                        }}
+                        placeholder={t('toolbar.searchPlaceholder')}
+                        className='h-8 bg-background pr-7 pl-8 text-compact shadow-none'
+                      />
+                      {searchInput ? (
+                        <button
+                          type='button'
+                          aria-label={tc('close')}
+                          onClick={() => {
+                            setSearchInput('')
+                            commitSearch('')
+                          }}
+                          className='absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground'
+                        >
+                          <X className='size-3.5' />
+                        </button>
+                      ) : null}
+                    </div>
+                    {(searchInput || searchKeyword) && (
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground'
+                        onClick={() => {
+                          setSearchInput('')
+                          commitSearch('')
+                        }}
+                      >
+                        <span>{tc('reset')}</span>
+                        <X className='size-3.5' />
+                      </Button>
+                    )}
+                  </div>
+                  {selectedKeys.length > 0 && (
+                    <span className='text-xs text-muted-foreground tabular-nums'>
+                      {t('myShares.selectedHint', { count: selectedKeys.length })}
+                    </span>
+                  )}
+                </div>
+
+                {loading ? (
+                  <TableCardSkeleton rows={6} bordered={false} />
+                ) : loadError ? (
+                  <div className='py-14'>
+                    <ErrorState onRetry={handleRefresh} />
+                  </div>
+                ) : shareList.length === 0 ? (
+                  <div className='py-14'>
+                    <Empty className='border-none'>
+                      <EmptyHeader>
+                        <EmptyMedia variant='icon'>
+                          <LinkIcon className='size-7' />
+                        </EmptyMedia>
+                        <EmptyTitle>{t('myShares.emptySharesTitle')}</EmptyTitle>
+                        <EmptyDescription>
+                          {searchKeyword
+                            ? t('myShares.emptySearch')
+                            : t('myShares.emptyDefault')}
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
+                  </div>
+                ) : (
                   <Table>
                     <TableHeader>
                       {table.getHeaderGroups().map((headerGroup) => (
@@ -768,8 +835,9 @@ export function MySharesView() {
                         table.getRowModel().rows.map((row) => (
                           <TableRow
                             key={row.id}
+                            onClick={() => handleViewShare(row.original)}
                             className={cn(
-                              'group',
+                              'group cursor-pointer',
                               selectedKeys.includes(row.original.id) &&
                                 'bg-primary/5'
                             )}
@@ -804,13 +872,15 @@ export function MySharesView() {
                       )}
                     </TableBody>
                   </Table>
+                )}
+              </div>
+              {!loading && !loadError && shareList.length > 0 && (
+                <div className='mt-4 px-1'>
+                  <DataTablePagination table={table} totalCount={total} />
                 </div>
-              </div>
-              <div className='shrink-0 border-t px-6 py-3'>
-                <DataTablePagination table={table} />
-              </div>
-            </>
-          )}
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -882,7 +952,7 @@ export function MySharesView() {
                           }
                         >
                           {copiedDetailLink ? (
-                            <Check className='h-4 w-4 text-green-600' />
+                            <Check className='h-4 w-4 text-success' />
                           ) : (
                             <Copy className='h-4 w-4' />
                           )}
@@ -912,7 +982,7 @@ export function MySharesView() {
                           }
                         >
                           {copiedDetailCode ? (
-                            <Check className='h-4 w-4 text-green-600' />
+                            <Check className='h-4 w-4 text-success' />
                           ) : (
                             <Copy className='h-4 w-4' />
                           )}
@@ -983,12 +1053,12 @@ export function MySharesView() {
             <Button onClick={handleCopyShareDetail}>
               {copiedShareDetail ? (
                 <>
-                  <Check className='mr-2 h-4 w-4' />
+                  <Check />
                   {t('common.copied')}
                 </>
               ) : (
                 <>
-                  <Copy className='mr-2 h-4 w-4' />
+                  <Copy />
                   {t('myShares.copyShareBtn')}
                 </>
               )}

@@ -1,3 +1,5 @@
+name: free-fs
+
 services:
   free-fs-mysql:
     image: mysql:8.0
@@ -22,26 +24,38 @@ services:
     image: redis:7.2-alpine
     container_name: free-fs-redis
     restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-freefs_redis_change_me}
     command: redis-server --requirepass ${REDIS_PASSWORD:-freefs_redis_change_me} --appendonly yes
     ports:
       - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
       interval: 10s
       timeout: 5s
       retries: 10
 
+  # Office 转 PDF 预览引擎（支持 Word / PPT / WPS 等高保真转换）
+  # 将中文字体（.ttf/.ttc）放入 docker/fonts 目录即可自动避免中文文档乱码
   free-fs-gotenberg:
     image: gotenberg/gotenberg:8
     container_name: free-fs-gotenberg
     restart: unless-stopped
+    volumes:
+      - ./fonts:/usr/local/share/fonts/custom:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   free-fs-server:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+    image: free-fs/server:3.0.0
     container_name: free-fs-server
     restart: unless-stopped
     depends_on:
@@ -50,12 +64,12 @@ services:
       free-fs-redis:
         condition: service_healthy
       free-fs-gotenberg:
-        condition: service_started
+        condition: service_healthy
     ports:
       - "${SERVER_PORT:-8080}:8080"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_DATASOURCE_URL: jdbc:mysql://free-fs-mysql:3306/${MYSQL_DATABASE:-free-fs}?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_URL: jdbc:mysql://free-fs-mysql:3306/${MYSQL_DATABASE:-free-fs}?useUnicode=true&characterEncoding=UTF-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&autoReconnect=true&rewriteBatchedStatements=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-freefs_root_change_me}
       SPRING_DATA_REDIS_HOST: free-fs-redis
@@ -63,8 +77,14 @@ services:
       SA_TOKEN_JWT_SECRET: ${SA_TOKEN_JWT_SECRET:-free-fs-docker-jwt-secret-please-change}
       FS_CORS_ALLOWED_ORIGINS: ${FS_CORS_ALLOWED_ORIGINS:-http://localhost,http://localhost:80,http://127.0.0.1}
       FS_FRONTEND_DOMAIN: ${FS_FRONTEND_DOMAIN:-http://localhost}
+      FS_PREVIEW_OFFICE_ENABLED: ${FS_PREVIEW_OFFICE_ENABLED:-true}
       FS_PREVIEW_OFFICE_CONVERTER_TYPE: ${FS_PREVIEW_OFFICE_CONVERTER_TYPE:-gotenberg}
       FS_PREVIEW_OFFICE_GOTENBERG_URL: ${FS_PREVIEW_OFFICE_GOTENBERG_URL:-http://free-fs-gotenberg:3000}
+      MAIL_HOST: ${MAIL_HOST:-smtp.qq.com}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx1024m -XX:+UseG1GC}
     volumes:
       - server_logs:/logs
       - server_tmp:/tmp
@@ -74,6 +94,7 @@ services:
     build:
       context: ../fs-web
       dockerfile: docker/Dockerfile
+    image: free-fs/web:3.0.0
     container_name: free-fs-web
     restart: unless-stopped
     depends_on:

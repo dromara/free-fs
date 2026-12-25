@@ -34,9 +34,9 @@ const Folder: React.FC<FolderProps> = ({ color, size = 1, items = [], className 
     papers.push(null);
   }
 
-  // 默认采用柔和的 macOS Finder / 阿里云盘天蓝色，避免高饱和主色刺眼
-  const folderColor = color || '#63a8ff';
-  const folderBackColor = color ? darkenColor(color, 0.08) : '#4690f5';
+  // 默认跟随当前配色主题的 --folder / --folder-back 语义变量
+  const folderColor = color || 'var(--folder)';
+  const folderBackColor = color ? darkenColor(color, 0.08) : 'var(--folder-back)';
   const paper1 = darkenColor('#ffffff', 0.1);
   const paper2 = darkenColor('#ffffff', 0.05);
   const paper3 = '#ffffff';

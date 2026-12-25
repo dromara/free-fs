@@ -2,17 +2,15 @@ package com.xddcodec.fs.system.domain.dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class UserTransferSettingEditCmd {
 
-    @NotBlank(message = "文件下载位置不能为空")
+    /** 仅桌面端保留兼容字段，Web 端由浏览器管理下载目录 */
     private String downloadLocation;
 
-    @NotNull(message = "")
     @Min(value = 0)
     @Max(value = 1)
     private Integer isDefaultDownloadLocation;
@@ -30,5 +28,7 @@ public class UserTransferSettingEditCmd {
     private Integer concurrentDownloadQuantity;
 
     @NotNull(message = "分片大小不能为空")
+    @Min(value = 5242880L, message = "分片大小不能小于 5MB")
+    @Max(value = 104857600L, message = "分片大小不能超过 100MB")
     private Long chunkSize;
 }

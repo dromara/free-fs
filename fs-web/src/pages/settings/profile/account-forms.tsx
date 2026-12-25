@@ -146,7 +146,7 @@ export function PasswordChangeForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  <span className='relative top-0.5 text-red-500'>* </span>
+                  <span className='relative top-0.5 text-danger'>* </span>
                   {t('account.currentPassword')}
                 </FormLabel>
                 <FormControl>
@@ -182,7 +182,7 @@ export function PasswordChangeForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                <span className='relative top-0.5 text-red-500'>* </span>
+                <span className='relative top-0.5 text-danger'>* </span>
                 {t('account.newPassword')}
               </FormLabel>
               <FormControl>
@@ -218,7 +218,7 @@ export function PasswordChangeForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                <span className='relative top-0.5 text-red-500'>* </span>
+                <span className='relative top-0.5 text-danger'>* </span>
                 {t('account.confirmPassword')}
               </FormLabel>
               <FormControl>
@@ -370,7 +370,7 @@ export function EmailChangeForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                <span className='relative top-0.5 text-red-500'>* </span>
+                <span className='relative top-0.5 text-danger'>* </span>
                 {t('account.newEmail')}
               </FormLabel>
               <FormControl>
@@ -395,7 +395,7 @@ export function EmailChangeForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                <span className='relative top-0.5 text-red-500'>* </span>
+                <span className='relative top-0.5 text-danger'>* </span>
                 验证码
               </FormLabel>
               <FormControl>

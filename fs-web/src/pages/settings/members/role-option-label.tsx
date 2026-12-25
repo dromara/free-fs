@@ -32,7 +32,7 @@ export function RoleOptionLabel({
         <span
           className={cn(
             'text-muted-foreground leading-snug',
-            compact ? 'line-clamp-2 text-[11px]' : 'line-clamp-3 text-xs'
+            compact ? 'line-clamp-2 text-xs' : 'line-clamp-3 text-xs'
           )}
         >
           {desc}

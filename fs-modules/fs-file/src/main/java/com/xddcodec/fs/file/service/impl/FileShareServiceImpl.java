@@ -32,21 +32,33 @@ import com.xddcodec.fs.framework.common.utils.I18nUtils;
 import com.xddcodec.fs.framework.common.utils.Ip2RegionUtils;
 import com.xddcodec.fs.framework.common.utils.IpUtils;
 import com.xddcodec.fs.framework.common.utils.StringUtils;
+import com.xddcodec.fs.framework.redis.repository.RedisRepository;
 import com.xddcodec.fs.storage.facade.StorageServiceFacade;
 import com.xddcodec.fs.storage.plugin.core.IStorageOperationService;
 import io.github.linpeilie.Converter;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static com.xddcodec.fs.file.domain.table.FileInfoTableDef.FILE_INFO;
 import static com.xddcodec.fs.file.domain.table.FileShareTableDef.FILE_SHARE;
@@ -71,10 +83,16 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
 
     private final ApplicationEventPublisher eventPublisher;
 
+    private final RedisRepository redisRepository;
+
     @Autowired
     private StorageServiceFacade storageServiceFacade;
 
     private static final String CACHE_NAME = "share";
+    private static final String SHARE_COOKIE_PREFIX = "FS_SHARE_TOKEN_";
+    private static final long SHARE_TOKEN_TTL_SECONDS = 86400L;
+    private static final int MAX_SHARE_CODE_ATTEMPTS = 10;
+    private static final long SHARE_ATTEMPT_WINDOW_SECONDS = 900L;
 
     @Override
     public PageResult<FileShareVO> getPages(FileShareQry qry) {
@@ -94,9 +112,14 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
         if (StringUtils.isEmpty(qry.getOrderBy()) || StringUtils.isEmpty(qry.getOrderDirection())) {
             wrapper.orderBy(FILE_SHARE.CREATED_AT.desc());
         } else {
-            String orderBy = StrUtil.toUnderlineCase(qry.getOrderBy());
             boolean isAsc = "ASC".equalsIgnoreCase(qry.getOrderDirection());
-            wrapper.orderBy(orderBy, isAsc);
+            switch (qry.getOrderBy()) {
+                case "shareName" -> wrapper.orderBy(FILE_SHARE.SHARE_NAME, isAsc);
+                case "expireTime" -> wrapper.orderBy(FILE_SHARE.EXPIRE_TIME, isAsc);
+                case "viewCount" -> wrapper.orderBy(FILE_SHARE.VIEW_COUNT, isAsc);
+                case "downloadCount" -> wrapper.orderBy(FILE_SHARE.DOWNLOAD_COUNT, isAsc);
+                default -> wrapper.orderBy(FILE_SHARE.CREATED_AT, isAsc);
+            }
         }
         this.page(p, wrapper);
         List<FileShare> fileShares = p.getRecords();
@@ -256,14 +279,31 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        FileShareVO share = this.getDetail(cmd.getShareId());
-        if (share == null) {
-            throw new BusinessException(I18nUtils.getMessage("share.not.exist"));
+        String clientIp = IpUtils.getIpAddr();
+        String attemptKey = "share:verify:attempts:" + cmd.getShareId() + ":" + clientIp;
+        Object rawAttempts = redisRepository.get(attemptKey);
+        if (rawAttempts != null && Long.parseLong(String.valueOf(rawAttempts)) >= MAX_SHARE_CODE_ATTEMPTS) {
+            throw new BusinessException("提取码错误次数过多，请 15 分钟后再试");
         }
 
-        if (!share.getShareCode().equals(cmd.getShareCode())) {
+        FileShare share = getValidShare(cmd.getShareId());
+        if (StringUtils.isEmpty(share.getShareCode())) {
+            return true;
+        }
+
+        String submitted = cmd.getShareCode() == null ? "" : cmd.getShareCode().trim();
+        boolean matched = MessageDigest.isEqual(
+                share.getShareCode().getBytes(StandardCharsets.UTF_8),
+                submitted.getBytes(StandardCharsets.UTF_8)
+        );
+        if (!matched) {
+            redisRepository.incr(attemptKey, 1);
+            redisRepository.expire(attemptKey, SHARE_ATTEMPT_WINDOW_SECONDS);
             throw new BusinessException(I18nUtils.getMessage("share.code.incorrect"));
         }
+
+        redisRepository.del(attemptKey);
+        issueShareAccessCookie(share.getId());
         return true;
     }
 
@@ -292,6 +332,7 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
     @Override
     public List<FileVO> getShareFileItems(String shareId, String parentId) {
         FileShare fileShare = getValidShare(shareId);
+        requireShareAuthorized(fileShare);
 
         List<String> shareFileIds = fileShareItemService.getShareFileIds(shareId);
         List<FileInfo> fileInfos;
@@ -329,6 +370,7 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
     @Override
     public FileDownloadVO downloadFiles(String shareId, String fileId) {
         FileShare fileShare = getValidShare(shareId);
+        requireShareAuthorized(fileShare);
         List<String> shareFileIds = fileShareItemService.getShareFileIds(shareId);
         FileInfo fileInfo = getShareAccessibleFile(fileShare, shareFileIds, fileId);
 
@@ -352,6 +394,7 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
     @Override
     public FolderDownloadTaskVO createFolderDownloadTask(String shareId, String folderId) {
         FileShare fileShare = getValidShare(shareId);
+        requireShareAuthorized(fileShare);
         List<String> shareFileIds = fileShareItemService.getShareFileIds(shareId);
         FileInfo folder = getShareAccessibleFile(fileShare, shareFileIds, folderId);
         if (!Boolean.TRUE.equals(folder.getIsDir())) {
@@ -363,6 +406,7 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
     @Override
     public FolderDownloadTaskVO getFolderDownloadTask(String shareId, String taskId) {
         FileShare fileShare = getValidShare(shareId);
+        requireShareAuthorized(fileShare);
         FolderDownloadTaskVO task = fileTransferTaskService.getFolderDownloadTask(taskId);
         List<String> shareFileIds = fileShareItemService.getShareFileIds(shareId);
         getShareAccessibleFile(fileShare, shareFileIds, task.getFolderId());
@@ -372,6 +416,7 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
     @Override
     public void cancelFolderDownloadTask(String shareId, String taskId) {
         FileShare fileShare = getValidShare(shareId);
+        requireShareAuthorized(fileShare);
         FolderDownloadTaskVO task = fileTransferTaskService.getFolderDownloadTask(taskId);
         List<String> shareFileIds = fileShareItemService.getShareFileIds(shareId);
         getShareAccessibleFile(fileShare, shareFileIds, task.getFolderId());
@@ -381,10 +426,61 @@ public class FileShareServiceImpl extends ServiceImpl<FileShareMapper, FileShare
     @Override
     public FileDownloadVO downloadFolderTaskFile(String shareId, String taskId) {
         FileShare fileShare = getValidShare(shareId);
+        requireShareAuthorized(fileShare);
         FolderDownloadTaskVO task = fileTransferTaskService.getFolderDownloadTask(taskId);
         List<String> shareFileIds = fileShareItemService.getShareFileIds(shareId);
         getShareAccessibleFile(fileShare, shareFileIds, task.getFolderId());
         return fileTransferTaskService.downloadFolderTaskFile(taskId);
+    }
+
+    private void issueShareAccessCookie(String shareId) {
+        String token = UUID.randomUUID().toString().replace("-", "");
+        redisRepository.setExpire(
+                "share:verified:" + shareId + ":" + token,
+                "1",
+                SHARE_TOKEN_TTL_SECONDS
+        );
+        ServletRequestAttributes attrs =
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attrs != null && attrs.getResponse() != null) {
+            HttpServletResponse response = attrs.getResponse();
+            ResponseCookie cookie = ResponseCookie.from(SHARE_COOKIE_PREFIX + shareId, token)
+                    .httpOnly(true)
+                    .sameSite("Lax")
+                    .path("/apis/share")
+                    .maxAge(Duration.ofSeconds(SHARE_TOKEN_TTL_SECONDS))
+                    .build();
+            response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        }
+    }
+
+    private void requireShareAuthorized(FileShare fileShare) {
+        if (StringUtils.isEmpty(fileShare.getShareCode())) {
+            return;
+        }
+        // 分享创建者本人已登录时直接放行
+        if (StpUtil.isLogin() && fileShare.getUserId() != null
+                && fileShare.getUserId().equals(StpUtil.getLoginIdAsString())) {
+            return;
+        }
+        ServletRequestAttributes attrs =
+                (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = attrs != null ? attrs.getRequest() : null;
+        if (request != null && request.getCookies() != null) {
+            String expectedCookieName = SHARE_COOKIE_PREFIX + fileShare.getId();
+            for (Cookie cookie : request.getCookies()) {
+                if (expectedCookieName.equals(cookie.getName())
+                        && StringUtils.isNotEmpty(cookie.getValue())) {
+                    Object verified = redisRepository.get(
+                            "share:verified:" + fileShare.getId() + ":" + cookie.getValue()
+                    );
+                    if (verified != null) {
+                        return;
+                    }
+                }
+            }
+        }
+        throw new BusinessException(I18nUtils.getMessage("share.code.incorrect"));
     }
 
     private FileShare getValidShare(String shareId) {

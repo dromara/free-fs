@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Loader2, Search } from 'lucide-react'
+import { Loader2, Search, X } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { Input } from '@/components/ui/input'
 import { fetchPreviewArrayBuffer } from '../api'
@@ -93,33 +93,43 @@ export default function ExcelRenderer({ streamUrl }: ExcelRendererProps) {
   )
 
   return (
-    <div className='flex h-full w-full flex-col p-3 md:p-6'>
-      <div className='bg-card border-border/70 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border shadow-lg'>
-        <div className='border-border/60 bg-muted/40 flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2'>
-          <div className='flex flex-wrap items-center gap-1'>
+    <div className='flex h-full w-full flex-col p-4 md:p-6'>
+      <div className='flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[var(--cast-card)]'>
+        <div className='flex flex-wrap items-center justify-between gap-2.5 border-b border-border/70 px-4 py-2.5'>
+          <div className='inline-flex flex-wrap items-center gap-1 rounded-lg bg-muted/60 p-0.5'>
             {sheets.map((sheet, index) => (
               <button
                 key={sheet.name}
                 type='button'
                 onClick={() => setActiveSheet(index)}
-                className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                className={`h-7 rounded-md px-3 text-xs font-medium transition-colors ${
                   index === activeSheet
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                    ? 'bg-card text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {sheet.name}
               </button>
             ))}
           </div>
-          <div className='relative w-52'>
-            <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2' />
+          <div className='relative w-56'>
+            <Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground' />
             <Input
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               placeholder='搜索单元格内容...'
-              className='h-7 pl-8 text-xs'
+              className='h-8 bg-background pr-7 pl-8 text-xs shadow-none'
             />
+            {keyword ? (
+              <button
+                type='button'
+                onClick={() => setKeyword('')}
+                className='absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground'
+                aria-label='清空'
+              >
+                <X className='size-3.5' />
+              </button>
+            ) : null}
           </div>
         </div>
 

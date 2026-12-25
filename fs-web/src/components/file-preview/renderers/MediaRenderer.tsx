@@ -36,7 +36,7 @@ export default function MediaRenderer({
           <Music className='h-11 w-11' />
         </div>
         <div className='w-full text-center'>
-          <p className='text-foreground truncate text-base font-medium' title={fileName}>
+          <p className='text-foreground truncate text-base font-semibold' title={fileName}>
             {fileName}
           </p>
         </div>

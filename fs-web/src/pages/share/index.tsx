@@ -44,6 +44,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import {
+  FileGridSkeleton,
+  FileListSkeleton,
+} from '@/components/loading-skeletons'
+import { Logo } from '@/components/logo'
+import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler'
 import { FileIcon } from '@/components/file-icon'
 import { ShareFileListView, ShareFileGridView } from './components'
 import { useShareFolderDownload } from './hooks/useShareFolderDownload'
@@ -57,6 +63,7 @@ interface BreadcrumbItem {
 
 export default function SharePage() {
   const { t } = useTranslation('share')
+  const { t: tc } = useTranslation('common')
   const { shareToken } = useParams<{ shareToken: string }>()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
@@ -325,10 +332,10 @@ export default function SharePage() {
   // 加载中状态
   if (isLoading) {
     return (
-      <div className='flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50'>
+      <div className='flex min-h-screen items-center justify-center bg-background'>
         <div className='text-center'>
-          <div className='mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-primary'></div>
-          <p className='text-muted-foreground'>{t('loading.fetching')}</p>
+          <div className='mx-auto mb-3 size-8 animate-spin rounded-full border-2 border-brand border-t-transparent' />
+          <p className='text-sm text-muted-foreground'>{t('loading.fetching')}</p>
         </div>
       </div>
     )
@@ -337,13 +344,21 @@ export default function SharePage() {
   // 错误状态
   if (hasError) {
     return (
-      <div className='flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50 p-4'>
-        <div className='w-full max-w-md rounded-2xl bg-white p-12 text-center shadow-lg'>
-          <XCircle className='mx-auto mb-6 h-20 w-20 text-destructive opacity-80' />
-          <h2 className='mb-3 text-2xl font-semibold'>{errorMessage}</h2>
-          <p className='mb-6 text-muted-foreground'>{t('errorState.hint')}</p>
-          <Button onClick={fetchShare}>
-            <RefreshCw className='mr-2 h-4 w-4' />
+      <div className='flex min-h-screen flex-col items-center justify-center bg-background p-4'>
+        <div className='mb-6 flex items-center gap-2.5'>
+          <Logo className='size-7 text-brand' />
+          <span className='text-base font-semibold tracking-[-0.01em] text-foreground'>
+            Free FS
+          </span>
+        </div>
+        <div className='w-full max-w-md rounded-2xl border border-border/80 bg-card p-10 text-center shadow-[var(--cast-card)]'>
+          <div className='mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-danger-soft text-danger-text'>
+            <XCircle className='size-7' />
+          </div>
+          <h2 className='mb-2 text-lg font-semibold text-foreground'>{errorMessage}</h2>
+          <p className='mb-6 text-sm text-muted-foreground'>{t('errorState.hint')}</p>
+          <Button size='sm' className='h-9 gap-1.5 px-4' onClick={fetchShare}>
+            <RefreshCw className='size-3.5' />
             {t('errorState.reload')}
           </Button>
         </div>
@@ -354,19 +369,27 @@ export default function SharePage() {
   // 已过期状态
   if (shareData.isExpire) {
     return (
-      <div className='flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50 p-4'>
-        <div className='w-full max-w-md rounded-2xl bg-white p-12 text-center shadow-lg'>
-          <Clock className='mx-auto mb-6 h-20 w-20 text-muted-foreground opacity-60' />
-          <h2 className='mb-3 text-2xl font-semibold'>{t('expired.title')}</h2>
-          <p className='mb-6 text-muted-foreground'>{t('expired.desc')}</p>
-          <div className='space-y-3 rounded-lg bg-muted p-5'>
-            <div className='flex items-center justify-center gap-2 text-sm'>
-              <Share2 className='h-4 w-4' />
+      <div className='flex min-h-screen flex-col items-center justify-center bg-background p-4'>
+        <div className='mb-6 flex items-center gap-2.5'>
+          <Logo className='size-7 text-brand' />
+          <span className='text-base font-semibold tracking-[-0.01em] text-foreground'>
+            Free FS
+          </span>
+        </div>
+        <div className='w-full max-w-md rounded-2xl border border-border/80 bg-card p-10 text-center shadow-[var(--cast-card)]'>
+          <div className='mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground'>
+            <Clock className='size-7' />
+          </div>
+          <h2 className='mb-2 text-lg font-semibold tracking-[-0.01em] text-foreground'>{t('expired.title')}</h2>
+          <p className='mb-6 text-sm text-muted-foreground'>{t('expired.desc')}</p>
+          <div className='space-y-2 rounded-xl border border-border/60 bg-muted/45 p-4'>
+            <div className='flex items-center justify-center gap-2 text-sm font-medium text-foreground'>
+              <Share2 className='size-4 text-muted-foreground' />
               <span>{shareData.shareName}</span>
             </div>
             {shareData.expireTime && (
-              <div className='flex items-center justify-center gap-2 text-sm text-muted-foreground'>
-                <Clock className='h-4 w-4' />
+              <div className='flex items-center justify-center gap-2 text-xs text-muted-foreground tabular-nums'>
+                <Clock className='size-3.5' />
                 <span>{t('expired.at', { time: shareData.expireTime })}</span>
               </div>
             )}
@@ -383,35 +406,41 @@ export default function SharePage() {
     )
 
     return (
-      <div className='flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50 p-4'>
-        <div className='w-full max-w-md rounded-2xl bg-white p-10 shadow-lg'>
-          <div className='mb-8 text-center'>
-            <Avatar className='mx-auto mb-4 h-16 w-16'>
-              <AvatarFallback className='bg-sidebar-accent text-xl font-semibold text-sidebar-accent-foreground'>
+      <div className='flex min-h-screen flex-col items-center justify-center bg-background p-4'>
+        <div className='mb-6 flex items-center gap-2.5'>
+          <Logo className='size-7 text-brand' />
+          <span className='text-base font-semibold tracking-[-0.01em] text-foreground'>
+            Free FS
+          </span>
+        </div>
+        <div className='w-full max-w-md rounded-2xl border border-border/80 bg-card p-8 shadow-[var(--cast-card)] sm:p-10'>
+          <div className='mb-7 text-center'>
+            <Avatar className='mx-auto mb-4 size-14 ring-4 ring-brand-soft'>
+              <AvatarFallback className='bg-brand-soft text-lg font-semibold text-brand-text'>
                 {avatarFallback}
               </AvatarFallback>
             </Avatar>
-            <h2 className='mb-2 text-xl font-semibold'>
+            <h2 className='mb-1.5 text-xl font-semibold tracking-[-0.01em] text-foreground'>
               {t('verify.title', {
                 name: shareData.shareName || t('verify.defaultBrand'),
               })}
             </h2>
-            <p className='text-muted-foreground'>{t('verify.needCode')}</p>
+            <p className='text-sm text-muted-foreground'>{t('verify.needCode')}</p>
           </div>
           <div className='space-y-4'>
             <div className='relative'>
-              <Lock className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
+              <Lock className='absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
               <Input
                 type='text'
                 placeholder={t('verify.placeholder')}
                 value={accessCode}
                 onChange={(e) => setAccessCode(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
-                className='pl-10'
+                className='h-10 pl-10'
               />
             </div>
             <Button
-              className='w-full'
+              className='h-10 w-full'
               onClick={handleVerify}
               disabled={verifying}
             >
@@ -425,186 +454,212 @@ export default function SharePage() {
 
   // 文件浏览状态
   return (
-    <div className='flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-gray-50 p-4'>
-      <div
-        className='flex w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-lg'
-        style={{ maxHeight: '85vh', minHeight: '500px' }}
-      >
-        {/* 头部 */}
-        <div className='flex items-center justify-between border-b bg-muted/30 px-8 py-6'>
-          <div className='flex items-center gap-3'>
-            <div className='rounded-xl bg-primary/10 p-3'>
-              <Share2 className='h-8 w-8 text-primary' />
+    <div className='flex min-h-screen flex-col bg-background'>
+      {/* 顶部公共导航栏 */}
+      <header className='sticky top-0 z-30 border-b border-border/60 bg-card/85 backdrop-blur-md'>
+        <div className='mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-6'>
+          <div className='flex min-w-0 items-center gap-3'>
+            <div className='flex shrink-0 items-center gap-2'>
+              <Logo className='size-6 text-brand' />
+              <span className='hidden text-sm font-semibold tracking-[-0.01em] text-foreground sm:inline'>
+                Free FS
+              </span>
             </div>
-            <div>
-              <div className='text-lg font-semibold'>{shareData.shareName}</div>
-              <div className='flex items-center gap-4 text-sm text-muted-foreground'>
-                <span>
-                  {t('browse.fileCount', { count: shareData.fileCount ?? 1 })}
+            <span className='text-border'>/</span>
+            <div className='flex min-w-0 items-center gap-2'>
+              <span className='truncate text-sm font-semibold text-foreground'>
+                {shareData.shareName}
+              </span>
+              {shareData.expireTime && (
+                <span className='hidden shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground sm:inline-flex'>
+                  <Clock className='size-3' />
+                  {formatExpireTime(shareData.expireTime)}
                 </span>
-                {shareData.expireTime && (
-                  <span className='flex items-center gap-1 rounded bg-muted px-2 py-0.5'>
-                    <Clock className='h-3.5 w-3.5' />
-                    {formatExpireTime(shareData.expireTime)}
-                  </span>
-                )}
-              </div>
+              )}
             </div>
           </div>
-        </div>
 
-        {/* 面包屑导航 */}
-        <div className='border-b bg-white px-8 py-3'>
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem>
-                <BreadcrumbLink
-                  onClick={() => handleBreadcrumb(-1)}
-                  className='flex cursor-pointer items-center gap-1.5'
-                >
-                  <FileIcon type='folder' size={16} />
-                  {t('browse.root')}
-                </BreadcrumbLink>
-              </BreadcrumbItem>
-              {breadcrumbs.map((item, index) => (
-                <>
-                  <BreadcrumbSeparator key={`sep-${index}`} />
-                  <BreadcrumbItem key={item.id}>
+          <div className='flex shrink-0 items-center gap-2'>
+            <Button
+              variant='outline'
+              size='sm'
+              className='h-8 gap-1.5 text-compact'
+              onClick={fetchShareFile}
+              disabled={bodyLoading}
+            >
+              <RefreshCw
+                className={`size-3.5 ${bodyLoading ? 'animate-spin' : ''}`}
+              />
+              <span>{tc('refresh')}</span>
+            </Button>
+            <AnimatedThemeToggler className='inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground' />
+          </div>
+        </div>
+      </header>
+
+      {/* 主体区域 */}
+      <main className='mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 py-5'>
+        <div className='flex flex-1 flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[var(--cast-card)]'>
+          {/* 单层整合工具栏：左侧面包屑 + 右侧排序与视图切换 */}
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 px-4 pt-3.5 pb-3 ${viewMode === 'grid' ? 'border-b border-border/60' : ''}`}
+          >
+            <div className='min-w-0 flex-1'>
+              <Breadcrumb>
+                <BreadcrumbList>
+                  <BreadcrumbItem>
                     <BreadcrumbLink
-                      onClick={() => handleBreadcrumb(index)}
-                      className='cursor-pointer'
+                      onClick={() => handleBreadcrumb(-1)}
+                      className='flex cursor-pointer items-center gap-1.5 text-compact font-medium'
                     >
-                      {item.name}
+                      <FileIcon type='dir' size={16} />
+                      {t('browse.root')}
                     </BreadcrumbLink>
                   </BreadcrumbItem>
-                </>
-              ))}
-            </BreadcrumbList>
-          </Breadcrumb>
-        </div>
+                  {breadcrumbs.map((item, index) => (
+                    <span key={item.id} className='inline-flex items-center gap-1.5'>
+                      <BreadcrumbSeparator />
+                      <BreadcrumbItem>
+                        <BreadcrumbLink
+                          onClick={() => handleBreadcrumb(index)}
+                          className='cursor-pointer text-compact'
+                        >
+                          {item.name}
+                        </BreadcrumbLink>
+                      </BreadcrumbItem>
+                    </span>
+                  ))}
+                </BreadcrumbList>
+              </Breadcrumb>
+            </div>
 
-        {/* 工具栏 */}
-        <div className='flex items-center justify-between border-b px-8 py-3'>
-          <span className='text-sm text-muted-foreground'>
-            {t('browse.totalFiles', { count: fileList.length })}
-          </span>
-          <div className='flex items-center gap-2'>
-            <Select
-              value={orderBy}
-              onValueChange={(field) => handleSortChange(field, orderDirection)}
-            >
-              <SelectTrigger
-                className='h-8 w-auto'
-                size='sm'
-                aria-label={t('sort.fieldAria')}
+            <div className='flex items-center gap-2'>
+              <div className='flex items-center gap-1'>
+                <Select
+                  value={orderBy}
+                  onValueChange={(field) =>
+                    handleSortChange(field, orderDirection)
+                  }
+                >
+                  <SelectTrigger
+                    className='h-8 w-auto min-w-[104px] bg-background px-2.5 text-xs shadow-none'
+                    size='sm'
+                    aria-label={t('sort.fieldAria')}
+                  >
+                    <ArrowUpDown className='size-3.5 text-muted-foreground' />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='displayName'>{t('sort.name')}</SelectItem>
+                    <SelectItem value='updateTime'>
+                      {t('sort.modified')}
+                    </SelectItem>
+                    <SelectItem value='suffix'>{t('sort.type')}</SelectItem>
+                    <SelectItem value='size'>{t('sort.size')}</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='icon'
+                  className='size-8 shrink-0 bg-background text-muted-foreground shadow-none hover:text-foreground'
+                  onClick={() =>
+                    handleSortChange(
+                      orderBy,
+                      orderDirection === 'ASC' ? 'DESC' : 'ASC'
+                    )
+                  }
+                  aria-label={
+                    orderDirection === 'ASC'
+                      ? t('sort.ascending')
+                      : t('sort.descending')
+                  }
+                  title={
+                    orderDirection === 'ASC'
+                      ? t('sort.ascending')
+                      : t('sort.descending')
+                  }
+                >
+                  {orderDirection === 'ASC' ? (
+                    <ArrowUp className='size-3.5' />
+                  ) : (
+                    <ArrowDown className='size-3.5' />
+                  )}
+                </Button>
+              </div>
+
+              <ToggleGroup
+                type='single'
+                value={viewMode}
+                onValueChange={(value) => value && setViewMode(value as ViewMode)}
+                className='h-8 rounded-lg bg-muted/60 p-0.5'
               >
-                <ArrowUpDown className='size-4 text-muted-foreground' />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='displayName'>{t('sort.name')}</SelectItem>
-                <SelectItem value='updateTime'>{t('sort.modified')}</SelectItem>
-                <SelectItem value='suffix'>{t('sort.type')}</SelectItem>
-                <SelectItem value='size'>{t('sort.size')}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              type='button'
-              variant='outline'
-              size='icon'
-              className='size-8 shrink-0'
-              onClick={() =>
-                handleSortChange(
-                  orderBy,
-                  orderDirection === 'ASC' ? 'DESC' : 'ASC'
-                )
-              }
-              aria-label={
-                orderDirection === 'ASC'
-                  ? t('sort.ascending')
-                  : t('sort.descending')
-              }
-              title={
-                orderDirection === 'ASC'
-                  ? t('sort.ascending')
-                  : t('sort.descending')
-              }
-            >
-              {orderDirection === 'ASC' ? (
-                <ArrowUp className='size-4' />
+                <ToggleGroupItem
+                  value='grid'
+                  aria-label={t('browse.gridView')}
+                  size='sm'
+                  className='h-7 w-7 rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs'
+                >
+                  <LayoutGrid className='size-3.5' />
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value='list'
+                  aria-label={t('browse.listView')}
+                  size='sm'
+                  className='h-7 w-7 rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs'
+                >
+                  <List className='size-3.5' />
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          </div>
+
+          {/* 文件内容区 */}
+          <div className={`flex-1 overflow-auto ${viewMode === 'grid' ? 'p-4' : 'px-4 pb-4'}`}>
+            {bodyLoading ? (
+              viewMode === 'list' ? (
+                <FileListSkeleton withCheckbox={false} />
               ) : (
-                <ArrowDown className='size-4' />
-              )}
-            </Button>
-            <ToggleGroup
-              type='single'
-              value={viewMode}
-              onValueChange={(value) => value && setViewMode(value as ViewMode)}
-            >
-              <ToggleGroupItem
-                value='list'
-                aria-label={t('browse.listView')}
-                size='sm'
-              >
-                <List className='h-4 w-4' />
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                value='grid'
-                aria-label={t('browse.gridView')}
-                size='sm'
-              >
-                <LayoutGrid className='h-4 w-4' />
-              </ToggleGroupItem>
-            </ToggleGroup>
-            <Button variant='outline' size='sm' onClick={fetchShareFile}>
-              <RefreshCw className='h-4 w-4' />
-            </Button>
+                <FileGridSkeleton className='p-2' />
+              )
+            ) : fileList.length === 0 ? (
+              <div className='flex min-h-[320px] items-center justify-center'>
+                <div className='text-center'>
+                  <div className='mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted/70 text-muted-foreground'>
+                    <FileText className='size-5' />
+                  </div>
+                  <p className='text-sm text-muted-foreground'>{t('browse.empty')}</p>
+                </div>
+              </div>
+            ) : viewMode === 'list' ? (
+              <ShareFileListView
+                fileList={sortedFileList}
+                scope={shareData.scope}
+                onFileClick={handleFileClick}
+                onPreview={handlePreview}
+                onDownload={handleDownload}
+                orderBy={orderBy}
+                orderDirection={orderDirection}
+                onSortChange={handleSortChange}
+              />
+            ) : (
+              <ShareFileGridView
+                fileList={sortedFileList}
+                scope={shareData.scope}
+                onFileClick={handleFileClick}
+                onPreview={handlePreview}
+                onDownload={handleDownload}
+              />
+            )}
           </div>
         </div>
 
-        {/* 文件列表 */}
-        <div className='flex-1 overflow-auto p-4'>
-          {bodyLoading ? (
-            <div className='flex h-full items-center justify-center'>
-              <div className='text-center'>
-                <div className='mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-primary'></div>
-                <p className='text-muted-foreground'>{t('loading.list')}</p>
-              </div>
-            </div>
-          ) : fileList.length === 0 ? (
-            <div className='flex h-full items-center justify-center'>
-              <div className='text-center'>
-                <FileText className='mx-auto mb-4 h-16 w-16 text-muted-foreground opacity-50' />
-                <p className='text-muted-foreground'>{t('browse.empty')}</p>
-              </div>
-            </div>
-          ) : viewMode === 'list' ? (
-            <ShareFileListView
-              fileList={sortedFileList}
-              scope={shareData.scope}
-              onFileClick={handleFileClick}
-              onPreview={handlePreview}
-              onDownload={handleDownload}
-              orderBy={orderBy}
-              orderDirection={orderDirection}
-              onSortChange={handleSortChange}
-            />
-          ) : (
-            <ShareFileGridView
-              fileList={sortedFileList}
-              scope={shareData.scope}
-              onFileClick={handleFileClick}
-              onPreview={handlePreview}
-              onDownload={handleDownload}
-            />
-          )}
+        {/* 卡片底部外置统计与版权 */}
+        <div className='mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-muted-foreground tabular-nums'>
+          <span>{t('browse.totalFiles', { count: fileList.length })}</span>
+          <span>{t('browse.footer')}</span>
         </div>
-
-        {/* 底部 */}
-        <div className='border-t bg-muted/20 px-8 py-3 text-center text-xs text-muted-foreground'>
-          {t('browse.footer')}
-        </div>
-      </div>
+      </main>
       <FolderDownloadPanel
         tasks={folderDownload.tasks}
         onDismiss={folderDownload.dismissTask}

@@ -128,9 +128,10 @@ public class WorkspaceController {
     @GetMapping("/members")
     public Result<Page<WorkspaceMemberVO>> getMembers(
             @RequestParam(defaultValue = "1") int pageNumber,
-            @RequestParam(defaultValue = "20") int pageSize) {
+            @RequestParam(defaultValue = "20") int pageSize,
+            @RequestParam(required = false) String keyword) {
         String wsId = WorkspaceContext.getWorkspaceId();
-        Page<WorkspaceMemberVO> result = memberService.getMembers(wsId, pageNumber, pageSize);
+        Page<WorkspaceMemberVO> result = memberService.getMembers(wsId, pageNumber, pageSize, keyword);
         return Result.ok(result);
     }
 

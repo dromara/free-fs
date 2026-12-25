@@ -23,30 +23,33 @@ export default function HomePage() {
 
   return (
     <div className='flex flex-1 flex-col'>
-      <div className='@container/main mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-2'>
+      <div className='@container/main flex w-full flex-1 flex-col'>
         <div className='flex flex-col gap-5 py-4 md:gap-6 md:py-5'>
+          {/* 顶部五分类快捷 Bento 栏 */}
           <div className='px-4 lg:px-6'>
-            <div className='flex flex-col gap-4'>
-              <div className='grid min-h-0 grid-cols-1 gap-3.5 lg:grid-cols-6 lg:items-stretch'>
-                <div className='grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-3 lg:col-span-5 lg:row-start-1 lg:grid-cols-5 lg:gap-3'>
-                  {categoryShortcuts.map((item) => (
-                    <CategoryShortcutLink key={item.href} {...item} />
-                  ))}
-                </div>
-                <ChartStorageGrowth
-                  unit={homeStorageUnit}
-                  onUnitChange={setHomeStorageUnit}
-                  className='min-h-[340px] min-w-0 sm:min-h-[380px] lg:col-span-5 lg:row-start-2 lg:min-h-[340px]'
-                />
-                <div className='flex min-h-0 min-w-0 flex-col gap-3 lg:col-span-1 lg:col-start-6 lg:row-span-2 lg:row-start-1'>
-                  <StorageOverviewCard
-                    storageUnit={homeStorageUnit}
-                    className='min-h-0 flex-1'
-                  />
-                </div>
-              </div>
+            <div className='grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-3'>
+              {categoryShortcuts.map((item) => (
+                <CategoryShortcutLink key={item.href} {...item} />
+              ))}
             </div>
           </div>
+
+          {/* 中部核心 8:4 Bento 仪表盘（存储趋势 + 光学轨道存储概览） */}
+          <div className='px-4 lg:px-6'>
+            <div className='grid min-h-0 grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch'>
+              <ChartStorageGrowth
+                unit={homeStorageUnit}
+                onUnitChange={setHomeStorageUnit}
+                className='min-h-[348px] min-w-0 lg:col-span-8'
+              />
+              <StorageOverviewCard
+                storageUnit={homeStorageUnit}
+                className='min-h-[348px] min-w-0 lg:col-span-4'
+              />
+            </div>
+          </div>
+
+          {/* 底部最近文件列表 */}
           <RecentFilesTable unit={homeStorageUnit} />
         </div>
       </div>

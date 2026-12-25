@@ -154,7 +154,7 @@ export function CreateCollectionModal({
             {created.accessCode && (
               <div className='space-y-2'>
                 <Label>{t('create.generatedCode')}</Label>
-                <Input value={created.accessCode} readOnly className='font-mono text-lg' />
+                <Input value={created.accessCode} readOnly className='font-mono text-base' />
               </div>
             )}
             <DialogFooter>

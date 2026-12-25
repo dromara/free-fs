@@ -67,7 +67,13 @@
     "noRecords": "No submissions",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {{page}}"
+    "page": "Page {{page}} of {{total}}",
+    "totalCount": "{{count}} total",
+    "statTotal": "Collections",
+    "statActive": "Active",
+    "statSubmissions": "Submissions",
+    "statVolume": "Collected size",
+    "recordsSummary": "{{count}} submissions · {{files}} files · {{size}}"
   },
   "public": {
     "title": "File collection",

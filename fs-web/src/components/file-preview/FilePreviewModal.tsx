@@ -31,25 +31,30 @@ export function FilePreviewModal() {
       role='dialog'
       aria-modal='true'
       aria-label={currentFile.displayName}
-      className='fixed inset-0 z-50'
+      className='fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-[2px] animate-in fade-in duration-150 sm:p-5 md:p-7'
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closePreview()
+      }}
     >
-      <FilePreviewCore
-        fileId={currentFile.id}
-        fallbackName={currentFile.displayName}
-        fallbackExtension={currentFile.suffix}
-        fallbackSize={currentFile.size}
-        counterLabel={
-          navigationFiles.length > 1 && currentIndex >= 0
-            ? `${currentIndex + 1} / ${navigationFiles.length}`
-            : undefined
-        }
-        canPrev={canPrev}
-        canNext={canNext}
-        onPrev={goPrev}
-        onNext={goNext}
-        onOpenInNewTab={handleOpenInNewTab}
-        onClose={closePreview}
-      />
+      <div className='h-full w-full max-w-[1440px] overflow-hidden rounded-2xl border border-border/80 bg-background shadow-[0_24px_64px_rgba(15,23,42,0.35)]'>
+        <FilePreviewCore
+          fileId={currentFile.id}
+          fallbackName={currentFile.displayName}
+          fallbackExtension={currentFile.suffix}
+          fallbackSize={currentFile.size}
+          counterLabel={
+            navigationFiles.length > 1 && currentIndex >= 0
+              ? `${currentIndex + 1} / ${navigationFiles.length}`
+              : undefined
+          }
+          canPrev={canPrev}
+          canNext={canNext}
+          onPrev={goPrev}
+          onNext={goNext}
+          onOpenInNewTab={handleOpenInNewTab}
+          onClose={closePreview}
+        />
+      </div>
     </div>
   )
 }

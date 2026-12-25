@@ -37,5 +37,11 @@
             <groupId>com.xddcodec.fs</groupId>
             <artifactId>storage-plugin-obs</artifactId>
         </dependency>
+
+        <!-- MinIO插件（可选，根据需要添加） -->
+        <dependency>
+            <groupId>com.xddcodec.fs</groupId>
+            <artifactId>storage-plugin-minio</artifactId>
+        </dependency>
     </dependencies>
 </project>

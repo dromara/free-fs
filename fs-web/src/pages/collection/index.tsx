@@ -343,7 +343,7 @@ export default function FileCollectionPublicPage() {
         <Card className='w-full max-w-lg text-center'>
           <CardContent className='space-y-4 py-12'>
             <XCircle className='mx-auto size-12 text-destructive' />
-            <p className='text-lg font-medium'>{t('public.notFound')}</p>
+            <p className='text-base font-semibold'>{t('public.notFound')}</p>
             <Button variant='outline' onClick={() => void loadCollection()}>{t('public.retry')}</Button>
           </CardContent>
         </Card>
@@ -354,22 +354,41 @@ export default function FileCollectionPublicPage() {
   const unavailable = collection.status !== 'OPEN' || collection.expired
 
   return (
-    <div className='min-h-screen bg-gradient-to-b from-primary/5 via-background to-muted/40 px-4 py-8 sm:py-14'>
-      <div className='mx-auto w-full max-w-2xl space-y-5'>
+    <div className='relative min-h-screen overflow-hidden bg-sidebar px-4 py-10 sm:py-14'>
+      <div
+        className='pointer-events-none absolute inset-0 opacity-50'
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, var(--stroke-base) 1px, transparent 1px), linear-gradient(to bottom, var(--stroke-base) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+          maskImage:
+            'radial-gradient(ellipse 75% 65% at 50% 30%, #000 20%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 75% 65% at 50% 30%, #000 20%, transparent 100%)',
+        }}
+      />
+      <div
+        className='pointer-events-none absolute inset-x-0 top-0 h-72'
+        style={{
+          background:
+            'radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--brand-solid) 10%, transparent) 0%, transparent 100%)',
+        }}
+      />
+      <div className='relative z-10 mx-auto w-full max-w-2xl space-y-5'>
         <div className='text-center'>
-          <div className='mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground'>
+          <div className='mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-[var(--cast-raised)] ring-4 ring-brand-soft'>
             <Inbox className='size-6' />
           </div>
-          <p className='text-sm text-muted-foreground'>{t('public.poweredBy')}</p>
+          <p className='text-xs font-medium text-muted-foreground'>{t('public.poweredBy')}</p>
         </div>
 
-        <Card className='shadow-lg shadow-primary/5'>
+        <Card className='rounded-2xl border border-border bg-card shadow-[var(--shadow-dialog)]'>
           <CardHeader className='text-center'>
             <div className='relative'>
               <CardTitle className='break-words px-10 text-2xl'>
                 {collection.collectionName}
               </CardTitle>
-              <ShieldCheck className='absolute right-0 top-1/2 size-6 -translate-y-1/2 text-emerald-600' />
+              <ShieldCheck className='absolute right-0 top-1/2 size-6 -translate-y-1/2 text-success' />
             </div>
             {collection.description && (
               <p className='mx-auto mt-2 max-w-xl whitespace-pre-wrap text-sm text-muted-foreground'>
@@ -387,7 +406,7 @@ export default function FileCollectionPublicPage() {
               </Alert>
             ) : success ? (
               <div className='space-y-5 py-8 text-center'>
-                <CheckCircle2 className='mx-auto size-16 text-emerald-600' />
+                <CheckCircle2 className='mx-auto size-16 text-success' />
                 <div>
                   <h2 className='text-xl font-semibold'>{t('public.successTitle')}</h2>
                   <p className='mt-2 text-muted-foreground'>{t('public.successDescription')}</p>

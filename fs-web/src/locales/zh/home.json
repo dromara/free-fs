@@ -9,7 +9,11 @@
   "storageCard": {
     "title": "存储概览",
     "usedLabel": "已使用空间",
-    "manage": "管理存储空间"
+    "manage": "管理存储空间",
+    "statusLive": "存储在线",
+    "recentCountLabel": "近期活跃",
+    "recentCountUnit": "项文件",
+    "unitLabel": "当前单位"
   },
   "recentFiles": {
     "title": "最近文件",
@@ -33,6 +37,7 @@
     "timeRangeAria": "选择时间范围",
     "loadFailed": "加载失败，请稍后重试",
     "noData": "暂无数据",
-    "areaName": "已用存储"
+    "areaName": "已用存储",
+    "peakLabel": "周期峰值"
   }
 }

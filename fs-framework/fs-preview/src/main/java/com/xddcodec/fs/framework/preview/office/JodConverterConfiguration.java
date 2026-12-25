@@ -41,23 +41,24 @@ public class JodConverterConfiguration {
             throw new IllegalStateException("LibreOffice 未正确配置，请检查路径或安装 LibreOffice。" + installGuide);
         }
 
-        // 自动创建工作目录
-        File workingDir = new File(config.getCachePath());
-        if (!workingDir.exists()) {
-            boolean created = workingDir.mkdirs();
-            if (!created) {
-                throw new IllegalStateException("无法创建工作目录: " + config.getCachePath());
-            }
-            log.info("创建工作目录: {}", workingDir.getAbsolutePath());
+        // 自动创建工作目录，并为每次启动分配独立 profile 子目录，避免 Windows 下残留 soffice.bin 锁文件导致启动失败
+        File baseWorkingDir = new File(config.getCachePath());
+        if (!baseWorkingDir.exists() && !baseWorkingDir.mkdirs()) {
+            throw new IllegalStateException("无法创建工作目录: " + config.getCachePath());
         }
+        File instanceWorkingDir = new File(baseWorkingDir, "instance-" + ProcessHandle.current().pid());
+        if (!instanceWorkingDir.exists() && !instanceWorkingDir.mkdirs()) {
+            throw new IllegalStateException("无法创建 LibreOffice 实例工作目录: " + instanceWorkingDir.getAbsolutePath());
+        }
+        cleanupStaleInstanceDirs(baseWorkingDir, instanceWorkingDir.getName());
 
         // 使用解析后的路径构建 OfficeManager
         LocalOfficeManager.Builder builder = LocalOfficeManager.builder()
-                .officeHome(resolvedOfficeHome)  // 使用解析后的路径
+                .officeHome(resolvedOfficeHome)
                 .taskExecutionTimeout(config.getTaskExecutionTimeout())
                 .taskQueueTimeout(config.getTaskQueueTimeout())
                 .maxTasksPerProcess(config.getMaxTasksPerProcess())
-                .workingDir(new File(config.getCachePath()));
+                .workingDir(instanceWorkingDir);
         officeManager = builder.build();
 
         try {
@@ -118,6 +119,37 @@ public class JodConverterConfiguration {
     @Bean
     public OfficePreviewStrategy officePreviewStrategy(OfficeToPdfConverter officeToPdfConverter) {
         return new OfficePreviewStrategy(officeToPdfConverter);
+    }
+
+    private void cleanupStaleInstanceDirs(File baseDir, String currentName) {
+        File[] children = baseDir.listFiles();
+        if (children == null) {
+            return;
+        }
+        for (File child : children) {
+            if (child.isDirectory()
+                    && child.getName().startsWith("instance-")
+                    && !child.getName().equals(currentName)) {
+                deleteDirectoryQuietly(child);
+            }
+        }
+    }
+
+    private void deleteDirectoryQuietly(File dir) {
+        File[] files = dir.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (file.isDirectory()) {
+                    deleteDirectoryQuietly(file);
+                } else {
+                    // 静默忽略仍被旧进程锁定的文件
+                    // noinspection ResultOfMethodCallIgnored
+                    file.delete();
+                }
+            }
+        }
+        // noinspection ResultOfMethodCallIgnored
+        dir.delete();
     }
 
     /**

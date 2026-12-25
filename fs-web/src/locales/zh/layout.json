@@ -3,18 +3,26 @@
     "userPlaceholder": "用户",
     "groups": {
       "main": "主导航",
-      "common": "常用"
+      "common": "常用",
+      "files": "文件",
+      "storage": "存储与引擎",
+      "collaboration": "协作",
+      "workspace": "空间与权限"
     },
     "nav": {
-      "home": "首页",
+      "home": "总览",
       "allFiles": "全部文件",
-      "transfer": "传输",
-      "storage": "云存储配置",
+      "transfer": "传输列表",
+      "storage": "存储管理",
       "favorites": "我的收藏",
       "recents": "最近使用",
       "shares": "我的分享",
       "collections": "文件收集",
-      "recycle": "回收站"
+      "recycle": "回收站",
+      "members": "成员管理",
+      "roles": "角色权限",
+      "workspaceSettings": "空间设置",
+      "logs": "操作日志"
     },
     "settings": "设置"
   },
@@ -37,7 +45,12 @@
     "home": "首页",
     "allFiles": "全部文件",
     "transfer": "传输",
-    "storage": "云存储配置",
+    "storage": "存储管理",
+    "members": "成员管理",
+    "roles": "角色权限",
+    "workspaceSettings": "空间设置",
+    "logs": "操作日志",
+    "account": "账户设置",
     "settings": "设置",
     "appearance": "外观",
     "transferSettings": "传输设置"

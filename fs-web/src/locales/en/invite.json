@@ -13,7 +13,7 @@
   "acceptInvite": "Accept invitation",
   "cancel": "Cancel",
   "processing": "Processing...",
-  "acceptSuccess": "Invitation accepted successfully!",
+  "acceptSuccess": "Invitation accepted",
   "acceptFailed": "Failed to accept invitation",
   "emailMismatch": "Current account ({{currentEmail}}) does not match the invitation email ({{inviteEmail}}). Please sign in with the correct account"
 }

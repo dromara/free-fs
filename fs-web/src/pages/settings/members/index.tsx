@@ -1,13 +1,21 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'sonner'
 import {
+  RefreshCw,
   UserPlus,
-  MoreHorizontal,
+  UserMinus,
   Search,
-  ChevronLeft,
-  ChevronRight,
+  X,
 } from 'lucide-react'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { SimplePagination } from '@/components/data-table/pagination'
 import dayjs from 'dayjs'
 import { workspaceApi } from '@/api/workspace'
 import { roleApi } from '@/api/role'
@@ -64,10 +72,11 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
-const PAGE_SIZE = 10
+const DEFAULT_PAGE_SIZE = 10
 
 export function SettingsMembers() {
   const { t } = useTranslation('settings')
+  const { t: tc } = useTranslation('common')
   const { hasPermission } = usePermission()
   const { user: currentUser, activateWorkspace } = useAuth()
   const workspaces = useWorkspaceStore((s) => s.workspaces)
@@ -87,6 +96,8 @@ export function SettingsMembers() {
   const [roles, setRoles] = useState<RoleListItem[]>([])
   const [invitations, setInvitations] = useState<WorkspaceInvitation[]>([])
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
+  const [keywordInput, setKeywordInput] = useState('')
   const [keyword, setKeyword] = useState('')
   const [loading, setLoading] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -112,7 +123,7 @@ export function SettingsMembers() {
     try {
       const data = await workspaceApi.getMembers({
         page,
-        size: PAGE_SIZE,
+        size: pageSize,
         keyword: keyword || undefined,
       })
       setMembers(data)
@@ -121,7 +132,7 @@ export function SettingsMembers() {
     } finally {
       setLoading(false)
     }
-  }, [page, keyword, t])
+  }, [page, pageSize, keyword, t])
 
   const fetchRoles = useCallback(async () => {
     try {
@@ -142,6 +153,16 @@ export function SettingsMembers() {
   }, [])
 
   useEffect(() => {
+    const trimmed = keywordInput.trim()
+    if (trimmed === keyword) return
+    const timer = window.setTimeout(() => {
+      setPage(1)
+      setKeyword(trimmed)
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [keywordInput, keyword])
+
+  useEffect(() => {
     fetchMembers()
   }, [fetchMembers])
 
@@ -152,7 +173,11 @@ export function SettingsMembers() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
-    if (page === 1) {
+    const trimmed = keywordInput.trim()
+    if (trimmed !== keyword) {
+      setPage(1)
+      setKeyword(trimmed)
+    } else if (page === 1) {
       fetchMembers()
     } else {
       setPage(1)
@@ -196,55 +221,106 @@ export function SettingsMembers() {
     }
   }
 
-  const totalPages = Math.ceil(members.total / PAGE_SIZE)
+  const totalPages = Math.ceil(members.total / pageSize)
   const isSelf = (userId: string) => userId === currentUser?.id
   const isOwner = (userId: string) => userId === currentWorkspace?.ownerId
 
   return (
-    <div className='flex flex-1 flex-col'>
-      <header className='flex-none'>
-        <SettingsPageTitle>{t('members.pageTitle')}</SettingsPageTitle>
-        <SettingsPageDescription>
-          {t('members.pageDescription')}
-        </SettingsPageDescription>
-      </header>
-
-      <div className='mt-8 flex-1'>
-        <Tabs defaultValue='members' className='w-full'>
-        <div className='flex items-center justify-between'>
-          <TabsList>
-            <TabsTrigger value='members'>
-              {t('members.tabMembers')}
-            </TabsTrigger>
-            <TabsTrigger value='invitations'>
-              {t('members.tabInvitations')}
-            </TabsTrigger>
-          </TabsList>
-          {canInvite && (
-            <Button size='sm' onClick={() => setInviteOpen(true)}>
-              <UserPlus className='mr-1.5 h-4 w-4' />
-              {t('members.inviteMember')}
+    <div className='flex h-full flex-col'>
+      <div>
+        <div className='flex w-full flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3'>
+          <div className='min-w-0'>
+            <SettingsPageTitle>{t('members.pageTitle')}</SettingsPageTitle>
+            <SettingsPageDescription>
+              {t('members.pageDescription')}
+            </SettingsPageDescription>
+          </div>
+          <div className='flex items-center gap-2'>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              className='h-8 gap-1.5 text-compact'
+              onClick={() => {
+                void fetchMembers()
+                void fetchInvitations()
+              }}
+              disabled={loading}
+            >
+              <RefreshCw className={loading ? 'size-3.5 animate-spin' : 'size-3.5'} />
+              <span>{tc('refresh')}</span>
             </Button>
-          )}
+            {canInvite && (
+              <Button size='sm' className='h-8' onClick={() => setInviteOpen(true)}>
+                <UserPlus className='size-3.5' />
+                {t('members.inviteMember')}
+              </Button>
+            )}
+          </div>
         </div>
+      </div>
 
-        <TabsContent value='members'>
-          <form onSubmit={handleSearch} className='mt-4 mb-4 flex gap-2'>
-            <div className='relative flex-1'>
-              <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground' />
-              <Input
-                placeholder={t('members.searchPlaceholder')}
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                className='pl-10'
-              />
-            </div>
-            <Button type='submit' variant='secondary' size='sm'>
-              {t('members.search')}
-            </Button>
-          </form>
+      <div className='flex-1 overflow-auto'>
+        <div className='w-full px-6 pt-2 pb-6'>
+          <Tabs defaultValue='members' className='w-full'>
+            <TabsList>
+              <TabsTrigger value='members'>
+                {t('members.tabMembers')}
+              </TabsTrigger>
+              <TabsTrigger value='invitations'>
+                {t('members.tabInvitations')}
+              </TabsTrigger>
+            </TabsList>
 
-          <div className='rounded-md border'>
+        <TabsContent value='members' className='mt-4'>
+          <div className='overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-[var(--cast-card)]'>
+            <form
+              onSubmit={handleSearch}
+              className='mb-3.5 flex flex-wrap items-center gap-2'
+            >
+              <div className='relative w-full sm:w-72'>
+                <Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground' />
+                <Input
+                  placeholder={t('members.searchPlaceholder')}
+                  value={keywordInput}
+                  onChange={(e) => setKeywordInput(e.target.value)}
+                  className='h-8 bg-background pr-7 pl-8 text-compact shadow-none'
+                />
+                {keywordInput ? (
+                  <button
+                    type='button'
+                    aria-label={tc('close')}
+                    onClick={() => {
+                      setKeywordInput('')
+                      if (keyword) {
+                        setPage(1)
+                        setKeyword('')
+                      }
+                    }}
+                    className='absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground'
+                  >
+                    <X className='size-3.5' />
+                  </button>
+                ) : null}
+              </div>
+              {(keywordInput || keyword) && (
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  className='h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground'
+                  onClick={() => {
+                    setKeywordInput('')
+                    setKeyword('')
+                    setPage(1)
+                  }}
+                >
+                  <span>{tc('reset')}</span>
+                  <X className='size-3.5' />
+                </Button>
+              )}
+            </form>
+
             <Table>
               <TableHeader>
                 <TableRow>
@@ -256,14 +332,30 @@ export function SettingsMembers() {
               </TableHeader>
               <TableBody>
                 {loading && members.records.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={canShowActions ? 4 : 3}
-                      className='py-8 text-center text-muted-foreground'
-                    >
-                      {t('members.loading')}
-                    </TableCell>
-                  </TableRow>
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell>
+                        <div className='flex items-center gap-3'>
+                          <Skeleton className='size-8 rounded-full' />
+                          <div className='space-y-1.5'>
+                            <Skeleton className='h-3.5 w-24' />
+                            <Skeleton className='h-3 w-36' />
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className='h-5 w-16 rounded-md' />
+                      </TableCell>
+                      <TableCell>
+                        <Skeleton className='h-3.5 w-24' />
+                      </TableCell>
+                      {canShowActions && (
+                        <TableCell>
+                          <Skeleton className='ml-auto size-7 rounded-md' />
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))
                 ) : members.records.length === 0 ? (
                   <TableRow>
                     <TableCell
@@ -288,7 +380,7 @@ export function SettingsMembers() {
                             <div className='flex items-center gap-1.5 truncate text-sm font-medium'>
                               {m.nickname || m.username}
                               {isSelf(m.userId) && (
-                                <Badge variant='secondary' className='text-[10px] px-1.5 py-0'>
+                                <Badge variant='secondary' className='text-xs px-1.5 py-0'>
                                   {t('members.you')}
                                 </Badge>
                               )}
@@ -332,7 +424,7 @@ export function SettingsMembers() {
                               {m.roleName}
                             </Badge>
                             {isOwner(m.userId) && (
-                              <Badge variant='secondary' className='text-[10px] px-1.5 py-0'>
+                              <Badge variant='secondary' className='text-xs px-1.5 py-0'>
                                 所有者
                               </Badge>
                             )}
@@ -345,25 +437,26 @@ export function SettingsMembers() {
                           : '—'}
                       </TableCell>
                       {canShowActions && (
-                        <TableCell>
-                          {!isSelf(m.userId) && !isOwner(m.userId) && (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant='ghost' size='icon' className='h-8 w-8'>
-                                  <MoreHorizontal className='h-4 w-4' />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align='end'>
-                                {canDeleteUser && (
-                                  <DropdownMenuItem
-                                    className='text-destructive focus:text-destructive'
+                        <TableCell className='text-right'>
+                          {!isSelf(m.userId) && !isOwner(m.userId) && canDeleteUser && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant='ghost'
+                                    size='icon'
+                                    className='size-8 text-muted-foreground hover:bg-danger-soft hover:text-danger-text'
                                     onClick={() => setRemoveTarget(m)}
+                                    aria-label={t('members.removeMember')}
                                   >
-                                    {t('members.removeMember')}
-                                  </DropdownMenuItem>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                    <UserMinus className='size-4' />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  {t('members.removeMember')}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
                           )}
                         </TableCell>
                       )}
@@ -374,40 +467,25 @@ export function SettingsMembers() {
             </Table>
           </div>
 
-          {totalPages > 1 && (
-            <div className='mt-4 flex items-center justify-between'>
-              <span className='text-xs text-muted-foreground'>
-                {t('members.totalMembers', { count: members.total })}
-              </span>
-              <div className='flex items-center gap-1'>
-                <Button
-                  variant='outline'
-                  size='icon'
-                  className='h-8 w-8'
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                >
-                  <ChevronLeft className='h-4 w-4' />
-                </Button>
-                <span className='px-2 text-xs'>
-                  {page} / {totalPages}
-                </span>
-                <Button
-                  variant='outline'
-                  size='icon'
-                  className='h-8 w-8'
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  <ChevronRight className='h-4 w-4' />
-                </Button>
-              </div>
-            </div>
+          {members.total > 0 && (
+            <SimplePagination
+              className='mt-4 px-1'
+              page={page}
+              totalPages={totalPages}
+              pageSize={pageSize}
+              onPageSizeChange={(size) => {
+                setPageSize(size)
+                setPage(1)
+              }}
+              summary={t('members.totalMembers', { count: members.total })}
+              onPageChange={setPage}
+              disabled={loading}
+            />
           )}
         </TabsContent>
 
         <TabsContent value='invitations'>
-          <div className='mt-4 rounded-md border'>
+          <div className='mt-4 overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-[var(--cast-card)]'>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -452,16 +530,26 @@ export function SettingsMembers() {
                           {dayjs(inv.createdAt).format('YYYY-MM-DD HH:mm')}
                         </TableCell>
                         {canCancelInvitation && (
-                          <TableCell>
+                          <TableCell className='text-right'>
                             {inv.status === 0 && (
-                              <Button
-                                variant='ghost'
-                                size='sm'
-                                className='h-7 text-xs text-destructive hover:text-destructive'
-                                onClick={() => handleCancelInvitation(inv.id)}
-                              >
-                                {t('members.cancelInvite')}
-                              </Button>
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant='ghost'
+                                      size='icon'
+                                      className='size-8 text-muted-foreground hover:bg-danger-soft hover:text-danger-text'
+                                      onClick={() => handleCancelInvitation(inv.id)}
+                                      aria-label={t('members.cancelInvite')}
+                                    >
+                                      <X className='size-4' />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    {t('members.cancelInvite')}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                             )}
                           </TableCell>
                         )}
@@ -474,6 +562,7 @@ export function SettingsMembers() {
           </div>
         </TabsContent>
       </Tabs>
+        </div>
       </div>
 
       <InviteDialog

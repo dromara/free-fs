@@ -19,37 +19,41 @@ export function AccountSecuritySection() {
 
   return (
     <>
-      <div className='space-y-6'>
-        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8'>
-          <div className='min-w-0 space-y-1'>
-            <p className='text-base'>{t('account.email')}</p>
-            <p className='truncate text-sm text-muted-foreground'>
+      <div className='divide-y divide-border/60'>
+        <div className='flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6'>
+          <div className='min-w-0 space-y-0.5'>
+            <p className='text-sm font-medium text-foreground'>
+              {t('account.email')}
+            </p>
+            <p className='truncate text-xs text-muted-foreground'>
               {user?.email || t('account.notSet')}
             </p>
           </div>
           <Button
             type='button'
-            variant='ghost'
+            variant='outline'
             size='sm'
-            className='h-auto shrink-0 self-start px-0 text-sm font-medium text-primary hover:bg-transparent hover:underline sm:self-center'
+            className='h-8 shrink-0 self-start text-xs sm:self-center'
             onClick={() => setEmailOpen(true)}
           >
             {t('account.manageEmail')}
           </Button>
         </div>
 
-        <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8'>
-          <div className='min-w-0 space-y-1'>
-            <p className='text-base'>{t('account.password')}</p>
-            <p className='text-sm text-muted-foreground'>
+        <div className='flex flex-col gap-3 pt-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6'>
+          <div className='min-w-0 space-y-0.5'>
+            <p className='text-sm font-medium text-foreground'>
+              {t('account.password')}
+            </p>
+            <p className='text-xs text-muted-foreground'>
               {t('account.passwordHint')}
             </p>
           </div>
           <Button
             type='button'
-            variant='ghost'
+            variant='outline'
             size='sm'
-            className='h-auto shrink-0 self-start px-0 text-sm font-medium text-primary hover:bg-transparent hover:underline sm:self-center'
+            className='h-8 shrink-0 self-start text-xs sm:self-center'
             onClick={() => setPasswordOpen(true)}
           >
             {user?.isSetPassword === false

@@ -83,7 +83,7 @@ export function InviteDialog({
           <div className='space-y-6'>
             <div className='space-y-3'>
               <Label htmlFor='invite-email'>
-                <span className='relative top-0.5 text-red-500'>* </span>
+                <span className='relative top-0.5 text-danger'>* </span>
                 {t('members.inviteDialog.email')}
               </Label>
               <div className='relative'>
@@ -102,7 +102,7 @@ export function InviteDialog({
             </div>
             <div className='space-y-3'>
               <Label htmlFor='role-select'>
-                <span className='relative top-0.5 text-red-500'>* </span>
+                <span className='relative top-0.5 text-danger'>* </span>
                 {t('members.inviteDialog.selectRole')}
               </Label>
               <Select value={roleId} onValueChange={setRoleId} disabled={loading}>

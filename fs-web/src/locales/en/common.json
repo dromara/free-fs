@@ -4,6 +4,10 @@
   "refreshOrRelogin": "Refresh the page or sign in again",
   "workspaceLoadError": "Failed to load workspace. Please try again.",
   "retry": "Retry",
+  "refresh": "Refresh",
+  "reset": "Reset",
+  "resetFilter": "Reset filters",
+  "more": "More actions",
   "backHome": "Back to home",
   "close": "Close",
   "cancel": "Cancel",
@@ -78,5 +82,18 @@
     "clear": "Clear selection",
     "clearHint": "Clear selection (Esc)",
     "announce": "{{count}} items selected. Bulk action bar is available."
+  },
+  "errorState": {
+    "title": "Failed to load",
+    "description": "Could not load data. Check your network and try again.",
+    "retry": "Reload"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "This view could not be rendered. Reload the page or return home.",
+    "chunkTitle": "App updated",
+    "chunkDescription": "A newer version is available. Reload the page to continue.",
+    "reload": "Reload page",
+    "backHome": "Back to home"
   }
 }

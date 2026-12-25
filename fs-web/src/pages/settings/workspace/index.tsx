@@ -126,24 +126,30 @@ export function SettingsWorkspace() {
   }
 
   return (
-    <div className='flex flex-1 flex-col'>
-      {/* 一级标题 + 副标题（类似 md # 与导语） */}
-      <header className='flex-none'>
-        <SettingsPageTitle>{t('workspace.pageTitle')}</SettingsPageTitle>
-        <SettingsPageDescription>
-          {t('workspace.pageDescription')}
-        </SettingsPageDescription>
-      </header>
+    <div className='flex h-full flex-col'>
+      {/* 顶部标题栏 */}
+      <div>
+        <div className='flex w-full flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3'>
+          <div className='min-w-0'>
+            <SettingsPageTitle>{t('workspace.pageTitle')}</SettingsPageTitle>
+            <SettingsPageDescription>
+              {t('workspace.pageDescription')}
+            </SettingsPageDescription>
+          </div>
+        </div>
+      </div>
 
-      <div className='mt-8 flex flex-col gap-10'>
+      <div className='flex-1 overflow-auto'>
+        <div className='w-full px-6 pt-2 pb-6'>
+          <div className='flex flex-col gap-8 rounded-2xl border border-border/80 bg-card p-6 shadow-[var(--cast-card)]'>
         {/* 二级标题 → 分割线 → 内容 */}
         <section className='min-w-0'>
-          <div className='border-b border-border pb-2'>
-            <h3 className='text-xl font-semibold tracking-tight'>
+          <div className='border-b border-border/70 pb-2'>
+            <h3 className='text-[15px] font-semibold tracking-[-0.01em] text-foreground'>
               {t('workspace.sectionSettings')}
             </h3>
           </div>
-          <div className='pt-5'>
+          <div className='pt-4'>
             <SettingsBlock
               className='py-0'
               label={t('workspace.name')}
@@ -197,7 +203,7 @@ export function SettingsWorkspace() {
                 }}
                 disabled={saving || !isAdmin}
                 rows={4}
-                className='min-h-[100px] resize-y'
+                className='max-w-xl min-h-[96px] resize-y'
               />
             </SettingsBlock>
           </div>
@@ -205,12 +211,12 @@ export function SettingsWorkspace() {
 
         {/* WebDAV 挂载接入 */}
         <section className='min-w-0'>
-          <div className='border-b border-border pb-2'>
-            <h3 className='text-xl font-semibold tracking-tight'>
+          <div className='border-b border-border/70 pb-2'>
+            <h3 className='text-[15px] font-semibold tracking-[-0.01em] text-foreground'>
               WebDAV 挂载接入
             </h3>
           </div>
-          <div className='pt-5'>
+          <div className='pt-4'>
             <SettingsBlock
               className='py-0'
               label='工作空间 WebDAV 地址'
@@ -226,11 +232,11 @@ export function SettingsWorkspace() {
                   type='button'
                   variant='outline'
                   size='sm'
-                  className='h-9 shrink-0 gap-1.5 rounded-lg px-3'
+                  className='h-8.5 shrink-0 gap-1.5 px-3'
                   onClick={() => void handleCopyWebdavUrl()}
                 >
                   {copiedDav ? (
-                    <Check className='size-3.5 text-emerald-600' />
+                    <Check className='size-3.5 text-success' />
                   ) : (
                     <Copy className='size-3.5' />
                   )}
@@ -250,18 +256,18 @@ export function SettingsWorkspace() {
 
         {isOwner && (
           <section className='min-w-0'>
-            <div className='border-b border-border pb-2'>
-              <h3 className='text-xl font-semibold tracking-tight'>
+            <div className='border-b border-border/70 pb-2'>
+              <h3 className='text-[15px] font-semibold tracking-[-0.01em] text-foreground'>
                 {t('workspace.dangerZone')}
               </h3>
             </div>
-            <div className='pt-5'>
+            <div className='pt-4'>
               <div className='flex items-start justify-between gap-8'>
-                <div className='min-w-0 flex-1 space-y-1'>
-                  <p className='text-base leading-snug'>
+                <div className='min-w-0 flex-1 space-y-0.5'>
+                  <p className='text-sm font-medium leading-snug text-foreground'>
                     {t('workspace.deleteTitle')}
                   </p>
-                  <p className='text-sm text-muted-foreground leading-relaxed'>
+                  <p className='text-xs text-muted-foreground leading-relaxed'>
                     {t('workspace.deleteDesc')}
                   </p>
                 </div>
@@ -313,9 +319,11 @@ export function SettingsWorkspace() {
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
-              </AlertDialog>
+            </AlertDialog>
           </section>
         )}
+          </div>
+        </div>
       </div>
     </div>
   )

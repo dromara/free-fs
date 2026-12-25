@@ -23,18 +23,29 @@ export function useToolbarSearch(paramName = 'keyword') {
 
   const commitSearch = useCallback(
     (keyword: string) => {
-      setSearchKeyword(keyword)
-      setSearchInput(keyword)
+      const normalized = keyword.trim()
+      setSearchKeyword(normalized)
+      setSearchInput(normalized)
       const params = new URLSearchParams(searchParams)
-      if (keyword) {
-        params.set(paramName, keyword)
+      if (normalized) {
+        params.set(paramName, normalized)
       } else {
         params.delete(paramName)
       }
-      navigate(`${pathname}?${params.toString()}`, { replace: true })
+      const query = params.toString()
+      navigate(query ? `${pathname}?${query}` : pathname, { replace: true })
     },
     [searchParams, navigate, pathname, paramName]
   )
+
+  useEffect(() => {
+    const trimmed = searchInput.trim()
+    if (trimmed === searchKeyword) return
+    const timer = window.setTimeout(() => {
+      commitSearch(trimmed)
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [searchInput, searchKeyword, commitSearch])
 
   return {
     searchInput,

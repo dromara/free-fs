@@ -134,7 +134,7 @@ export function DataTableBulkActions<TData>({
         className={cn(
           'fixed bottom-6 left-1/2 z-50 isolate -translate-x-1/2',
           'flex items-center gap-3 rounded-xl border border-input bg-background px-3 py-2 shadow-xs',
-          'transition-all delay-100 duration-300 ease-out hover:scale-105',
+          'transition-[opacity,transform] duration-150 ease-out',
           'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
         )}
       >

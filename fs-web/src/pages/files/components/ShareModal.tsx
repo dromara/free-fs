@@ -510,9 +510,9 @@ export function ShareModal({
           ) : (
             <>
               {/* 分享结果 */}
-              <Alert className='border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950'>
-                <Check className='h-4 w-4 text-green-600 dark:text-green-400' />
-                <AlertDescription className='text-green-600 dark:text-green-400'>
+              <Alert className='border-success/25 bg-success-soft'>
+                <Check className='h-4 w-4 text-success-text' />
+                <AlertDescription className='text-success-text'>
                   {t('shareModal.alertGenerated')}
                 </AlertDescription>
               </Alert>

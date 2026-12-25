@@ -43,17 +43,32 @@
     line-height: 1.5;
     font-weight: var(--body-weight);
     letter-spacing: var(--body-letter-spacing);
-    caret-color: var(--primary);
+    line-break: strict;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    caret-color: var(--brand-solid);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1,
   h2,
   h3 {
     text-wrap: balance;
     font-family: var(--font-heading);
+    font-weight: var(--heading-weight);
+  }
+  /* 表格、计数、文件大小与时间统一等宽数字 */
+  table,
+  time,
+  progress {
+    font-variant-numeric: tabular-nums;
   }
   ::selection {
-    background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+    background-color: color-mix(in srgb, var(--brand-solid) 22%, transparent);
     color: var(--foreground);
+  }
+  ::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
   }
 
   /* Kubai Two-tone (--kd-b) theme harmonization for light, dark, and inverted buttons */
@@ -123,10 +138,10 @@
   overflow: hidden;
 }
 .CollapsibleContent[data-state='open'] {
-  animation: slideDown 300ms ease-out;
+  animation: slideDown 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .CollapsibleContent[data-state='closed'] {
-  animation: slideUp 300ms ease-out;
+  animation: slideUp 140ms ease-out;
 }
 
 @keyframes slideDown {
@@ -147,160 +162,6 @@
   }
 }
 
-/* 品牌背景渐变 */
-.brand-background {
-  background: linear-gradient(
-    135deg,
-    #2d3035 0%,
-    #30343a 30%,
-    #343842 50%,
-    #30343a 70%,
-    #2d3035 100%
-  );
-}
-
-/* 冒泡动画 - 从下往上 */
-@keyframes float-up {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.6;
-  }
-  90% {
-    opacity: 0.6;
-  }
-  100% {
-    transform: translateY(-100vh);
-    opacity: 0;
-  }
-}
-
-.bubble {
-  position: absolute;
-  top: 100%;
-  border-radius: 50%;
-  animation: float-up 10s infinite ease-in;
-  opacity: 0;
-}
-
-.bubble-1 {
-  left: 10%;
-  animation-duration: 10s;
-  animation-delay: -5s;
-  width: 4px;
-  height: 4px;
-  background: rgba(34, 211, 238, 0.6);
-}
-.bubble-2 {
-  left: 85%;
-  animation-duration: 12s;
-  animation-delay: -3s;
-  width: 6px;
-  height: 6px;
-  background: rgba(34, 211, 238, 0.4);
-}
-.bubble-3 {
-  left: 70%;
-  animation-duration: 11s;
-  animation-delay: -7s;
-  width: 8px;
-  height: 8px;
-  background: rgba(34, 211, 238, 0.5);
-}
-.bubble-4 {
-  left: 15%;
-  animation-duration: 13s;
-  animation-delay: -9s;
-  width: 4px;
-  height: 4px;
-  background: rgba(34, 211, 238, 0.6);
-}
-.bubble-5 {
-  left: 80%;
-  animation-duration: 9s;
-  animation-delay: -4s;
-  width: 6px;
-  height: 6px;
-  background: rgba(34, 211, 238, 0.4);
-}
-.bubble-6 {
-  left: 30%;
-  animation-duration: 14s;
-  animation-delay: -11s;
-  width: 4px;
-  height: 4px;
-  background: rgba(96, 165, 250, 0.5);
-}
-.bubble-7 {
-  left: 50%;
-  animation-duration: 12s;
-  animation-delay: -6s;
-  width: 8px;
-  height: 8px;
-  background: rgba(96, 165, 250, 0.4);
-}
-.bubble-8 {
-  left: 25%;
-  animation-duration: 11s;
-  animation-delay: -2s;
-  width: 6px;
-  height: 6px;
-  background: rgba(34, 211, 238, 0.45);
-}
-.bubble-9 {
-  left: 40%;
-  animation-duration: 13s;
-  animation-delay: -8s;
-  width: 4px;
-  height: 4px;
-  background: rgba(96, 165, 250, 0.55);
-}
-.bubble-10 {
-  left: 60%;
-  animation-duration: 10s;
-  animation-delay: -1s;
-  width: 6px;
-  height: 6px;
-  background: rgba(34, 211, 238, 0.5);
-}
-.bubble-11 {
-  left: 45%;
-  animation-duration: 12s;
-  animation-delay: -10s;
-  width: 4px;
-  height: 4px;
-  background: rgba(34, 211, 238, 0.55);
-}
-.bubble-12 {
-  left: 65%;
-  animation-duration: 11s;
-  animation-delay: -5.5s;
-  width: 6px;
-  height: 6px;
-  background: rgba(96, 165, 250, 0.45);
-}
-
-/* Logo容器 */
-.brand-logo-wrapper {
-  position: relative;
-  width: 224px;
-  height: 224px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Logo图片 */
-.brand-logo {
-  position: relative;
-  z-index: 10;
-  width: 224px;
-  height: 224px;
-  object-fit: contain;
-  mix-blend-mode: lighten;
-}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

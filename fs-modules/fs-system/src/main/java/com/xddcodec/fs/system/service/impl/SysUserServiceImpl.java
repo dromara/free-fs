@@ -255,6 +255,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         this.updateById(user);
     }
 
+    private static final int MAX_VERIFY_CODE_ATTEMPTS = 5;
+
     @Override
     public void sendForgetPasswordCode(String email) {
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
@@ -267,7 +269,9 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
         String code = RandomUtil.randomNumbers(CommonConstant.VERIFY_CODE_LENGTH);
         String redisKey = RedisKey.getForgetPasswordKey(normalizedEmail);
+        String attemptKey = redisKey + ":attempts";
         redisRepository.setExpire(redisKey, code, RedisKey.VERIFY_CODE_EXPIRE_SECONDS);
+        redisRepository.del(attemptKey);
 
         Mail mail = Mail.buildVerifyCodeMail(normalizedEmail, user.getNickname(), code);
         eventPublisher.publishEvent(new MailEvent(this, mail));
@@ -278,8 +282,17 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         String email = cmd.getMail().trim().toLowerCase(Locale.ROOT);
         String code = cmd.getCode();
         String redisKey = RedisKey.getForgetPasswordKey(email);
+        String attemptKey = redisKey + ":attempts";
         String redisCode = (String) redisRepository.get(redisKey);
+        if (redisCode == null) {
+            throw new BusinessException(I18nUtils.getMessage("user.verification.code.incorrect"));
+        }
         if (!code.equals(redisCode)) {
+            Long attempts = redisRepository.incr(attemptKey, 1);
+            redisRepository.expire(attemptKey, RedisKey.VERIFY_CODE_EXPIRE_SECONDS);
+            if (attempts != null && attempts >= MAX_VERIFY_CODE_ATTEMPTS) {
+                redisRepository.del(redisKey, attemptKey);
+            }
             throw new BusinessException(I18nUtils.getMessage("user.verification.code.incorrect"));
         }
         SysUser user = this.getOne(new QueryWrapper().where(SYS_USER.EMAIL.eq(email)));
@@ -291,7 +304,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         }
         user.setPassword(passwordHashService.encode(cmd.getNewPassword()));
         this.updateById(user);
-        redisRepository.del(redisKey);
+        redisRepository.del(redisKey, attemptKey);
 
         Cache userCache = cacheManager.getCache("user");
         if (userCache != null) {

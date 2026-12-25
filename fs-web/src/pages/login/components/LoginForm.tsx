@@ -18,14 +18,14 @@ export default function LoginForm() {
 
   return (
     <div className='login-form-wrapper'>
-      <div className='text-2xl leading-8 font-medium text-foreground'>
+      <div className='text-2xl leading-8 font-semibold tracking-[-0.02em] text-foreground'>
         {formTitles[currentForm]}
       </div>
       <div className='mt-2 mb-1'>
-        <div className='text-[15px] leading-[22px] font-medium tracking-[0.5px] text-muted-foreground'>
+        <div className='text-sm leading-[22px] text-muted-foreground'>
           {t('tagline')}
         </div>
-        <div className='mt-0.5 text-[13px] leading-5 text-muted-foreground/70'>
+        <div className='mt-0.5 text-compact leading-5 text-muted-foreground'>
           {t('taglineSub')}
         </div>
       </div>

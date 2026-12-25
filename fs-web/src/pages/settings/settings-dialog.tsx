@@ -1,192 +1,73 @@
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TFunction } from 'i18next'
-import {
-  RiArrowLeftRightFill,
-  RiArrowLeftRightLine,
-  RiBuildingFill,
-  RiBuildingLine,
-  RiGroupFill,
-  RiGroupLine,
-  RiShieldUserFill,
-  RiShieldUserLine,
-  RiTShirtFill,
-  RiTShirtLine,
-  RiUserSettingsFill,
-  RiUserSettingsLine,
-} from '@remixicon/react'
-import { ScrollText, X } from 'lucide-react'
+import { Palette, UserCog, X } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { NoPermission } from '@/components/no-permission'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
   useSettingsModal,
   type SettingsTab,
 } from '@/contexts/settings-modal-context'
-import { usePermission } from '@/hooks/use-permission'
-import type { SidebarNavIconPair } from '@/components/layout/types'
-import type { PermissionCodeType } from '@/types/permission'
 import { SettingsProfile } from './profile'
 import { SettingsAppearance } from './appearance'
-import { SettingsTransfer } from './transfer'
-import { SettingsWorkspace } from './workspace'
-import { SettingsMembers } from './members'
-import { SettingsRoles } from './roles'
-import { SettingsLogs } from './activity-log'
-import { SidebarNav, type SettingsNavGroup } from './components/sidebar-nav'
-
-interface NavItemConfig {
-  title: string
-  tab: SettingsTab
-  icon: SidebarNavIconPair
-  permission?: PermissionCodeType
-}
-
-function buildNavConfig(
-  t: TFunction<'settings'>
-): { label: string; items: NavItemConfig[] }[] {
-  return [
-    {
-      label: t('nav.groupAccount'),
-      items: [
-        {
-          title: t('nav.profile'),
-          tab: 'profile',
-          icon: { line: RiUserSettingsLine, fill: RiUserSettingsFill },
-        },
-        {
-          title: t('nav.preference'),
-          tab: 'appearance',
-          icon: { line: RiTShirtLine, fill: RiTShirtFill },
-        },
-        {
-          title: t('nav.transfer'),
-          tab: 'transfer',
-          icon: {
-            line: RiArrowLeftRightLine,
-            fill: RiArrowLeftRightFill,
-          },
-        },
-      ],
-    },
-    {
-      label: t('nav.groupWorkspace'),
-      items: [
-        {
-          title: t('nav.workspace'),
-          tab: 'workspace',
-          icon: { line: RiBuildingLine, fill: RiBuildingFill },
-          permission: 'member:manage',
-        },
-        {
-          title: t('nav.members'),
-          tab: 'members',
-          icon: { line: RiGroupLine, fill: RiGroupFill },
-          permission: 'member:manage',
-        },
-        {
-          title: t('nav.roles'),
-          tab: 'roles',
-          icon: { line: RiShieldUserLine, fill: RiShieldUserFill },
-          permission: 'member:manage',
-        },
-        {
-          title: t('nav.logs'),
-          tab: 'logs',
-          icon: { line: ScrollText, fill: ScrollText },
-          permission: 'log:read',
-        },
-      ],
-    },
-  ]
-}
-
-function toNavGroups(
-  config: ReturnType<typeof buildNavConfig>,
-  hasPermission: (p: PermissionCodeType) => boolean
-): SettingsNavGroup[] {
-  return config
-    .map((group) => ({
-      label: group.label,
-      items: group.items
-        .filter((item) => !item.permission || hasPermission(item.permission))
-        .map(({ title, tab, icon }) => ({
-          title,
-          tab,
-          icon,
-        })),
-    }))
-    .filter((g) => g.items.length > 0)
-}
-
-function SettingsPanel({ tab }: { tab: SettingsTab }) {
-  const { hasPermission } = usePermission()
-
-  switch (tab) {
-    case 'profile':
-      return <SettingsProfile />
-    case 'appearance':
-      return <SettingsAppearance />
-    case 'transfer':
-      return <SettingsTransfer />
-    case 'workspace':
-      return hasPermission('member:manage') ? (
-        <SettingsWorkspace />
-      ) : (
-        <NoPermission />
-      )
-    case 'members':
-      return hasPermission('member:manage') ? (
-        <SettingsMembers />
-      ) : (
-        <NoPermission />
-      )
-    case 'roles':
-      return hasPermission('member:manage') ? (
-        <SettingsRoles />
-      ) : (
-        <NoPermission />
-      )
-    case 'logs':
-      return hasPermission('log:read') ? (
-        <SettingsLogs />
-      ) : (
-        <NoPermission />
-      )
-    default:
-      return <SettingsProfile />
-  }
-}
 
 export function SettingsDialog() {
   const { t } = useTranslation('settings')
   const { open, setOpen, tab, setTab } = useSettingsModal()
-  const { hasPermission } = usePermission()
 
-  const navGroups = useMemo(
-    () => toNavGroups(buildNavConfig(t), hasPermission),
-    [hasPermission, t]
-  )
+  const activeTab: 'profile' | 'appearance' =
+    tab === 'appearance' ? 'appearance' : 'profile'
+
+  const tabs: {
+    value: SettingsTab
+    label: string
+    icon: typeof UserCog
+  }[] = [
+    { value: 'profile', label: t('nav.profile'), icon: UserCog },
+    { value: 'appearance', label: t('nav.preference'), icon: Palette },
+  ]
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         showCloseButton={false}
-        className='flex h-[min(92vh,960px)] max-h-[92vh] w-[min(1240px,calc(100%-32px))] max-w-none translate-x-[-50%] translate-y-[-50%] flex-col gap-0 overflow-hidden border bg-background p-0 shadow-xl sm:max-w-none sm:rounded-xl'
+        className='flex max-h-[84vh] w-[min(680px,calc(100%-32px))] max-w-none flex-col gap-0 overflow-hidden border border-border/80 bg-background p-0 shadow-[var(--shadow-dialog)] sm:max-w-none sm:rounded-2xl'
       >
-        <div className='flex h-12 shrink-0 items-center justify-between border-b px-6 md:px-8'>
-          <DialogTitle className='text-base font-semibold tracking-tight'>
-            {t('dialog.title')}
-          </DialogTitle>
+        {/* 顶部标题 + 紧凑分段导航栏（去掉原先空旷的 220px 左侧栏） */}
+        <div className='flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-card px-5 py-3.5'>
+          <div className='flex items-center gap-4'>
+            <DialogTitle className='text-[15px] font-semibold tracking-[-0.01em] text-foreground'>
+              {t('dialog.title')}
+            </DialogTitle>
+
+            <div className='inline-flex h-8 items-center rounded-lg bg-muted/65 p-0.5'>
+              {tabs.map((item) => {
+                const Icon = item.icon
+                const isActive = activeTab === item.value
+                return (
+                  <button
+                    key={item.value}
+                    type='button'
+                    onClick={() => setTab(item.value)}
+                    className={cn(
+                      'inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors',
+                      isActive
+                        ? 'bg-card text-foreground shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    <Icon className='size-3.5' strokeWidth={1.85} />
+                    <span>{item.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           <Button
             type='button'
             variant='ghost'
             size='icon'
-            className='size-8 shrink-0'
+            className='size-8 shrink-0 text-muted-foreground hover:text-foreground'
             onClick={() => setOpen(false)}
             aria-label={t('dialog.closeAria')}
           >
@@ -194,15 +75,13 @@ export function SettingsDialog() {
           </Button>
         </div>
 
-        <div className='flex min-h-0 min-w-0 flex-1 flex-col md:flex-row'>
-          <SidebarNav
-            groups={navGroups}
-            activeTab={tab}
-            onSelectTab={setTab}
-          />
-          <div className='min-h-0 min-w-0 flex-1 overflow-y-auto bg-background px-6 py-6 sm:px-8 md:px-12 md:py-8 lg:px-16'>
-            <SettingsPanel tab={tab} />
-          </div>
+        {/* 内容滚动区 */}
+        <div className='min-h-0 flex-1 overflow-y-auto px-5 py-5'>
+          {activeTab === 'appearance' ? (
+            <SettingsAppearance />
+          ) : (
+            <SettingsProfile />
+          )}
         </div>
       </DialogContent>
     </Dialog>

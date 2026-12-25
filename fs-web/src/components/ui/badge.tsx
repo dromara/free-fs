@@ -3,17 +3,21 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex h-6 items-center rounded-[var(--small-radius)] border px-2 text-xs font-medium tabular-nums transition-colors focus:outline-none focus:ring-1 focus:ring-ring',
+  'inline-flex h-5.5 items-center rounded-[var(--small-radius)] border px-2 text-xs font-medium tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-ring/20',
   {
     variants: {
       variant: {
         default:
-          'border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80',
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
         secondary:
-          'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
+          'border-transparent bg-secondary text-muted-foreground hover:bg-accent',
         destructive:
-          'border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
-        outline: 'text-foreground',
+          'border-transparent bg-danger-soft text-danger-text',
+        outline: 'border-border bg-[var(--surface-control)] text-foreground',
+        brand: 'border-transparent bg-brand-soft text-brand-text',
+        success: 'border-transparent bg-success-soft text-success-text',
+        warning: 'border-transparent bg-warning-soft text-warning-text',
+        danger: 'border-transparent bg-danger-soft text-danger-text',
       },
     },
     defaultVariants: {

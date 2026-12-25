@@ -27,7 +27,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpRange;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -127,6 +129,13 @@ public class FileTransferController {
         return Result.ok();
     }
 
+    @PostMapping("/retry/{taskId}")
+    @Operation(summary = "重试失败的上传任务")
+    public Result<Void> retryTransfer(@PathVariable String taskId) {
+        fileTransferTaskService.retryTransfer(taskId);
+        return Result.ok();
+    }
+
     @DeleteMapping("/cancel/{taskId}")
     @Operation(summary = "取消传输")
     public Result<Void> cancelUpload(@PathVariable String taskId) {
@@ -165,40 +174,40 @@ public class FileTransferController {
     @GetMapping("/download/chunk")
     @Operation(summary = "下载分片", description = "下载指定分片，返回206 Partial Content")
     public ResponseEntity<StreamingResponseBody> downloadChunk(@Validated DownloadChunkQry qry) {
-        try {
-            // 获取任务信息
-            com.xddcodec.fs.file.domain.FileTransferTask task = fileTransferTaskService.getTask(qry.getTaskId());
-            
-            // 计算字节范围
-            long startByte = (long) qry.getChunkIndex() * task.getChunkSize();
-            long endByte = Math.min(startByte + task.getChunkSize() - 1, task.getFileSize() - 1);
-            long contentLength = endByte - startByte + 1;
-            
-            // 创建流式响应
-            StreamingResponseBody responseBody = outputStream -> {
-                try (InputStream inputStream = fileTransferTaskService.downloadChunk(
-                        qry.getTaskId(), qry.getChunkIndex())) {
-                    IOUtils.copy(inputStream, outputStream);
-                    outputStream.flush();
-                } catch (Exception e) {
-                    log.error("下载分片失败: taskId={}, chunkIndex={}", qry.getTaskId(), qry.getChunkIndex(), e);
-                    throw new RuntimeException("下载分片失败", e);
-                }
-            };
-            
-            // 设置响应头
-            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
-                    .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM_VALUE)
-                    .header(HttpHeaders.CONTENT_RANGE, 
-                            String.format("bytes %d-%d/%d", startByte, endByte, task.getFileSize()))
-                    .header(HttpHeaders.CONTENT_LENGTH, String.valueOf(contentLength))
-                    .header(HttpHeaders.CONTENT_DISPOSITION, 
-                            "attachment; filename=\"" + URLEncoder.encode(task.getFileName(), StandardCharsets.UTF_8) + "\"")
-                    .body(responseBody);
-        } catch (Exception e) {
-            log.error("下载分片失败: taskId={}, chunkIndex={}", qry.getTaskId(), qry.getChunkIndex(), e);
-            throw new RuntimeException("下载分片失败", e);
-        }
+        // 在请求线程内完成鉴权、读取用户限速设置并打开分片流（避免异步流线程丢失 Sa-Token 上下文）
+        com.xddcodec.fs.file.domain.FileTransferTask task = fileTransferTaskService.getTask(qry.getTaskId());
+        InputStream chunkStream = fileTransferTaskService.downloadChunk(qry.getTaskId(), qry.getChunkIndex());
+
+        // 计算字节范围
+        long startByte = (long) qry.getChunkIndex() * task.getChunkSize();
+        long endByte = Math.min(startByte + task.getChunkSize() - 1, task.getFileSize() - 1);
+        long contentLength = endByte - startByte + 1;
+
+        // 创建流式响应：只有流真正拷贝完成后才标记该分片已下载
+        StreamingResponseBody responseBody = outputStream -> {
+            try (InputStream inputStream = chunkStream) {
+                IOUtils.copy(inputStream, outputStream);
+                outputStream.flush();
+                fileTransferTaskService.markChunkDownloaded(qry.getTaskId(), qry.getChunkIndex());
+            } catch (Exception e) {
+                log.error("下载分片失败: taskId={}, chunkIndex={}", qry.getTaskId(), qry.getChunkIndex(), e);
+                throw new RuntimeException("下载分片失败", e);
+            }
+        };
+
+        String contentDisposition = ContentDisposition.attachment()
+                .filename(task.getFileName(), StandardCharsets.UTF_8)
+                .build()
+                .toString();
+
+        // 设置响应头
+        return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
+                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM_VALUE)
+                .header(HttpHeaders.CONTENT_RANGE,
+                        String.format("bytes %d-%d/%d", startByte, endByte, task.getFileSize()))
+                .header(HttpHeaders.CONTENT_LENGTH, String.valueOf(contentLength))
+                .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
+                .body(responseBody);
     }
 
     @GetMapping("/download/chunks/{taskId}")
@@ -209,36 +218,76 @@ public class FileTransferController {
     }
 
     @GetMapping("/download/{fileId}")
-    @Operation(summary = "下载文件", description = "根据文件ID下载文件")
+    @Operation(summary = "下载文件", description = "根据文件ID下载文件，支持 HTTP Range 断点续传")
     @Parameter(name = "fileId", description = "文件ID", in = ParameterIn.PATH, required = true)
-    public ResponseEntity<Resource> downloadFile(@Parameter(description = "文件ID") @PathVariable("fileId") String fileId) {
+    public ResponseEntity<Resource> downloadFile(
+            @Parameter(description = "文件ID") @PathVariable("fileId") String fileId,
+            @RequestHeader(value = HttpHeaders.RANGE, required = false) String rangeHeader) {
 
-        try {
-            // 获取文件信息和文件流
-            FileDownloadVO fileDownload = fileTransferTaskService.downloadFile(fileId);
-
-            operationLogService.recordSuccess(
-                    OperationType.DOWNLOAD,
-                    "下载文件",
-                    "FILE",
-                    fileId,
-                    fileDownload.getFileName(),
-                    "文件大小: " + FileUtils.formatFileSize(fileDownload.getFileSize())
-            );
-
-            // 设置响应头
-            HttpHeaders headers = new HttpHeaders();
-            headers.add(HttpHeaders.CONTENT_DISPOSITION,
-                    "attachment; filename=\"" + URLEncoder.encode(fileDownload.getFileName(), StandardCharsets.UTF_8) + "\"");
-            headers.add(HttpHeaders.CONTENT_TYPE, "application/octet-stream");
-
-            return ResponseEntity.ok()
-                    .headers(headers)
-                    .contentLength(fileDownload.getFileSize())
-                    .body(fileDownload.getResource());
-        } catch (Exception e) {
-            throw new RuntimeException("文件下载失败", e);
+        FileDownloadVO fileDownload;
+        boolean isPartial = false;
+        if (rangeHeader != null && !rangeHeader.isBlank()) {
+            List<HttpRange> ranges = HttpRange.parseRanges(rangeHeader);
+            if (!ranges.isEmpty()) {
+                HttpRange range = ranges.get(0);
+                // 先按起始偏移请求；后缀范围 (-N) 或开区间范围由服务层按文件总长度解析
+                if (rangeHeader.trim().startsWith("bytes=-")) {
+                    // 后缀范围：先获取元信息无法避免，回退整文件或计算范围
+                    fileDownload = fileTransferTaskService.downloadFile(fileId);
+                } else {
+                    long start = range.getRangeStart(Long.MAX_VALUE);
+                    long rawEnd = range.getRangeEnd(Long.MAX_VALUE);
+                    Long end = rawEnd == Long.MAX_VALUE - 1 ? null : rawEnd;
+                    fileDownload = fileTransferTaskService.downloadFileRange(fileId, start, end);
+                    isPartial = fileDownload.getRangeStart() != null && fileDownload.getRangeEnd() != null;
+                }
+            } else {
+                fileDownload = fileTransferTaskService.downloadFile(fileId);
+            }
+        } else {
+            fileDownload = fileTransferTaskService.downloadFile(fileId);
         }
+
+        operationLogService.recordSuccess(
+                OperationType.DOWNLOAD,
+                "下载文件",
+                "FILE",
+                fileId,
+                fileDownload.getFileName(),
+                "文件大小: " + FileUtils.formatFileSize(fileDownload.getFileSize())
+        );
+
+        String contentDisposition = ContentDisposition.attachment()
+                .filename(fileDownload.getFileName(), StandardCharsets.UTF_8)
+                .build()
+                .toString();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, contentDisposition);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM_VALUE);
+        if (fileDownload.isRangeSupported()) {
+            headers.add(HttpHeaders.ACCEPT_RANGES, "bytes");
+        }
+
+        if (isPartial) {
+            headers.add(HttpHeaders.CONTENT_RANGE, String.format(
+                    "bytes %d-%d/%d",
+                    fileDownload.getRangeStart(),
+                    fileDownload.getRangeEnd(),
+                    fileDownload.getFileSize()));
+            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
+                    .headers(headers)
+                    .contentLength(fileDownload.getContentLength())
+                    .body(fileDownload.getResource());
+        }
+
+        long length = fileDownload.getContentLength() != null
+                ? fileDownload.getContentLength()
+                : fileDownload.getFileSize();
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(length)
+                .body(fileDownload.getResource());
     }
 
     @PostMapping("/folder-download/tasks/{folderId}")
@@ -265,20 +314,20 @@ public class FileTransferController {
     @GetMapping("/folder-download/tasks/{taskId}/file")
     @Operation(summary = "下载文件夹压缩包", description = "下载已打包完成的文件夹 zip")
     public ResponseEntity<Resource> downloadFolderTaskFile(@PathVariable String taskId) {
-        try {
-            FileDownloadVO fileDownload = fileTransferTaskService.downloadFolderTaskFile(taskId);
+        FileDownloadVO fileDownload = fileTransferTaskService.downloadFolderTaskFile(taskId);
 
-            HttpHeaders headers = new HttpHeaders();
-            headers.add(HttpHeaders.CONTENT_DISPOSITION,
-                    "attachment; filename=\"" + URLEncoder.encode(fileDownload.getFileName(), StandardCharsets.UTF_8) + "\"");
-            headers.add(HttpHeaders.CONTENT_TYPE, "application/zip");
+        String contentDisposition = ContentDisposition.attachment()
+                .filename(fileDownload.getFileName(), StandardCharsets.UTF_8)
+                .build()
+                .toString();
 
-            return ResponseEntity.ok()
-                    .headers(headers)
-                    .contentLength(fileDownload.getFileSize())
-                    .body(fileDownload.getResource());
-        } catch (Exception e) {
-            throw new RuntimeException("文件夹下载失败", e);
-        }
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, contentDisposition);
+        headers.add(HttpHeaders.CONTENT_TYPE, "application/zip");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(fileDownload.getFileSize())
+                .body(fileDownload.getResource());
     }
 }

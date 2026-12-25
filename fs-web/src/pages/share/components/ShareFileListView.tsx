@@ -1,5 +1,11 @@
 import type { FileItem, SortOrder } from '@/types/file'
-import { Eye, Download, ArrowUp, ArrowDown, ChevronsUpDown } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronsUpDown,
+  Download,
+  Eye,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { formatFileSize, formatFileTime } from '@/utils/format'
@@ -12,6 +18,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { FileIcon } from '@/components/file-icon'
 
 interface ShareFileListViewProps {
@@ -39,9 +51,11 @@ export function ShareFileListView({
   const hasPreviewPermission = () => scope?.includes('preview') ?? true
   const hasDownloadPermission = () => scope?.includes('download') ?? true
 
-  const handleDoubleClick = (file: FileItem) => {
+  const handleRowOpen = (file: FileItem) => {
     if (file.isDir) {
       onFileClick(file)
+    } else if (hasPreviewPermission()) {
+      onPreview(file)
     }
   }
 
@@ -69,59 +83,59 @@ export function ShareFileListView({
   }
 
   return (
-    <div className='flex-1 overflow-auto'>
-      <Table>
+    <TooltipProvider delayDuration={200}>
+      <Table containerClassName='overflow-visible'>
         <TableHeader>
-          <TableRow className='bg-muted/50'>
-            <TableHead className='font-medium text-muted-foreground'>
+          <TableRow className='hover:bg-transparent'>
+            <TableHead>
               <Button
                 type='button'
                 variant='ghost'
                 size='sm'
-                className='-ml-3 h-8 gap-1.5 px-3'
+                className='-ml-2 h-7 gap-1 px-2 text-xs font-medium text-muted-foreground hover:bg-transparent hover:text-foreground'
                 onClick={() => handleHeaderSort('displayName')}
               >
                 {t('fileList.name')}
                 {renderSortIcon('displayName')}
               </Button>
             </TableHead>
-            <TableHead className='w-28 font-medium text-muted-foreground'>
+            <TableHead className='w-28'>
               <Button
                 type='button'
                 variant='ghost'
                 size='sm'
-                className='-ml-3 h-8 gap-1.5 px-3'
+                className='-ml-2 h-7 gap-1 px-2 text-xs font-medium text-muted-foreground hover:bg-transparent hover:text-foreground'
                 onClick={() => handleHeaderSort('suffix')}
               >
                 {t('fileList.type')}
                 {renderSortIcon('suffix')}
               </Button>
             </TableHead>
-            <TableHead className='w-32 font-medium text-muted-foreground'>
+            <TableHead className='w-28 text-right'>
               <Button
                 type='button'
                 variant='ghost'
                 size='sm'
-                className='-ml-3 h-8 gap-1.5 px-3'
+                className='-mr-2 ml-auto h-7 gap-1 px-2 text-xs font-medium text-muted-foreground hover:bg-transparent hover:text-foreground'
                 onClick={() => handleHeaderSort('size')}
               >
                 {t('fileList.size')}
                 {renderSortIcon('size')}
               </Button>
             </TableHead>
-            <TableHead className='w-48 font-medium text-muted-foreground'>
+            <TableHead className='w-44'>
               <Button
                 type='button'
                 variant='ghost'
                 size='sm'
-                className='-ml-3 h-8 gap-1.5 px-3'
+                className='-ml-2 h-7 gap-1 px-2 text-xs font-medium text-muted-foreground hover:bg-transparent hover:text-foreground'
                 onClick={() => handleHeaderSort('updateTime')}
               >
                 {t('fileList.modified')}
                 {renderSortIcon('updateTime')}
               </Button>
             </TableHead>
-            <TableHead className='w-40 text-center font-medium text-muted-foreground'>
+            <TableHead className='w-24 text-right'>
               {t('fileList.actions')}
             </TableHead>
           </TableRow>
@@ -131,65 +145,73 @@ export function ShareFileListView({
             <TableRow
               key={file.id}
               className={cn(
-                'group transition-colors',
-                file.isDir && 'cursor-pointer'
+                'group cursor-pointer select-none',
+                !file.isDir && !hasPreviewPermission() && 'cursor-default'
               )}
-              onDoubleClick={() => handleDoubleClick(file)}
+              onClick={() => handleRowOpen(file)}
             >
               <TableCell>
-                <div className='flex items-center gap-3'>
-                  <div className='flex h-8 w-8 items-center justify-center rounded'>
-                    <FileIcon
-                      type={file.isDir ? 'dir' : file.suffix || ''}
-                      size={28}
-                      className='shrink-0'
-                    />
-                  </div>
-                  <span className='truncate text-sm font-normal text-foreground/90'>
+                <div className='flex min-w-0 items-center gap-3'>
+                  <FileIcon
+                    type={file.isDir ? 'dir' : file.suffix || ''}
+                    size={26}
+                    className='shrink-0'
+                  />
+                  <span
+                    className='min-w-0 truncate text-compact font-medium text-foreground'
+                    title={file.displayName}
+                  >
                     {file.displayName}
                   </span>
                 </div>
               </TableCell>
-              <TableCell className='text-sm text-muted-foreground'>
+              <TableCell className='text-xs text-muted-foreground'>
                 {file.isDir
                   ? t('fileList.folderType')
                   : file.suffix?.toUpperCase() || t('fileList.unknownType')}
               </TableCell>
-              <TableCell className='text-sm text-muted-foreground'>
-                {file.isDir ? '-' : formatFileSize(file.size)}
+              <TableCell className='text-right text-xs tabular-nums text-muted-foreground'>
+                {file.isDir ? '—' : formatFileSize(file.size)}
               </TableCell>
-              <TableCell className='text-sm text-muted-foreground'>
+              <TableCell className='text-xs tabular-nums text-muted-foreground'>
                 {formatFileTime(file.updateTime)}
               </TableCell>
-              <TableCell onClick={(e) => e.stopPropagation()}>
-                <div className='flex items-center justify-center gap-1 opacity-0 transition-opacity group-hover:opacity-100'>
+              <TableCell
+                className='text-right'
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className='inline-flex items-center justify-end gap-0.5'>
                   {!file.isDir && hasPreviewPermission() && (
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      className='h-8 w-8'
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onPreview(file)
-                      }}
-                      title={t('fileList.preview')}
-                    >
-                      <Eye className='h-4 w-4' />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant='ghost'
+                          size='icon'
+                          className='size-8 text-muted-foreground hover:text-foreground'
+                          onClick={() => onPreview(file)}
+                          aria-label={t('fileList.preview')}
+                        >
+                          <Eye className='size-4' />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t('fileList.preview')}</TooltipContent>
+                    </Tooltip>
                   )}
                   {hasDownloadPermission() && (
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      className='h-8 w-8'
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onDownload(file)
-                      }}
-                      title={t('fileList.download')}
-                    >
-                      <Download className='h-4 w-4' />
-                    </Button>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant='ghost'
+                          size='icon'
+                          className='size-8 text-muted-foreground hover:text-foreground'
+                          onClick={() => onDownload(file)}
+                          aria-label={t('fileList.download')}
+                        >
+                          <Download className='size-4' />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t('fileList.download')}</TooltipContent>
+                    </Tooltip>
                   )}
                 </div>
               </TableCell>
@@ -197,6 +219,6 @@ export function ShareFileListView({
           ))}
         </TableBody>
       </Table>
-    </div>
+    </TooltipProvider>
   )
 }

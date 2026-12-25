@@ -67,7 +67,13 @@
     "noRecords": "暂无提交记录",
     "previous": "上一页",
     "next": "下一页",
-    "page": "第 {{page}} 页"
+    "page": "第 {{page}} / {{total}} 页",
+    "totalCount": "共 {{count}} 项",
+    "statTotal": "收集任务",
+    "statActive": "进行中",
+    "statSubmissions": "累计提交",
+    "statVolume": "已收集容量",
+    "recordsSummary": "共 {{count}} 条提交记录 · {{files}} 个文件 · {{size}}"
   },
   "public": {
     "title": "文件收集",

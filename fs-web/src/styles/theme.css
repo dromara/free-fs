@@ -1,145 +1,174 @@
-:root {
-  /* ==========================================================================
-     Free FS 3.0 Design System — Mist 雾蓝 + Blue (#1068EF)
-     Aligned with production platform specification
-     ========================================================================== */
+/* ==========================================================================
+   Free FS 3.0.0 — Optical Mist & Restrained Glass Design System
+   6 curated themes (Light & Dark), unified optical glass component language:
+     - amethyst   (Optical Amethyst — 3.0 default)
+     - teal       (Mineral Teal)
+     - indigo     (Nordic Slate Ink)
+     - terracotta (Warm Alabaster & Terracotta)
+     - pine       (Alpine Pine)
+     - obsidian   (Monochrome Obsidian)
+   ========================================================================== */
 
-  /* 1. Free FS 3.0 Cloud Drive — Daylight Paper & Obsidian Ink + Sapphire Accent */
-  --canvas: #ffffff;
+:root,
+:root[data-color-theme='amethyst'] {
+  /* 1. Surfaces & ink (light) — Airy White & Whisper Mist */
+  --canvas: #fafafd;
   --background: var(--canvas);
   --surface-base: #ffffff;
+  --surface-glass: #ffffff;
+  --surface-glass-hover: #ffffff;
+  --surface-control: #ffffff;
+  --surface-floating: rgba(255, 255, 255, 0.96);
   --card: var(--surface-base);
-  --card-foreground: #18181b;
-  --surface-floating: #ffffff;
+  --card-foreground: #1e202b;
   --popover: var(--surface-floating);
-  --popover-foreground: #18181b;
-  --frame-ground: #f5f6f8;
-  --surface-sunken: #f5f6f8;
-  --foreground: #18181b;
-  --muted: #f4f5f7;
-  --muted-foreground: #646b77;
+  --popover-foreground: #1e202b;
+  --frame-ground: #f5f5fa;
+  --surface-sunken: #f5f5fa;
+  --foreground: #1e202b;
+  --muted: #f4f4f9;
+  --muted-foreground: #6e7285;
 
-  /* 2. 结构边线 4 档（极致克制发丝线） */
-  --stroke-weak: #f1f2f5;
-  --stroke-base: #e6e8ed;
-  --stroke-strong: #d4d8e0;
-  --stroke-stronger: #9aa1ad;
+  /* 2. Whisper-light hairline strokes */
+  --stroke-weak: #f1f1f7;
+  --stroke-base: #eaeaef;
+  --stroke-strong: #dedee8;
+  --stroke-stronger: #c4c5d4;
   --border: var(--stroke-base);
   --input: var(--stroke-strong);
 
-  /* 3. 主按钮采用黑曜石炭黑（凸显用户图片与文件夹），Sapphire 用于导航激活/选中/进度 */
-  --brand-solid: #2563eb;
-  --brand-text: #1d4ed8;
-  --brand-soft: #eff6ff;
-  --primary: #18181b;
+  /* 3. Brand — Luminous, Airy Periwinkle-Violet */
+  --brand-solid: #6a57f5;
+  --brand-hover: #5b48e8;
+  --brand-text: #5946e2;
+  --brand-soft: #f3f1ff;
+  --primary: var(--brand-solid);
   --primary-foreground: #ffffff;
   --ring: var(--brand-solid);
+  --primary-sheen: linear-gradient(180deg, #7968fa 0%, #6552f0 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #6f5df5 0%, #5946e6 100%);
+  --primary-shadow:
+    0 2px 8px -2px rgba(101, 82, 240, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 
-  --secondary: #f4f5f7;
-  --secondary-foreground: #18181b;
-  --accent: #f3f4f6;
-  --accent-foreground: #18181b;
+  --secondary: #f4f4f9;
+  --secondary-foreground: #2e3142;
+  --accent: #f4f4f9;
+  --accent-foreground: #1e202b;
 
-  --success-solid: #16804b;
-  --success-text: #136032;
-  --success-soft: #e6f2e9;
-  --warning-solid: #b67e0a;
-  --warning-text: #7e4f01;
-  --warning-soft: #fcf1dc;
-  --danger-solid: #d13438;
-  --danger-text: #993136;
-  --danger-soft: #ffedec;
-  --info-solid: #1068ef;
-  --info-text: #0055cd;
-  --info-soft: #eaf2ff;
+  /* 4. Status (used strictly for semantic state) */
+  --success-solid: #12a16b;
+  --success-text: #0f7e54;
+  --success-soft: #ecfbf4;
+  --warning-solid: #d4820c;
+  --warning-text: #9a5b06;
+  --warning-soft: #fef7e8;
+  --danger-solid: #e04347;
+  --danger-text: #be2b30;
+  --danger-soft: #fef0f0;
+  --info-solid: var(--brand-solid);
+  --info-text: var(--brand-text);
+  --info-soft: var(--brand-soft);
 
   --destructive: var(--danger-solid);
   --destructive-foreground: #ffffff;
 
-  /* 4. 图表 5 色序列 */
-  --chart-1: #1d68d8;
-  --chart-2: #0f8a7b;
-  --chart-3: #c97a14;
-  --chart-4: #6d52c4;
-  --chart-5: #c84b73;
+  /* Folder glyph */
+  --folder: #7d6ef8;
+  --folder-back: #5d4ce0;
 
-  /* 5. 侧边栏（轻盈浅灰轨道 + 浮起白胶囊激活态） */
-  --sidebar: #f5f6f8;
-  --sidebar-foreground: #525866;
-  --sidebar-primary: #18181b;
+  /* 5. Categorical / chart sequence */
+  --chart-1: #6a57f5;
+  --chart-2: #3b82f6;
+  --chart-3: #10b981;
+  --chart-4: #f59e0b;
+  --chart-5: #ec4899;
+
+  /* 6. Sidebar — Pure crisp white rail, borderless soft-tint active item */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #585c70;
+  --sidebar-primary: var(--brand-solid);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ffffff;
-  --sidebar-accent-foreground: #18181b;
-  --sidebar-border: #eceef2;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: var(--stroke-weak);
   --sidebar-ring: var(--brand-solid);
 
-  /* 6. 标准 Web 中文无衬线字体栈（原生清晰渲染，避免中西文字体基线与字重割裂） */
+  /* Whisper-quiet pearlescent daylight wash for overview headers */
+  --hero-wash:
+    radial-gradient(60% 100% at 88% 0%, rgba(122, 108, 250, 0.06) 0%, rgba(122, 108, 250, 0) 70%),
+    radial-gradient(45% 90% at 72% 10%, rgba(236, 168, 192, 0.045) 0%, rgba(236, 168, 192, 0) 68%);
+
+  /* 7. Type — Inter Variable (Latin/Digits) + PingFang SC / HarmonyOS Sans SC / MiSans */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', 'Noto Sans SC', 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, sans-serif;
+    'Inter Variable', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Hiragino Sans GB', 'HarmonyOS Sans SC', 'MiSans', 'Noto Sans SC',
+    'Source Han Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
   --font-heading: var(--font-sans);
   --font-serif: Georgia, 'Songti SC', serif;
   --font-mono:
-    'JetBrains Mono', 'Geist Mono', 'SFMono-Regular', ui-monospace, Menlo,
-    Monaco, Consolas, monospace;
+    'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', ui-monospace, Menlo,
+    Consolas, monospace;
 
+  /* Scale */
   --font-size-base: 16px;
   --body-font-size: 14px;
-  --text-reading: 15px;
-  --text-compact: 13px;
-  --support-font-size: 13px;
-  --tag-font-size: 12px;
   --body-weight: 400;
   --heading-weight: 600;
-  --body-letter-spacing: 0em;
-  --tracking-normal: 0em;
+  --body-letter-spacing: -0.005em;
 
-  /* 7. 间距、控件尺寸与同心圆角（4 / 6 / 8 / 10 / 12） */
+  /* 8. Spacing, controls, radii (unified 3.0 optical geometry) */
   --spacing: 4px;
   --content-width: 1440px;
   --card-padding: 20px;
-  --menu-padding: 4px;
-  --control-height: 32px;
-  --control-hit-height: 32px;
-  --table-row-height: 44px;
+  --menu-padding: 5px;
+  --control-height: 34px;
+  --control-hit-height: 34px;
+  --table-row-height: 46px;
 
-  --small-radius: 4px;
-  --radius: 6px;
-  --field-radius: 6px;
-  --surface-radius: 8px;
-  --popup-radius: 8px;
-  --compact-frame-radius: 10px;
-  --frame-radius: 12px;
+  --small-radius: 8px;
+  --radius: 10px;
+  --field-radius: 10px;
+  --surface-radius: 16px;
+  --popup-radius: 14px;
+  --compact-frame-radius: 16px;
+  --frame-radius: 20px;
   --pill-radius: 999px;
 
-  /* 8. 物理像素细线与阴影层级（浅色） */
+  /* 9. Feather-light airy elevation (light) */
   --hairline: 1px;
-  --sheet-shadow: 0 1px 2px -0.5px rgb(0 0 0 / 0.12);
+  --sheet-shadow: 0 1px 2px rgba(96, 92, 136, 0.04);
+  --cast-card:
+    0 2px 12px -4px rgba(96, 92, 136, 0.055),
+    0 1px 2px rgba(96, 92, 136, 0.025);
+  --cast-card-hover:
+    0 8px 22px -6px rgba(96, 92, 136, 0.09),
+    0 2px 4px rgba(96, 92, 136, 0.03);
   --cast-raised:
-    0 4px 2px -1px rgb(0 0 0 / 0.05), 0 1px 2px -0.5px rgb(0 0 0 / 0.12);
+    0 4px 12px -4px rgba(96, 92, 136, 0.07),
+    0 1px 2px rgba(96, 92, 136, 0.03);
   --shadow-menu:
-    0 8px 4px -2px rgb(0 0 0 / 0.02), 0 4px 2px -1px rgb(0 0 0 / 0.05),
-    0 1px 2px -0.5px rgb(0 0 0 / 0.12);
+    0 10px 28px -6px rgba(45, 42, 78, 0.10),
+    0 2px 6px -1px rgba(45, 42, 78, 0.04);
   --shadow-dialog:
-    0 16px 8px -4px rgb(0 0 0 / 0.02), 0 8px 4px -2px rgb(0 0 0 / 0.04),
-    0 4px 2px -1px rgb(0 0 0 / 0.05), 0 1px 2px -0.5px rgb(0 0 0 / 0.12);
-  --shadow-well: inset 0 1px 2px rgb(0 0 0 / 0.06);
-  --shadow-field: 0 1px 1px rgb(0 0 0 / 0.03);
+    0 20px 48px -12px rgba(45, 42, 78, 0.16),
+    0 2px 8px rgba(45, 42, 78, 0.04);
+  --shadow-well: inset 0 1px 2px rgba(96, 92, 136, 0.04);
+  --shadow-field: 0 1px 1px rgba(96, 92, 136, 0.02);
 
   --shadow-2xs: var(--shadow-field);
   --shadow-xs: var(--sheet-shadow);
   --shadow-sm: var(--sheet-shadow);
-  --shadow: var(--cast-raised);
+  --shadow: var(--cast-card);
   --shadow-md: var(--cast-raised);
   --shadow-lg: var(--shadow-menu);
   --shadow-xl: var(--shadow-dialog);
   --shadow-2xl: var(--shadow-dialog);
 
-  /* 9. 动效与交互状态 */
-  --transition-duration: 140ms;
-  --press-scale: 0.96;
-  --disabled-opacity: 0.4;
+  /* 10. Motion & states */
+  --transition-duration: 150ms;
+  --press-scale: 0.98;
+  --disabled-opacity: 0.42;
 }
 
 @media (min-resolution: 2dppx) {
@@ -160,88 +189,448 @@
   }
 }
 
-.dark {
-  /* 表面层级与文字（暗色 Obsidian） */
-  --canvas: #121418;
+/* ---------- Dark default: Optical Amethyst ---------- */
+.dark,
+.dark[data-color-theme='amethyst'] {
+  --canvas: #0e0f14;
   --background: var(--canvas);
-  --surface-base: #181b21;
-  --card: var(--surface-base);
-  --card-foreground: #f1f3f5;
-  --surface-floating: #1f232b;
+  --surface-base: #15161f;
+  --surface-glass: rgba(23, 24, 33, 0.82);
+  --surface-glass-hover: rgba(28, 30, 41, 0.94);
+  --surface-control: rgba(24, 25, 35, 0.86);
+  --surface-floating: rgba(24, 25, 36, 0.94);
+  --card: var(--surface-glass);
+  --card-foreground: #ededf3;
   --popover: var(--surface-floating);
-  --popover-foreground: #f1f3f5;
-  --frame-ground: #0d0f12;
-  --surface-sunken: #0d0f12;
-  --foreground: #f1f3f5;
-  --muted: #1d2128;
-  --muted-foreground: #9ca3af;
+  --popover-foreground: #ededf3;
+  --frame-ground: #0a0b10;
+  --surface-sunken: #0a0b10;
+  --foreground: #ededf3;
+  --muted: rgba(255, 255, 255, 0.055);
+  --muted-foreground: #969aaf;
 
-  /* 结构边线 4 档（暗色） */
-  --stroke-weak: #1d2128;
-  --stroke-base: #2a2f3a;
-  --stroke-strong: #39404d;
-  --stroke-stronger: #6b7280;
+  --stroke-weak: rgba(255, 255, 255, 0.065);
+  --stroke-base: rgba(255, 255, 255, 0.095);
+  --stroke-strong: rgba(255, 255, 255, 0.14);
+  --stroke-stronger: rgba(255, 255, 255, 0.25);
   --border: var(--stroke-base);
   --input: var(--stroke-strong);
 
-  /* 品牌色与主按钮（暗色） */
-  --brand-solid: #3b82f6;
-  --brand-text: #60a5fa;
-  --brand-soft: #172554;
-  --primary: #f4f4f5;
-  --primary-foreground: #121418;
-  --ring: var(--brand-text);
+  --brand-solid: #7d6ef2;
+  --brand-hover: #8b7df5;
+  --brand-text: #a99eff;
+  --brand-soft: rgba(148, 136, 255, 0.14);
+  --primary: var(--brand-solid);
+  --primary-foreground: #ffffff;
+  --ring: var(--brand-solid);
+  --primary-sheen: linear-gradient(180deg, #7466ec 0%, #5e4fd9 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #7f72f0 0%, #6859e0 100%);
+  --primary-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 6px 16px -4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 
-  --secondary: #1e222a;
-  --secondary-foreground: #f1f3f5;
-  --accent: #22262f;
-  --accent-foreground: #f1f3f5;
+  --secondary: rgba(255, 255, 255, 0.06);
+  --secondary-foreground: #ededf3;
+  --accent: rgba(255, 255, 255, 0.065);
+  --accent-foreground: #ededf3;
 
-  --success-solid: #76b386;
-  --success-text: #9dcea9;
-  --success-soft: #1a3024;
-  --warning-solid: #d5a85f;
-  --warning-text: #f5c792;
-  --warning-soft: #332915;
-  --danger-solid: #f08e8b;
-  --danger-text: #ffb6b3;
-  --danger-soft: #3b2124;
-  --info-solid: #4b8ceb;
-  --info-text: #63a4ff;
-  --info-soft: #182948;
+  --success-solid: #34d399;
+  --success-text: #6ee7b7;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning-solid: #f59e0b;
+  --warning-text: #fcd34d;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger-solid: #ef4444;
+  --danger-text: #fca5a5;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --info-solid: var(--brand-solid);
+  --info-text: var(--brand-text);
+  --info-soft: var(--brand-soft);
 
   --destructive: var(--danger-solid);
-  --destructive-foreground: #15181f;
+  --destructive-foreground: #ffffff;
 
-  /* 图表 5 色序列（暗色） */
-  --chart-1: #5ba3ff;
-  --chart-2: #4fd1be;
-  --chart-3: #f0b454;
-  --chart-4: #b197fc;
-  --chart-5: #f483a4;
+  --folder: #8b80f7;
+  --folder-back: #6558d6;
 
-  /* 侧边栏（暗色深邃轨道 + 微浮起激活胶囊） */
-  --sidebar: #0e1014;
-  --sidebar-foreground: #9ca3af;
-  --sidebar-primary: #f4f4f5;
-  --sidebar-primary-foreground: #0e1014;
-  --sidebar-accent: #1c2028;
-  --sidebar-accent-foreground: #f4f4f5;
-  --sidebar-border: #1e222a;
-  --sidebar-ring: var(--brand-text);
+  --chart-1: #9488ff;
+  --chart-2: #60a5fa;
+  --chart-3: #34d399;
+  --chart-4: #fbbf24;
+  --chart-5: #fb7185;
 
-  /* 阴影层级（暗色） */
-  --sheet-shadow: 0 1px 2px 0.5px rgb(0 0 0 / 0.4);
+  --sidebar: rgba(17, 18, 24, 0.88);
+  --sidebar-foreground: #969aaf;
+  --sidebar-primary: var(--brand-solid);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --sidebar-border: var(--stroke-weak);
+  --sidebar-ring: var(--brand-solid);
+
+  --hero-wash:
+    radial-gradient(60% 100% at 88% 0%, rgba(114, 102, 232, 0.13) 0%, rgba(114, 102, 232, 0) 70%),
+    radial-gradient(42% 85% at 72% 10%, rgba(188, 120, 146, 0.065) 0%, rgba(188, 120, 146, 0) 68%);
+
+  --sheet-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --cast-card:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 10px 28px -14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.065);
+  --cast-card-hover:
+    0 2px 6px rgba(0, 0, 0, 0.42),
+    0 16px 36px -14px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
   --cast-raised:
-    0 4px 2px -1px rgb(0 0 0 / 0.24), 0 1px 2px 0.5px rgb(0 0 0 / 0.4);
+    0 6px 16px -4px rgba(0, 0, 0, 0.48),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --shadow-menu:
-    0 8px 4px -2px rgb(0 0 0 / 0.05), 0 4px 2px -1px rgb(0 0 0 / 0.24),
-    0 1px 2px 0.5px rgb(0 0 0 / 0.4);
+    0 14px 36px -8px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --shadow-dialog:
-    0 16px 8px -4px rgb(0 0 0 / 0.05), 0 8px 4px -2px rgb(0 0 0 / 0.14),
-    0 4px 2px -1px rgb(0 0 0 / 0.24), 0 1px 2px 0.5px rgb(0 0 0 / 0.4);
-  --shadow-well: inset 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-field: 0 1px 2px rgb(0 0 0 / 0.4);
+    0 28px 64px -16px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --shadow-well: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-field:
+    0 1px 2px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   Theme 2: Mineral Teal (矿石青黛)
+   ========================================================================== */
+:root[data-color-theme='teal'] {
+  --canvas: #f4f7f7;
+  --frame-ground: #edf2f2;
+  --surface-sunken: #edf2f2;
+  --foreground: #131c1c;
+  --card-foreground: #131c1c;
+  --popover-foreground: #131c1c;
+  --muted-foreground: #556868;
+
+  --brand-solid: #0f766e;
+  --brand-hover: #0d665f;
+  --brand-text: #0d655e;
+  --brand-soft: rgba(15, 118, 110, 0.085);
+  --primary-foreground: #ffffff;
+  --primary-sheen: linear-gradient(180deg, #13857c 0%, #0d6b63 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #107870 0%, #0b5d56 100%);
+
+  --folder: #2fa69b;
+  --folder-back: #167f76;
+  --chart-1: #0f766e;
+
+  --sidebar-foreground: #4c5e5e;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(64% 110% at 88% 0%, rgba(15, 118, 110, 0.08) 0%, rgba(15, 118, 110, 0) 70%),
+    radial-gradient(45% 90% at 96% 24%, rgba(56, 189, 248, 0.06) 0%, rgba(56, 189, 248, 0) 65%);
+}
+
+.dark[data-color-theme='teal'] {
+  --canvas: #0b1112;
+  --surface-base: #11191a;
+  --surface-glass: rgba(17, 25, 26, 0.84);
+  --surface-glass-hover: rgba(22, 32, 34, 0.94);
+  --surface-control: rgba(19, 28, 30, 0.86);
+  --surface-floating: rgba(20, 30, 32, 0.94);
+  --frame-ground: #080d0e;
+  --surface-sunken: #080d0e;
+  --foreground: #ebf3f3;
+  --card-foreground: #ebf3f3;
+  --popover-foreground: #ebf3f3;
+  --muted-foreground: #8ea3a3;
+
+  --brand-solid: #2dd4bf;
+  --brand-hover: #5eead4;
+  --brand-text: #5eead4;
+  --brand-soft: rgba(45, 212, 191, 0.13);
+  --primary-foreground: #06201e;
+  --primary-sheen: linear-gradient(180deg, #3ee0cb 0%, #24c2ae 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #52e8d5 0%, #2dd4bf 100%);
+
+  --folder: #38b8ab;
+  --folder-back: #1d8a80;
+  --chart-1: #2dd4bf;
+
+  --sidebar: rgba(12, 19, 20, 0.88);
+  --sidebar-foreground: #8ea3a3;
+  --sidebar-primary-foreground: #06201e;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(60% 100% at 88% 0%, rgba(45, 212, 191, 0.11) 0%, rgba(45, 212, 191, 0) 70%);
+}
+
+/* ==========================================================================
+   Theme 3: Nordic Slate Ink (钢墨靛青)
+   ========================================================================== */
+:root[data-color-theme='indigo'] {
+  --canvas: #f4f6fa;
+  --frame-ground: #edf0f6;
+  --surface-sunken: #edf0f6;
+  --foreground: #141b29;
+  --card-foreground: #141b29;
+  --popover-foreground: #141b29;
+  --muted-foreground: #5a657a;
+
+  --brand-solid: #24478f;
+  --brand-hover: #1e3d7d;
+  --brand-text: #1f3e7e;
+  --brand-soft: rgba(36, 71, 143, 0.085);
+  --primary-foreground: #ffffff;
+  --primary-sheen: linear-gradient(180deg, #2d55a6 0%, #204082 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #274c96 0%, #1b3670 100%);
+
+  --folder: #5680d4;
+  --folder-back: #355eb3;
+  --chart-1: #24478f;
+
+  --sidebar-foreground: #4c576b;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(64% 110% at 88% 0%, rgba(36, 71, 143, 0.085) 0%, rgba(36, 71, 143, 0) 70%);
+}
+
+.dark[data-color-theme='indigo'] {
+  --canvas: #0b0f17;
+  --surface-base: #111722;
+  --surface-glass: rgba(17, 23, 34, 0.84);
+  --surface-glass-hover: rgba(23, 31, 46, 0.94);
+  --surface-control: rgba(20, 27, 40, 0.86);
+  --surface-floating: rgba(22, 30, 44, 0.94);
+  --frame-ground: #080b12;
+  --surface-sunken: #080b12;
+  --foreground: #edf1f8;
+  --card-foreground: #edf1f8;
+  --popover-foreground: #edf1f8;
+  --muted-foreground: #919db3;
+
+  --brand-solid: #6e96e8;
+  --brand-hover: #82a6ee;
+  --brand-text: #93b4f5;
+  --brand-soft: rgba(110, 150, 232, 0.14);
+  --primary-foreground: #081226;
+  --primary-sheen: linear-gradient(180deg, #7ea4f0 0%, #5f87db 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #8db0f4 0%, #6d93e4 100%);
+
+  --folder: #6a92e3;
+  --folder-back: #436bc0;
+  --chart-1: #6e96e8;
+
+  --sidebar: rgba(12, 16, 25, 0.88);
+  --sidebar-foreground: #919db3;
+  --sidebar-primary-foreground: #081226;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(60% 100% at 88% 0%, rgba(110, 150, 232, 0.12) 0%, rgba(110, 150, 232, 0) 70%);
+}
+
+/* ==========================================================================
+   Theme 4: Warm Alabaster & Terracotta (暖石赤陶)
+   ========================================================================== */
+:root[data-color-theme='terracotta'] {
+  --canvas: #f8f6f2;
+  --frame-ground: #f1ede6;
+  --surface-sunken: #f1ede6;
+  --foreground: #1c1917;
+  --card-foreground: #1c1917;
+  --popover-foreground: #1c1917;
+  --muted-foreground: #6b6259;
+
+  --brand-solid: #c2410c;
+  --brand-hover: #ad390a;
+  --brand-text: #a8380a;
+  --brand-soft: rgba(194, 65, 12, 0.085);
+  --primary-foreground: #ffffff;
+  --primary-sheen: linear-gradient(180deg, #d14c15 0%, #b53b0a 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #c24410 0%, #a33408 100%);
+
+  --folder: #e08250;
+  --folder-back: #c25a28;
+  --chart-1: #c2410c;
+
+  --sidebar-foreground: #5c534a;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(64% 110% at 88% 0%, rgba(194, 65, 12, 0.075) 0%, rgba(194, 65, 12, 0) 70%);
+}
+
+.dark[data-color-theme='terracotta'] {
+  --canvas: #121110;
+  --surface-base: #1a1816;
+  --surface-glass: rgba(26, 24, 22, 0.84);
+  --surface-glass-hover: rgba(34, 31, 28, 0.94);
+  --surface-control: rgba(30, 27, 24, 0.86);
+  --surface-floating: rgba(32, 29, 26, 0.94);
+  --frame-ground: #0d0c0b;
+  --surface-sunken: #0d0c0b;
+  --foreground: #f5f2ee;
+  --card-foreground: #f5f2ee;
+  --popover-foreground: #f5f2ee;
+  --muted-foreground: #a69d93;
+
+  --brand-solid: #ea7c44;
+  --brand-hover: #f08d5a;
+  --brand-text: #f49b6b;
+  --brand-soft: rgba(234, 124, 68, 0.14);
+  --primary-foreground: #1e0c04;
+  --primary-sheen: linear-gradient(180deg, #f08a54 0%, #dd6e36 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #f59766 0%, #e57840 100%);
+
+  --folder: #e58a58;
+  --folder-back: #bf6232;
+  --chart-1: #ea7c44;
+
+  --sidebar: rgba(18, 17, 16, 0.88);
+  --sidebar-foreground: #a69d93;
+  --sidebar-primary-foreground: #1e0c04;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(60% 100% at 88% 0%, rgba(234, 124, 68, 0.10) 0%, rgba(234, 124, 68, 0) 70%);
+}
+
+/* ==========================================================================
+   Theme 5: Alpine Pine (松林墨绿)
+   ========================================================================== */
+:root[data-color-theme='pine'] {
+  --canvas: #f4f7f5;
+  --frame-ground: #edf2ef;
+  --surface-sunken: #edf2ef;
+  --foreground: #131c16;
+  --card-foreground: #131c16;
+  --popover-foreground: #131c16;
+  --muted-foreground: #58695e;
+
+  --brand-solid: #166534;
+  --brand-hover: #13582d;
+  --brand-text: #14532d;
+  --brand-soft: rgba(22, 101, 52, 0.085);
+  --primary-foreground: #ffffff;
+  --primary-sheen: linear-gradient(180deg, #1b783f 0%, #135c2f 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #186b38 0%, #104f28 100%);
+
+  --folder: #429b65;
+  --folder-back: #257545;
+  --chart-1: #166534;
+
+  --sidebar-foreground: #4c5d52;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(64% 110% at 88% 0%, rgba(22, 101, 52, 0.08) 0%, rgba(22, 101, 52, 0) 70%);
+}
+
+.dark[data-color-theme='pine'] {
+  --canvas: #0a0f0c;
+  --surface-base: #111914;
+  --surface-glass: rgba(17, 25, 20, 0.84);
+  --surface-glass-hover: rgba(23, 34, 27, 0.94);
+  --surface-control: rgba(19, 29, 23, 0.86);
+  --surface-floating: rgba(21, 32, 25, 0.94);
+  --frame-ground: #070b08;
+  --surface-sunken: #070b08;
+  --foreground: #ecf4ee;
+  --card-foreground: #ecf4ee;
+  --popover-foreground: #ecf4ee;
+  --muted-foreground: #8fa395;
+
+  --brand-solid: #4ade80;
+  --brand-hover: #64e694;
+  --brand-text: #86efac;
+  --brand-soft: rgba(74, 222, 128, 0.13);
+  --primary-foreground: #062110;
+  --primary-sheen: linear-gradient(180deg, #5ee691 0%, #3bce71 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #70eca0 0%, #4ade80 100%);
+
+  --folder: #4fb374;
+  --folder-back: #2c824c;
+  --chart-1: #4ade80;
+
+  --sidebar: rgba(11, 17, 13, 0.88);
+  --sidebar-foreground: #8fa395;
+  --sidebar-primary-foreground: #062110;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(60% 100% at 88% 0%, rgba(74, 222, 128, 0.10) 0%, rgba(74, 222, 128, 0) 70%);
+}
+
+/* ==========================================================================
+   Theme 6: Monochrome Obsidian (曜石炭黑)
+   ========================================================================== */
+:root[data-color-theme='obsidian'] {
+  --canvas: #f6f6f7;
+  --frame-ground: #efefef;
+  --surface-sunken: #efefef;
+  --foreground: #111113;
+  --card-foreground: #111113;
+  --popover-foreground: #111113;
+  --muted-foreground: #63636e;
+
+  --brand-solid: #18181b;
+  --brand-hover: #27272a;
+  --brand-text: #18181b;
+  --brand-soft: rgba(24, 24, 27, 0.075);
+  --primary-foreground: #ffffff;
+  --primary-sheen: linear-gradient(180deg, #27272b 0%, #141417 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #323237 0%, #1c1c20 100%);
+
+  --folder: #6b7280;
+  --folder-back: #4b5563;
+  --chart-1: #18181b;
+
+  --sidebar-foreground: #52525b;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(64% 110% at 88% 0%, rgba(24, 24, 27, 0.045) 0%, rgba(24, 24, 27, 0) 70%);
+}
+
+.dark[data-color-theme='obsidian'] {
+  --canvas: #09090b;
+  --surface-base: #111113;
+  --surface-glass: rgba(18, 18, 21, 0.84);
+  --surface-glass-hover: rgba(25, 25, 29, 0.94);
+  --surface-control: rgba(21, 21, 24, 0.86);
+  --surface-floating: rgba(23, 23, 27, 0.94);
+  --frame-ground: #050506;
+  --surface-sunken: #050506;
+  --foreground: #f4f4f5;
+  --card-foreground: #f4f4f5;
+  --popover-foreground: #f4f4f5;
+  --muted-foreground: #a1a1aa;
+
+  --brand-solid: #fafafa;
+  --brand-hover: #e4e4e7;
+  --brand-text: #fafafa;
+  --brand-soft: rgba(250, 250, 250, 0.10);
+  --primary-foreground: #09090b;
+  --primary-sheen: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+  --primary-sheen-hover: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+
+  --folder: #9ca3af;
+  --folder-back: #6b7280;
+  --chart-1: #e4e4e7;
+
+  --sidebar: rgba(12, 12, 14, 0.88);
+  --sidebar-foreground: #a1a1aa;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: var(--brand-text);
+  --hero-wash:
+    radial-gradient(60% 100% at 88% 0%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%);
 }
 
 @theme inline {
@@ -278,18 +667,36 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  /* Semantic utilities: text-brand, bg-success-soft, text-danger-text … */
+  --color-brand: var(--brand-solid);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success-solid);
+  --color-success-text: var(--success-text);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning-solid);
+  --color-warning-text: var(--warning-text);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger-solid);
+  --color-danger-text: var(--danger-text);
+  --color-danger-soft: var(--danger-soft);
+  --color-folder: var(--folder);
+
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
-  /* 同心圆角映射：4 / 6 / 8 / 10 / 12 */
+  /* Type scale: text-xs 12 · text-compact 13 · text-sm 14 · text-base 16 · text-xl 20 · text-2xl 24 */
+  --text-compact: 13px;
+  --text-compact--line-height: 20px;
+
   --radius-sm: var(--small-radius);
   --radius-md: var(--radius);
-  --radius-lg: var(--surface-radius);
+  --radius-lg: var(--popup-radius);
   --radius-xl: var(--surface-radius);
-  --radius-2xl: var(--compact-frame-radius);
-  --radius-3xl: 21px;
-  --radius-4xl: 27px;
+  --radius-2xl: var(--surface-radius);
+  --radius-3xl: var(--frame-radius);
+  --radius-4xl: 24px;
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);

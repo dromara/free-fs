@@ -13,7 +13,12 @@ import {
   useParams,
 } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/app-layout'
+import {
+  AppShellSkeleton,
+  PageContentSkeleton,
+} from '@/components/loading-skeletons'
 import { SearchProvider } from '@/context/search-provider'
+import { RouteErrorFallback } from '@/components/error-boundary'
 import { NoPermission } from '@/components/no-permission'
 
 const FileManagerPage = lazy(() => import('@/pages/files'))
@@ -25,20 +30,35 @@ const SharePage = lazy(() => import('@/pages/share'))
 const FileCollectionPublicPage = lazy(() => import('@/pages/collection'))
 const StoragePage = lazy(() => import('@/pages/storage'))
 const TransferPage = lazy(() => import('@/pages/transfer'))
+const AccountSettingsPage = lazy(() => import('@/pages/settings/account'))
 const StandalonePreviewPage = lazy(() => import('@/pages/preview'))
+const MembersPage = lazy(() =>
+  import('@/pages/workspace/management-pages').then((m) => ({
+    default: m.MembersPage,
+  }))
+)
+const RolesPage = lazy(() =>
+  import('@/pages/workspace/management-pages').then((m) => ({
+    default: m.RolesPage,
+  }))
+)
+const WorkspaceSettingsPage = lazy(() =>
+  import('@/pages/workspace/management-pages').then((m) => ({
+    default: m.WorkspaceSettingsPage,
+  }))
+)
+const ActivityLogPage = lazy(() =>
+  import('@/pages/workspace/management-pages').then((m) => ({
+    default: m.ActivityLogPage,
+  }))
+)
 
-function PageLoader({ fullScreen = true }: { fullScreen?: boolean }) {
+function BareLoader() {
   const { t } = useTranslation('common')
   return (
-    <div
-      className={
-        fullScreen
-          ? 'flex h-screen flex-col items-center justify-center gap-3 text-muted-foreground'
-          : 'flex min-h-[50vh] flex-col items-center justify-center gap-3 text-muted-foreground'
-      }
-    >
-      <Loader2 className='h-6 w-6 animate-spin text-primary' />
-      <span className='text-sm'>{t('loading')}</span>
+    <div className='flex h-screen flex-col items-center justify-center gap-3 bg-background text-muted-foreground'>
+      <Loader2 className='size-5 animate-spin text-brand' />
+      <span className='text-compact'>{t('loading')}</span>
     </div>
   )
 }
@@ -51,7 +71,7 @@ function LazyPage({
   fullScreen?: boolean
 }) {
   return (
-    <Suspense fallback={<PageLoader fullScreen={fullScreen} />}>
+    <Suspense fallback={fullScreen ? <BareLoader /> : <PageContentSkeleton />}>
       {children}
     </Suspense>
   )
@@ -60,15 +80,17 @@ function LazyPage({
 function ProtectedRoute({
   children,
   requiredPermission,
+  bare = false,
 }: {
   children: React.ReactNode
   requiredPermission?: PermissionCodeType
+  bare?: boolean
 }) {
   const { isAuthenticated, isLoading } = useAuth()
   const { hasPermission } = usePermission()
 
   if (isLoading) {
-    return <PageLoader />
+    return bare ? <BareLoader /> : <AppShellSkeleton />
   }
 
   if (!isAuthenticated) {
@@ -87,7 +109,7 @@ function AuthOnlyRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
 
   if (isLoading) {
-    return <PageLoader />
+    return <BareLoader />
   }
 
   if (!isAuthenticated) {
@@ -105,7 +127,7 @@ function RootRedirect() {
   const lastId = useWorkspaceStore((s) => s.currentWorkspaceId)
 
   if (isLoading) {
-    return <PageLoader />
+    return <AppShellSkeleton />
   }
 
   if (!isAuthenticated) {
@@ -180,7 +202,7 @@ function WorkspaceGuard({ bare = false }: { bare?: boolean }) {
   }, [slug, isLoading, isAuthenticated, workspaces, t])
 
   if (isLoading) {
-    return <PageLoader />
+    return bare ? <BareLoader /> : <AppShellSkeleton />
   }
 
   if (!isAuthenticated) {
@@ -218,7 +240,7 @@ function WorkspaceGuard({ bare = false }: { bare?: boolean }) {
   }
 
   if (!ready) {
-    return <PageLoader />
+    return bare ? <BareLoader /> : <AppShellSkeleton />
   }
 
   if (bare) {
@@ -280,7 +302,7 @@ export const router = createBrowserRouter([
   {
     path: '/w/:slug/preview/:fileId',
     element: (
-      <ProtectedRoute>
+      <ProtectedRoute bare>
         <WorkspaceGuard bare />
       </ProtectedRoute>
     ),
@@ -297,6 +319,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/w/:slug',
+    errorElement: <RouteErrorFallback />,
     element: (
       <ProtectedRoute>
         <WorkspaceGuard />
@@ -334,6 +357,54 @@ export const router = createBrowserRouter([
         element: (
           <LazyPage fullScreen={false}>
             <TransferPage />
+          </LazyPage>
+        ),
+      },
+      {
+        path: 'members',
+        element: (
+          <ProtectedRoute requiredPermission='member:manage'>
+            <LazyPage fullScreen={false}>
+              <MembersPage />
+            </LazyPage>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'roles',
+        element: (
+          <ProtectedRoute requiredPermission='member:manage'>
+            <LazyPage fullScreen={false}>
+              <RolesPage />
+            </LazyPage>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'workspace-settings',
+        element: (
+          <ProtectedRoute requiredPermission='member:manage'>
+            <LazyPage fullScreen={false}>
+              <WorkspaceSettingsPage />
+            </LazyPage>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'logs',
+        element: (
+          <ProtectedRoute requiredPermission='log:read'>
+            <LazyPage fullScreen={false}>
+              <ActivityLogPage />
+            </LazyPage>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'account',
+        element: (
+          <LazyPage fullScreen={false}>
+            <AccountSettingsPage />
           </LazyPage>
         ),
       },

@@ -15,6 +15,7 @@ import com.xddcodec.fs.system.service.SysWorkspaceMemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 
@@ -36,31 +37,42 @@ public class SysWorkspaceMemberServiceImpl extends ServiceImpl<SysWorkspaceMembe
     private final SysWorkspaceMapper workspaceMapper;
 
     @Override
-    public Page<WorkspaceMemberVO> getMembers(String workspaceId, int pageNumber, int pageSize) {
+    public Page<WorkspaceMemberVO> getMembers(String workspaceId, int pageNumber, int pageSize, String keyword) {
+        QueryWrapper queryWrapper = QueryWrapper.create()
+                .select(
+                        SYS_WORKSPACE_MEMBER.ID,
+                        SYS_WORKSPACE_MEMBER.WORKSPACE_ID,
+                        SYS_USER.ID.as("userId"),
+                        SYS_USER.USERNAME,
+                        SYS_USER.NICKNAME,
+                        SYS_USER.EMAIL,
+                        SYS_USER.AVATAR,
+                        SYS_USER.STATUS,
+                        SYS_USER.LAST_LOGIN_AT,
+                        SYS_ROLE.ID.as("roleId"),
+                        SYS_ROLE.ROLE_CODE.as("roleCode"),
+                        SYS_ROLE.ROLE_NAME.as("roleName"),
+                        SYS_WORKSPACE_MEMBER.JOINED_AT,
+                        SYS_WORKSPACE.OWNER_ID.as("ownerId")
+                )
+                .from(SYS_WORKSPACE_MEMBER)
+                .leftJoin(SYS_USER).on(SYS_WORKSPACE_MEMBER.USER_ID.eq(SYS_USER.ID))
+                .leftJoin(SYS_ROLE).on(SYS_WORKSPACE_MEMBER.ROLE_ID.eq(SYS_ROLE.ID))
+                .leftJoin(SYS_WORKSPACE).on(SYS_WORKSPACE_MEMBER.WORKSPACE_ID.eq(SYS_WORKSPACE.ID))
+                .where(SYS_WORKSPACE_MEMBER.WORKSPACE_ID.eq(workspaceId));
+
+        if (StringUtils.hasText(keyword)) {
+            String trimmed = keyword.trim();
+            queryWrapper.and(
+                    SYS_USER.USERNAME.like(trimmed)
+                            .or(SYS_USER.NICKNAME.like(trimmed))
+                            .or(SYS_USER.EMAIL.like(trimmed))
+            );
+        }
+
         Page<WorkspaceMemberVO> page = mapper.paginateAs(
                 Page.of(pageNumber, pageSize),
-                QueryWrapper.create()
-                        .select(
-                                SYS_WORKSPACE_MEMBER.ID,
-                                SYS_WORKSPACE_MEMBER.WORKSPACE_ID,
-                                SYS_USER.ID.as("userId"),
-                                SYS_USER.USERNAME,
-                                SYS_USER.NICKNAME,
-                                SYS_USER.EMAIL,
-                                SYS_USER.AVATAR,
-                                SYS_USER.STATUS,
-                                SYS_USER.LAST_LOGIN_AT,
-                                SYS_ROLE.ID.as("roleId"),
-                                SYS_ROLE.ROLE_CODE.as("roleCode"),
-                                SYS_ROLE.ROLE_NAME.as("roleName"),
-                                SYS_WORKSPACE_MEMBER.JOINED_AT,
-                                SYS_WORKSPACE.OWNER_ID.as("ownerId")
-                        )
-                        .from(SYS_WORKSPACE_MEMBER)
-                        .leftJoin(SYS_USER).on(SYS_WORKSPACE_MEMBER.USER_ID.eq(SYS_USER.ID))
-                        .leftJoin(SYS_ROLE).on(SYS_WORKSPACE_MEMBER.ROLE_ID.eq(SYS_ROLE.ID))
-                        .leftJoin(SYS_WORKSPACE).on(SYS_WORKSPACE_MEMBER.WORKSPACE_ID.eq(SYS_WORKSPACE.ID))
-                        .where(SYS_WORKSPACE_MEMBER.WORKSPACE_ID.eq(workspaceId)),
+                queryWrapper,
                 WorkspaceMemberVO.class
         );
         

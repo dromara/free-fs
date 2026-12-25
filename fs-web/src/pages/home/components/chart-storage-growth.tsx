@@ -17,10 +17,7 @@ export function ChartStorageGrowth({
     <ChartAreaInteractive
       unit={unit}
       onUnitChange={onUnitChange}
-      className={cn(
-        'h-full min-h-0 bg-transparent shadow-none',
-        className
-      )}
+      className={cn('h-full min-h-0', className)}
     />
   )
 }

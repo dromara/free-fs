@@ -109,7 +109,7 @@ export function SidebarNav({
           <SidebarContent className='gap-0 overflow-y-auto px-2 py-4'>
             {groups.map((group) => (
               <SidebarGroup key={group.label} className='p-0'>
-                <SidebarGroupLabel className='px-2 text-[11px] uppercase tracking-wider'>
+                <SidebarGroupLabel className='px-2 text-xs font-medium text-muted-foreground'>
                   {group.label}
                 </SidebarGroupLabel>
                 <SidebarMenu className='gap-0.5'>

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Skeleton } from '@/components/ui/skeleton'
 import dayjs from 'dayjs'
-import { Search, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
+import { Search, RefreshCw, X } from 'lucide-react'
+import { SimplePagination } from '@/components/data-table/pagination'
 import { toast } from 'sonner'
 import { getOperationLogs } from '@/api/log'
 import type {
@@ -32,7 +34,7 @@ import {
   SettingsPageTitle,
 } from '../components/settings-page-header'
 
-const PAGE_SIZE = 20
+const DEFAULT_PAGE_SIZE = 20
 
 const OPERATION_TYPES = [
   'UPLOAD',
@@ -82,23 +84,25 @@ function isHandledError(error: unknown): boolean {
 
 export function SettingsLogs() {
   const { t } = useTranslation('settings')
+  const { t: tc } = useTranslation('common')
   const [logs, setLogs] = useState<OperationLogItem[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
   const [keywordInput, setKeywordInput] = useState('')
   const [keyword, setKeyword] = useState('')
   const [operationType, setOperationType] = useState('ALL')
   const [status, setStatus] = useState('ALL')
   const [loading, setLoading] = useState(false)
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
 
   const fetchLogs = useCallback(async () => {
     setLoading(true)
     try {
       const result = await getOperationLogs({
         page,
-        pageSize: PAGE_SIZE,
+        pageSize,
         keyword: keyword || undefined,
         operationType:
           operationType === 'ALL' ? undefined : operationType,
@@ -112,7 +116,17 @@ export function SettingsLogs() {
     } finally {
       setLoading(false)
     }
-  }, [keyword, operationType, page, status, t])
+  }, [keyword, operationType, page, pageSize, status, t])
+
+  useEffect(() => {
+    const trimmed = keywordInput.trim()
+    if (trimmed === keyword) return
+    const timer = window.setTimeout(() => {
+      setPage(1)
+      setKeyword(trimmed)
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [keywordInput, keyword])
 
   useEffect(() => {
     // 筛选条件变化后需要主动请求服务端数据。
@@ -141,77 +155,117 @@ export function SettingsLogs() {
   }
 
   return (
-    <div className='flex flex-1 flex-col'>
-      <header className='flex-none'>
-        <SettingsPageTitle>{t('logs.pageTitle')}</SettingsPageTitle>
-        <SettingsPageDescription>
-          {t('logs.pageDescription')}
-        </SettingsPageDescription>
-      </header>
-
-      <div className='mt-6 flex flex-1 flex-col'>
-        <form
-          onSubmit={handleSearch}
-          className='mb-4 flex w-full flex-wrap items-center gap-2'
-        >
-          <div className='relative min-w-[180px] flex-1'>
-            <Search className='absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
-            <Input
-              value={keywordInput}
-              onChange={(event) => setKeywordInput(event.target.value)}
-              placeholder={t('logs.searchPlaceholder')}
-              className='pl-9'
-            />
+    <div className='flex h-full flex-col'>
+      <div>
+        <div className='flex w-full flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3'>
+          <div className='min-w-0'>
+            <SettingsPageTitle>{t('logs.pageTitle')}</SettingsPageTitle>
+            <SettingsPageDescription>
+              {t('logs.pageDescription')}
+            </SettingsPageDescription>
           </div>
-          <Select
-            value={operationType}
-            onValueChange={(value) =>
-              handleFilterChange(setOperationType, value)
-            }
-          >
-            <SelectTrigger className='w-[150px]'>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='ALL'>{t('logs.allOperations')}</SelectItem>
-              {OPERATION_TYPES.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {operationLabel(type)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={status}
-            onValueChange={(value) => handleFilterChange(setStatus, value)}
-          >
-            <SelectTrigger className='w-[120px]'>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='ALL'>{t('logs.allStatuses')}</SelectItem>
-              <SelectItem value='0'>{t('logs.success')}</SelectItem>
-              <SelectItem value='1'>{t('logs.failure')}</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button type='submit' size='sm'>
-            <Search className='mr-1.5 size-4' />
-            {t('logs.search')}
-          </Button>
-          <Button
-            type='button'
-            variant='outline'
-            size='icon'
-            className='size-8'
-            onClick={() => void fetchLogs()}
-            disabled={loading}
-            aria-label={t('logs.refresh')}
-          >
-            <RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} />
-          </Button>
-        </form>
+          <div className='flex items-center gap-2'>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              className='h-8 gap-1.5 text-compact'
+              onClick={() => void fetchLogs()}
+              disabled={loading}
+            >
+              <RefreshCw className={loading ? 'size-3.5 animate-spin' : 'size-3.5'} />
+              <span>{tc('refresh')}</span>
+            </Button>
+          </div>
+        </div>
+      </div>
 
-        <div className='max-w-full overflow-hidden rounded-md border'>
+      <div className='flex-1 overflow-auto'>
+        <div className='w-full px-6 pt-2 pb-6'>
+          <div className='max-w-full overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-[var(--cast-card)]'>
+          <form
+            onSubmit={handleSearch}
+            className='mb-3.5 flex w-full flex-wrap items-center gap-2'
+          >
+            <div className='relative w-full sm:w-64'>
+              <Search className='pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground' />
+              <Input
+                value={keywordInput}
+                onChange={(event) => setKeywordInput(event.target.value)}
+                placeholder={t('logs.searchPlaceholder')}
+                className='h-8 bg-background pr-7 pl-8 text-compact shadow-none'
+              />
+              {keywordInput ? (
+                <button
+                  type='button'
+                  aria-label={tc('close')}
+                  onClick={() => {
+                    setKeywordInput('')
+                    if (keyword) {
+                      setPage(1)
+                      setKeyword('')
+                    }
+                  }}
+                  className='absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground'
+                >
+                  <X className='size-3.5' />
+                </button>
+              ) : null}
+            </div>
+            <Select
+              value={operationType}
+              onValueChange={(value) =>
+                handleFilterChange(setOperationType, value)
+              }
+            >
+              <SelectTrigger size='sm' className='h-8 w-36 bg-background'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='ALL'>{t('logs.allOperations')}</SelectItem>
+                {OPERATION_TYPES.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {operationLabel(type)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={status}
+              onValueChange={(value) => handleFilterChange(setStatus, value)}
+            >
+              <SelectTrigger size='sm' className='h-8 w-28 bg-background'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='ALL'>{t('logs.allStatuses')}</SelectItem>
+                <SelectItem value='0'>{t('logs.success')}</SelectItem>
+                <SelectItem value='1'>{t('logs.failure')}</SelectItem>
+              </SelectContent>
+            </Select>
+            {(keywordInput ||
+              keyword ||
+              operationType !== 'ALL' ||
+              status !== 'ALL') && (
+              <Button
+                type='button'
+                variant='ghost'
+                size='sm'
+                className='h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground'
+                onClick={() => {
+                  setKeywordInput('')
+                  setKeyword('')
+                  setOperationType('ALL')
+                  setStatus('ALL')
+                  setPage(1)
+                }}
+              >
+                <span>{tc('reset')}</span>
+                <X className='size-3.5' />
+              </Button>
+            )}
+          </form>
+
           <Table
             className='min-w-[760px] table-fixed'
             containerClassName='max-w-full overflow-x-auto'
@@ -229,11 +283,17 @@ export function SettingsLogs() {
             </TableHeader>
             <TableBody>
               {loading && logs.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className='py-10 text-center text-muted-foreground'>
-                    {t('logs.loading')}
-                  </TableCell>
-                </TableRow>
+                Array.from({ length: 6 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className='h-3.5 w-28' /></TableCell>
+                    <TableCell><Skeleton className='h-3.5 w-16' /></TableCell>
+                    <TableCell><Skeleton className='h-3.5 w-20' /></TableCell>
+                    <TableCell><Skeleton className='h-3.5 w-28' /></TableCell>
+                    <TableCell><Skeleton className='h-3.5 w-20' /></TableCell>
+                    <TableCell><Skeleton className='h-3.5 w-24' /></TableCell>
+                    <TableCell><Skeleton className='mx-auto h-5 w-12 rounded-md' /></TableCell>
+                  </TableRow>
+                ))
               ) : logs.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={7} className='py-10 text-center text-muted-foreground'>
@@ -286,31 +346,19 @@ export function SettingsLogs() {
           </Table>
         </div>
 
-        <div className='mt-4 flex items-center justify-between gap-3 text-xs text-muted-foreground'>
-          <span>{t('logs.total', { count: total })}</span>
-          <div className='flex items-center gap-2'>
-            <Button
-              type='button'
-              variant='outline'
-              size='icon'
-              className='size-8'
-              disabled={page <= 1 || loading}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-            >
-              <ChevronLeft className='size-4' />
-            </Button>
-            <span>{t('logs.pageOf', { page, total: totalPages })}</span>
-            <Button
-              type='button'
-              variant='outline'
-              size='icon'
-              className='size-8'
-              disabled={page >= totalPages || loading}
-              onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-            >
-              <ChevronRight className='size-4' />
-            </Button>
-          </div>
+        <SimplePagination
+          className='mt-4 px-1'
+          page={page}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          onPageSizeChange={(size) => {
+            setPageSize(size)
+            setPage(1)
+          }}
+          summary={t('logs.total', { count: total })}
+          onPageChange={setPage}
+          disabled={loading}
+        />
         </div>
       </div>
     </div>

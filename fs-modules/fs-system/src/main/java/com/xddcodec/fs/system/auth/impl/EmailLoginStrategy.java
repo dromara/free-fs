@@ -46,12 +46,18 @@ public class EmailLoginStrategy implements LoginStrategy {
         }
 
         String redisKey = RedisKey.getLoginKey(account);
+        String attemptKey = redisKey + ":attempts";
         String cachedCode = (String) redisRepository.get(redisKey);
 
         if (cachedCode == null) {
             throw new BusinessException(I18nUtils.getMessage("user.verification.code.expired"));
         }
         if (!code.equals(cachedCode)) {
+            Long attempts = redisRepository.incr(attemptKey, 1);
+            redisRepository.expire(attemptKey, RedisKey.VERIFY_CODE_EXPIRE_SECONDS);
+            if (attempts != null && attempts >= 5) {
+                redisRepository.del(redisKey, attemptKey);
+            }
             throw new BusinessException(I18nUtils.getMessage("user.verification.code.incorrect"));
         }
 
@@ -65,7 +71,7 @@ public class EmailLoginStrategy implements LoginStrategy {
             throw new BusinessException(I18nUtils.getMessage("user.not.exist"));
         }
 
-        redisRepository.del(redisKey);
+        redisRepository.del(redisKey, attemptKey);
 
         LoginResult loginResult = new LoginResult();
         loginResult.setId(user.getId());

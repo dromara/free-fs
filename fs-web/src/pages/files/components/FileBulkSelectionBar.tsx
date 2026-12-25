@@ -197,7 +197,7 @@ export function FileBulkSelectionBar({
                 className={
                   hasUnfavorited
                     ? 'size-4'
-                    : 'size-4 fill-rose-500 text-rose-500'
+                    : 'size-4 fill-danger text-danger'
                 }
               />
             </Button>

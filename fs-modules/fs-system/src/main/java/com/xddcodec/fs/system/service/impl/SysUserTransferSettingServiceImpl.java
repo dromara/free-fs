@@ -28,6 +28,8 @@ public class SysUserTransferSettingServiceImpl extends ServiceImpl<SysUserTransf
         this.save(transferSetting);
     }
 
+    private static final long MIN_CHUNK_SIZE = 5L * 1024 * 1024;
+
     @Override
     @Cacheable(value = "userTransferSetting", keyGenerator = "userKeyGenerator", unless = "#result == null")
     public SysUserTransferSetting getByUser() {
@@ -38,6 +40,8 @@ public class SysUserTransferSettingServiceImpl extends ServiceImpl<SysUserTransf
         if (transferSetting == null) {
             transferSetting = SysUserTransferSetting.init(userId);
             this.save(transferSetting);
+        } else if (transferSetting.getChunkSize() == null || transferSetting.getChunkSize() < MIN_CHUNK_SIZE) {
+            transferSetting.setChunkSize(MIN_CHUNK_SIZE);
         }
         return transferSetting;
     }
@@ -77,10 +81,10 @@ public class SysUserTransferSettingServiceImpl extends ServiceImpl<SysUserTransf
         SysUserTransferSetting setting = this.getOne(
                 new QueryWrapper().where(SYS_USER_TRANSFER_SETTING.USER_ID.eq(userId))
         );
-        if (setting != null && setting.getChunkSize() != null && setting.getChunkSize() > 0) {
+        if (setting != null && setting.getChunkSize() != null && setting.getChunkSize() >= MIN_CHUNK_SIZE) {
             return setting.getChunkSize();
         }
-        // 默认分片大小：5MB
-        return 5L * 1024 * 1024;
+        // 默认及最小分片大小：5MB（满足 S3/OSS/OBS 分片规范）
+        return MIN_CHUNK_SIZE;
     }
 }

@@ -64,6 +64,7 @@ export interface ConfigScheme {
   identifier: string
   label: string
   dataType: string
+  enums?: Array<{ label: string; value: string }>
   validation: {
     required: boolean
   }

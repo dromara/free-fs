@@ -125,16 +125,7 @@ export default function InvitePage() {
   // 渲染加载状态
   if (loading) {
     return (
-      <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-slate-50 p-4 md:p-8">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage:
-              'radial-gradient(#e2e8f0 1.5px, transparent 1.5px)',
-            backgroundSize: '24px 24px',
-          }}
-        />
-        <div className="absolute top-1/2 left-1/2 z-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-100/50 blur-[120px]" />
+      <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-muted p-4 md:p-8">
         <div className="relative z-10 flex flex-col items-center gap-4">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
           <p className="text-muted-foreground">{t('loading')}</p>
@@ -146,16 +137,7 @@ export default function InvitePage() {
   // 渲染错误状态
   if (error) {
     return (
-      <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-slate-50 p-4 md:p-8">
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage:
-              'radial-gradient(#e2e8f0 1.5px, transparent 1.5px)',
-            backgroundSize: '24px 24px',
-          }}
-        />
-        <div className="absolute top-1/2 left-1/2 z-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-100/50 blur-[120px]" />
+      <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-muted p-4 md:p-8">
         <Card className="relative z-10 w-full max-w-md p-8">
           <div className="flex flex-col items-center gap-4 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
@@ -176,28 +158,12 @@ export default function InvitePage() {
 
   // 渲染邀请详情
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-slate-50 p-4 md:p-8">
-      {/* 点阵背景 */}
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(#e2e8f0 1.5px, transparent 1.5px)',
-          backgroundSize: '24px 24px',
-        }}
-      />
-
-      {/* 装饰性背景光晕 */}
-      <div className="absolute top-1/2 left-1/2 z-0 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-100/50 blur-[120px]" />
-
-      <Card className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-white/60 bg-white/85 p-0 shadow-[0_20px_60px_rgba(15,23,42,0.08)] backdrop-blur-xl">
-        {/* 顶部装饰条 */}
-        <div className="h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" />
-
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-muted p-4 md:p-8">
+      <Card className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border-0 p-0 shadow-xl">
         <div className="p-8">
           {/* 标题 */}
           <div className="mb-6 text-center">
-            <h1 className="text-2xl font-bold tracking-tight">
+            <h1 className="text-2xl font-semibold tracking-[-0.015em]">
               {t('workspaceInvitation')}
             </h1>
           </div>

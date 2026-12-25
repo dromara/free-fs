@@ -77,8 +77,8 @@ export default function ForgotPasswordContent({ onSwitchForm }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className='space-y-6'>
-      <div className='space-y-2 text-center'>
-        <h3 className='text-2xl font-bold tracking-tight'>{t('recoverPassword')}</h3>
+      <div className='space-y-1.5 text-left'>
+        <h1 className='text-2xl font-semibold tracking-[-0.015em] text-foreground'>{t('recoverPassword')}</h1>
         <p className='text-sm text-muted-foreground'>{t('recoverSubtitle')}</p>
       </div>
 
@@ -91,7 +91,7 @@ export default function ForgotPasswordContent({ onSwitchForm }: Props) {
             placeholder={t('placeholderEmail')}
             value={formData.mail}
             onChange={(e) => setFormData({ ...formData, mail: e.target.value })}
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             required
           />
         </div>
@@ -107,7 +107,7 @@ export default function ForgotPasswordContent({ onSwitchForm }: Props) {
             value={formData.code}
             onChange={(e) => setFormData({ ...formData, code: e.target.value })}
             maxLength={6}
-            className='h-11 pr-28 pl-10'
+            className='h-10 pr-28 pl-10'
             required
           />
           <Button
@@ -136,7 +136,7 @@ export default function ForgotPasswordContent({ onSwitchForm }: Props) {
             onChange={(e) =>
               setFormData({ ...formData, newPassword: e.target.value })
             }
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             required
             minLength={6}
           />
@@ -154,14 +154,14 @@ export default function ForgotPasswordContent({ onSwitchForm }: Props) {
             onChange={(e) =>
               setFormData({ ...formData, confirmPassword: e.target.value })
             }
-            className='h-11 pl-10'
+            className='h-10 pl-10'
             required
             minLength={6}
           />
         </div>
       </div>
 
-      <Button type='submit' className='h-11 w-full' disabled={loading}>
+      <Button type='submit' className='h-10 w-full' disabled={loading}>
         {loading ? t('resetting') : t('resetPassword')}
       </Button>
 

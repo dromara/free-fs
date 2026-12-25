@@ -49,18 +49,25 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
   return (
     <>
       <div className='mb-3 flex items-center justify-between gap-3'>
-        <h2 className='text-[15px] font-semibold tracking-[-0.01em] text-foreground'>
-          {t('recentFiles.title')}
-        </h2>
+        <div className='flex items-center gap-2'>
+          <h2 className='text-sm font-semibold text-foreground'>
+            {t('recentFiles.title')}
+          </h2>
+          {files.length > 0 ? (
+            <span className='inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 font-mono text-[11px] font-medium text-muted-foreground tabular-nums'>
+              {files.length}
+            </span>
+          ) : null}
+        </div>
         <Link
           to={`/w/${slug}/files`}
-          className='text-primary hover:text-primary/80 text-[13px] font-medium transition-colors'
+          className='text-brand-text hover:underline text-compact font-medium transition-colors'
         >
           {t('recentFiles.manageLink')}
         </Link>
       </div>
 
-      <div className='mb-6 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_0_2px_0_rgba(145,158,171,0.2),0_12px_24px_-4px_rgba(145,158,171,0.1)] dark:shadow-none'>
+      <div className='mb-6 overflow-hidden rounded-xl border border-border bg-card shadow-[var(--cast-card)]'>
         <Table containerClassName='overflow-visible'>
           <TableHeader className='bg-muted/50 [&_tr]:border-b [&_tr]:border-border/60'>
             <TableRow className='hover:bg-transparent'>
@@ -80,10 +87,10 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
               files.map((file) => (
                 <TableRow
                   key={file.id}
-                  className='group h-[42px] border-b border-border/50 last:border-b-0 transition-colors duration-100 hover:bg-muted/50 cursor-pointer'
+                  className='group h-11 border-b border-border/50 last:border-b-0 transition-colors duration-100 hover:bg-muted/50 cursor-pointer'
                   onDoubleClick={() => void openItem(file)}
                 >
-                  <TableCell className='h-[42px] align-middle px-4 py-1'>
+                  <TableCell className='h-11 align-middle px-4 py-1'>
                     <div className='flex min-w-0 items-center justify-between gap-3'>
                       <div className='flex min-w-0 items-center gap-2.5'>
                         <span className='flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/60'>
@@ -111,7 +118,7 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
                           )}
                         </span>
                         <span
-                          className='min-w-0 truncate text-[13px] font-medium text-foreground'
+                          className='min-w-0 truncate text-compact font-medium text-foreground'
                           title={file.displayName}
                         >
                           {file.displayName}
@@ -132,10 +139,10 @@ function RecentFilesTableInner({ files }: { files: FileItem[] }) {
                       </Button>
                     </div>
                   </TableCell>
-                  <TableCell className='text-muted-foreground h-[42px] align-middle px-4 py-1 text-xs tabular-nums'>
+                  <TableCell className='text-muted-foreground h-11 align-middle px-4 py-1 text-xs tabular-nums'>
                     {formatFileListDisplayTime(file.updateTime)}
                   </TableCell>
-                  <TableCell className='text-muted-foreground h-[42px] align-middle px-4 py-1 text-right text-xs tabular-nums'>
+                  <TableCell className='text-muted-foreground h-11 align-middle px-4 py-1 text-right text-xs tabular-nums'>
                     {file.isDir ? '—' : formatFileSize(file.size)}
                   </TableCell>
                 </TableRow>
@@ -166,9 +173,9 @@ function TableSkeleton() {
       </div>
       <div className='overflow-hidden rounded-xl'>
         <div className='space-y-0'>
-          <Skeleton className='h-[48px] w-full rounded-none' />
+          <Skeleton className='h-11 w-full rounded-none' />
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className='h-[48px] w-full rounded-none' />
+            <Skeleton key={i} className='h-11 w-full rounded-none' />
           ))}
         </div>
       </div>

@@ -184,7 +184,7 @@ export function RoleDialog({
                 <div className='grid gap-6 sm:grid-cols-2'>
                   <div className='space-y-3'>
                     <Label htmlFor='role-code'>
-                      <span className='relative top-0.5 text-red-500'>* </span>
+                      <span className='relative top-0.5 text-danger'>* </span>
                       {t('roles.roleCode')}
                     </Label>
                     <Input
@@ -198,7 +198,7 @@ export function RoleDialog({
                   </div>
                   <div className='space-y-3'>
                     <Label htmlFor='role-name'>
-                      <span className='relative top-0.5 text-red-500'>* </span>
+                      <span className='relative top-0.5 text-danger'>* </span>
                       {t('roles.roleName')}
                     </Label>
                     <Input
@@ -227,7 +227,7 @@ export function RoleDialog({
 
                 <div className='space-y-3'>
                   <Label>
-                    <span className='relative top-0.5 text-red-500'>* </span>
+                    <span className='relative top-0.5 text-danger'>* </span>
                     {t('roles.permissions')}
                   </Label>
                   {Array.from(groupedPermissions.entries()).map(

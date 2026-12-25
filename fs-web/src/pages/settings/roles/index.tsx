@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { roleApi } from '@/api/role'
 import { permissionApi } from '@/api/permission'
 import { usePermission } from '@/hooks/use-permission'
@@ -13,6 +13,12 @@ import {
 } from '../components/settings-page-header'
 import { RoleDialog } from './role-dialog'
 import { Button } from '@/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import {
   Table,
   TableBody,
@@ -40,6 +46,7 @@ function isPresetRole(r: RoleListItem) {
 
 export function SettingsRoles() {
   const { t } = useTranslation('settings')
+  const { t: tc } = useTranslation('common')
   const { hasPermission } = usePermission()
   const canManageRoles = hasPermission('member:manage')
   const canCreateRole = canManageRoles
@@ -113,20 +120,14 @@ export function SettingsRoles() {
     showActions: boolean
   ) => (
     <section className='min-w-0'>
-      <div className='flex items-start justify-between gap-4 border-b border-border pb-2'>
+      <div className='flex items-start justify-between gap-4'>
         <div className='min-w-0 flex-1'>
-          <h3 className='text-xl font-semibold tracking-tight'>{title}</h3>
-          <p className='mt-1 text-sm text-muted-foreground'>{hint}</p>
+          <h3 className='text-[15px] font-semibold tracking-[-0.01em] text-foreground'>{title}</h3>
+          <p className='mt-0.5 text-xs text-muted-foreground'>{hint}</p>
         </div>
-        {showActions && canCreateRole && (
-          <Button size='sm' onClick={handleCreate} className='shrink-0'>
-            <Plus className='mr-1.5 h-4 w-4' />
-            {t('roles.createRole')}
-          </Button>
-        )}
       </div>
-      <div className='pt-5'>
-        <div className='rounded-md border'>
+      <div className='pt-3'>
+        <div className='overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-[var(--cast-card)]'>
         <Table>
           <TableHeader>
             <TableRow>
@@ -173,28 +174,46 @@ export function SettingsRoles() {
                   </TableCell>
                   {showActions && (canUpdateRole || canDeleteRole) && (
                     <TableCell className='text-right'>
-                      <div className='flex justify-end gap-1'>
-                        {canUpdateRole && (
-                          <Button
-                            variant='ghost'
-                            size='icon'
-                            className='h-8 w-8'
-                            onClick={() => handleEdit(role)}
-                          >
-                            <Pencil className='h-3.5 w-3.5' />
-                          </Button>
-                        )}
-                        {canDeleteRole && (
-                          <Button
-                            variant='ghost'
-                            size='icon'
-                            className='h-8 w-8 text-destructive hover:text-destructive'
-                            onClick={() => setDeleteTarget(role)}
-                          >
-                            <Trash2 className='h-3.5 w-3.5' />
-                          </Button>
-                        )}
-                      </div>
+                      <TooltipProvider>
+                        <div className='flex justify-end gap-1'>
+                          {canUpdateRole && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant='ghost'
+                                  size='icon'
+                                  className='size-8 text-muted-foreground hover:bg-accent hover:text-foreground'
+                                  onClick={() => handleEdit(role)}
+                                  aria-label={t('roles.editRole')}
+                                >
+                                  <Pencil className='size-3.5' />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {t('roles.editRole')}
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                          {canDeleteRole && (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant='ghost'
+                                  size='icon'
+                                  className='size-8 text-muted-foreground hover:bg-danger-soft hover:text-danger-text'
+                                  onClick={() => setDeleteTarget(role)}
+                                  aria-label={t('roles.deleteRole')}
+                                >
+                                  <Trash2 className='size-3.5' />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {t('roles.deleteRole')}
+                              </TooltipContent>
+                            </Tooltip>
+                          )}
+                        </div>
+                      </TooltipProvider>
                     </TableCell>
                   )}
                 </TableRow>
@@ -208,28 +227,53 @@ export function SettingsRoles() {
   )
 
   return (
-    <div className='flex flex-1 flex-col'>
-      <header className='flex-none'>
-        <SettingsPageTitle>{t('roles.pageTitle')}</SettingsPageTitle>
-        <SettingsPageDescription>
-          {t('roles.pageDescription')}
-        </SettingsPageDescription>
-      </header>
+    <div className='flex h-full flex-col'>
+      <div>
+        <div className='flex w-full flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-3'>
+          <div className='min-w-0'>
+            <SettingsPageTitle>{t('roles.pageTitle')}</SettingsPageTitle>
+            <SettingsPageDescription>
+              {t('roles.pageDescription')}
+            </SettingsPageDescription>
+          </div>
+          <div className='flex items-center gap-2'>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              className='h-8 gap-1.5 text-compact'
+              onClick={() => void fetchData()}
+              disabled={loading}
+            >
+              <RefreshCw className={loading ? 'size-3.5 animate-spin' : 'size-3.5'} />
+              <span>{tc('refresh')}</span>
+            </Button>
+            {canCreateRole && (
+              <Button size='sm' className='h-8' onClick={handleCreate}>
+                <Plus className='size-3.5' />
+                {t('roles.createRole')}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
 
-      <div className='mt-8 flex flex-col gap-10'>
-        {renderRoleTable(
-          t('roles.presetTitle'),
-          t('roles.presetHint'),
-          presetRoles,
-          false
-        )}
+      <div className='flex-1 overflow-auto'>
+        <div className='flex w-full flex-col gap-6 px-6 pt-2 pb-6'>
+          {renderRoleTable(
+            t('roles.presetTitle'),
+            t('roles.presetHint'),
+            presetRoles,
+            false
+          )}
 
-        {renderRoleTable(
-          t('roles.customTitle'),
-          t('roles.customHint'),
-          customRoles,
-          true
-        )}
+          {renderRoleTable(
+            t('roles.customTitle'),
+            t('roles.customHint'),
+            customRoles,
+            true
+          )}
+        </div>
       </div>
 
         <RoleDialog

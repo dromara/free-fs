@@ -1,54 +1,36 @@
 spring:
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:mysql://192.168.85.128:3306/free-fs?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true
-    username: root
-    password: Lwz102466
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    # postgresql数据库配置
-    #    url: jdbc:postgresql://192.168.199.20:5432/free-fs?useUnicode=true&characterEncoding=utf8&useSSL=true&autoReconnect=true&reWriteBatchedInserts=true&stringtype=unspecified
-    #    username: postgres
-    #    password: postgres
-    #    driver-class-name: org.postgresql.Driver
-    # 数据源配置
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://free-fs-mysql:3306/free-fs?useUnicode=true&characterEncoding=UTF-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&autoReconnect=true&rewriteBatchedStatements=true}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:freefs_root_change_me}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:com.mysql.cj.jdbc.Driver}
     hikari:
-      # 最大连接池数量
       maximum-pool-size: 20
-      # 最小空闲线程数量
-      minimum-idle: 10
-      # 配置获取连接等待超时的时间
+      minimum-idle: 5
       connectionTimeout: 30000
-      # 校验超时时间
       validationTimeout: 5000
-      # 空闲连接存活最大时间，默认10分钟
       idleTimeout: 600000
-      # 此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认30分钟
       maxLifetime: 1800000
-      # 连接测试query（配置检测连接是否有效）
       connectionTestQuery: SELECT 1
-      # 多久检查一次连接的活性
       keepaliveTime: 30000
   data:
     redis:
-      host: 192.168.85.128
-      port: 6379
-      password: Lwz102466
-      database: 0
-      # 连接超时时间
+      host: ${SPRING_DATA_REDIS_HOST:free-fs-redis}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:freefs_redis_change_me}
+      database: ${SPRING_DATA_REDIS_DATABASE:0}
       timeout: 10s
       lettuce:
         pool:
-          # 连接池最大连接数f
           max-active: 200
-          # 连接池最大阻塞等待时间（使用负值表示没有限制）
           max-wait: -1ms
-          # 连接池中的最大空闲连接
           max-idle: 10
-          # 连接池中的最小空闲连接
           min-idle: 0
   mail:
-    host: smtp.qq.com
-    username: 3128788868@qq.com
+    host: ${MAIL_HOST:smtp.qq.com}
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     properties:
       mail:
@@ -60,56 +42,39 @@ spring:
           ssl:
             enable: true
             socketFactory:
-              port: 465
+              port: ${MAIL_PORT:465}
               class: javax.net.ssl.SSLSocketFactory
     default-encoding: utf-8
   cache:
-    # 缓存类型 redis、none(不使用缓存)
     type: redis
-    # 缓存时间(单位：ms)
     redis:
       time-to-live: 3600000
-      # 缓存null值，防止缓存穿透
       cache-null-values: true
 
 fs:
-  # 前端地址
   frontend:
-    domain: ${FS_FRONTEND_DOMAIN:http://192.168.30.50:8080}
-  # 预览配置
+    domain: ${FS_FRONTEND_DOMAIN:http://localhost}
   preview:
-    # 预览文件流处理地址，默认是本服务地址,端口号
-    stream-api: http://192.168.30.50:8080/api/file/stream/preview
-    # 预览文件最大大小（字节），默认500MB
-    max-file-size: -1
-    # 单次Range请求最大大小（字节），默认10MB
-    # 用于视频/音频的分片传输，防止内存溢出
+    stream-api: ${FS_PREVIEW_STREAM_API:/api/file/stream/preview}
+    max-file-size: ${FS_PREVIEW_MAX_FILE_SIZE:-1}
     max-range-size: 10485760
-    # 小文件直接传输阈值（字节），默认10MB
-    # 小于此大小的文件将一次性读取到内存
     small-file-size: 10485760
-    # 缓冲区大小（字节），默认8KB
     buffer-size: 8192
     office:
-      enabled: true
-      #LibreOffice 安装路径
-      # Linux: /usr/lib/libreoffice
-      # Windows: C:/Program Files/LibreOffice
-      # Mac: /Applications/LibreOffice.app/Contents
-      office-home: /usr/lib/libreoffice
+      enabled: ${FS_PREVIEW_OFFICE_ENABLED:true}
+      converter-type: ${FS_PREVIEW_OFFICE_CONVERTER_TYPE:gotenberg}
+      gotenberg-url: ${FS_PREVIEW_OFFICE_GOTENBERG_URL:http://free-fs-gotenberg:3000}
+      gotenberg-timeout: ${FS_PREVIEW_OFFICE_GOTENBERG_TIMEOUT:120000}
+      office-home: ${FS_PREVIEW_OFFICE_HOME:/usr/lib/libreoffice}
       task-execution-timeout: 300000
       task-queue-timeout: 30000
       max-tasks-per-process: 200
       cache-path: ${java.io.tmpdir}/office-convert
-
-  # 本地存储配置（默认）
   storage:
     local:
-      base-path: /data/upload
-      base-url: http://192.168.30.50:8080/files
+      base-path: ${FS_STORAGE_LOCAL_BASE_PATH:/data/upload}
+      base-url: ${FS_STORAGE_LOCAL_BASE_URL:/files}
 
 mybatis-flex:
-  # sql审计
-  audit_enable: true
-  # sql打印
-  sql_print: true
+  audit_enable: false
+  sql_print: false

@@ -144,7 +144,7 @@ export function ProfileForm() {
                 {user?.avatar ? (
                   <AvatarImage src={user.avatar} alt='' />
                 ) : null}
-                <AvatarFallback className='text-lg font-medium'>
+                <AvatarFallback className='text-base font-medium'>
                   {user?.nickname ? initialsFromNickname(user.nickname) : '?'}
                 </AvatarFallback>
               </Avatar>

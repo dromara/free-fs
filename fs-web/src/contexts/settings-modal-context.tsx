@@ -7,14 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 
-export type SettingsTab =
-  | 'profile'
-  | 'appearance'
-  | 'transfer'
-  | 'workspace'
-  | 'members'
-  | 'roles'
-  | 'logs'
+export type SettingsTab = 'profile' | 'appearance' | 'transfer'
 
 type SettingsModalValue = {
   open: boolean

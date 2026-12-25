@@ -1,25 +1,29 @@
-import { useTranslation } from 'react-i18next'
 import {
+  ChevronDown,
   ClipboardPaste,
   FolderPlus,
   FolderUp,
   Loader2,
   RefreshCw,
-  Search,
   Upload,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { RequirePermission } from '@/components/require-permission'
 
 interface ToolbarProps {
-  searchKeyword: string
-  onSearchChange: (keyword: string) => void
-  onSearch: (keyword: string) => void
   onUpload: () => void
   onUploadDirectory?: () => void
   onCreateFolder: () => void
   onRefresh: () => void
+  refreshing?: boolean
   onPaste?: () => void
   clipboardItemCount?: number
   pasting?: boolean
@@ -27,45 +31,30 @@ interface ToolbarProps {
 }
 
 export function Toolbar({
-  searchKeyword,
-  onSearchChange,
-  onSearch,
   onUpload,
   onUploadDirectory,
   onCreateFolder,
   onRefresh,
+  refreshing = false,
   onPaste,
   clipboardItemCount = 0,
   pasting = false,
   hideActions = false,
 }: ToolbarProps) {
   const { t } = useTranslation('files')
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      onSearch(searchKeyword)
-    }
-  }
+  const { t: tc } = useTranslation('common')
 
   return (
     <div className='flex flex-wrap items-center gap-2'>
-      <div className='relative w-44 sm:w-52'>
-        <Search className='pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground' />
-        <Input
-          placeholder={t('toolbar.searchPlaceholder')}
-          value={searchKeyword}
-          onChange={(e) => onSearchChange(e.target.value)}
-          onKeyDown={handleSearchKeyDown}
-          className='h-8 rounded-lg border-border/80 bg-background pl-8 text-[13px] shadow-none transition-colors focus-visible:border-foreground/40'
-        />
-      </div>
       <Button
         variant='outline'
-        size='icon'
-        className='h-8 w-8 rounded-lg'
+        size='sm'
+        className='h-8 gap-1.5 text-compact'
         onClick={onRefresh}
-        title='刷新'
+        disabled={refreshing}
       >
-        <RefreshCw className='size-3.5 text-muted-foreground' />
+        <RefreshCw className={cn('size-3.5', refreshing && 'animate-spin')} />
+        <span>{tc('refresh')}</span>
       </Button>
       {!hideActions && (
         <>
@@ -75,38 +64,15 @@ export function Toolbar({
                 onClick={onPaste}
                 variant='outline'
                 size='sm'
-                className='h-8 gap-1.5 rounded-lg text-[13px]'
+                className='h-8 gap-1.5 text-compact'
                 disabled={pasting}
               >
                 {pasting ? (
-                  <Loader2 className='size-3.5 animate-spin' />
+                  <Loader2 className='size-3.5 animate-spin text-muted-foreground' />
                 ) : (
-                  <ClipboardPaste className='size-3.5' />
+                  <ClipboardPaste className='size-3.5 text-muted-foreground' />
                 )}
                 {t('toolbar.paste', { count: clipboardItemCount })}
-              </Button>
-            </RequirePermission>
-          )}
-          <RequirePermission code='file:write'>
-            <Button
-              onClick={onUpload}
-              size='sm'
-              className='h-8 gap-1.5 rounded-lg px-3.5 text-[13px] font-medium shadow-none'
-            >
-              <Upload className='size-3.5' />
-              {t('index.uploadFile')}
-            </Button>
-          </RequirePermission>
-          {onUploadDirectory && (
-            <RequirePermission code='file:write'>
-              <Button
-                onClick={onUploadDirectory}
-                variant='outline'
-                size='sm'
-                className='h-8 gap-1.5 rounded-lg text-[13px]'
-              >
-                <FolderUp className='size-3.5 text-muted-foreground' />
-                {t('index.uploadFolder')}
               </Button>
             </RequirePermission>
           )}
@@ -115,11 +81,55 @@ export function Toolbar({
               onClick={onCreateFolder}
               variant='outline'
               size='sm'
-              className='h-8 gap-1.5 rounded-lg text-[13px]'
+              className='h-8 gap-1.5 text-compact'
             >
               <FolderPlus className='size-3.5 text-muted-foreground' />
               {t('index.newFolder')}
             </Button>
+          </RequirePermission>
+          <RequirePermission code='file:write'>
+            {onUploadDirectory ? (
+              <div className='inline-flex items-center'>
+                <Button
+                  onClick={onUpload}
+                  size='sm'
+                  className='h-8 gap-1.5 rounded-r-none pr-3 text-compact'
+                >
+                  <Upload className='size-3.5' />
+                  {t('index.uploadFile')}
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      size='icon'
+                      className='h-8 w-7 rounded-l-none border-l border-primary-foreground/20 px-0'
+                      aria-label={t('index.uploadFolder')}
+                    >
+                      <ChevronDown className='size-3.5' />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align='end' className='w-40'>
+                    <DropdownMenuItem onClick={onUpload}>
+                      <Upload className='size-4 text-muted-foreground' />
+                      <span>{t('index.uploadFile')}</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={onUploadDirectory}>
+                      <FolderUp className='size-4 text-muted-foreground' />
+                      <span>{t('index.uploadFolder')}</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            ) : (
+              <Button
+                onClick={onUpload}
+                size='sm'
+                className='h-8 gap-1.5 text-compact'
+              >
+                <Upload className='size-3.5' />
+                {t('index.uploadFile')}
+              </Button>
+            )}
           </RequirePermission>
         </>
       )}

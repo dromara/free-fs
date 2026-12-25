@@ -4,14 +4,15 @@ import type { TaskStatus, TransferTask } from '@/types/transfer'
  * 状态转换规则映射表
  */
 export const VALID_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
-  idle: ['initialized'],
-  initialized: ['checking', 'failed', 'cancelled'],
+  idle: ['initialized', 'downloading'],
+  initialized: ['checking', 'downloading', 'failed', 'cancelled'],
   checking: ['uploading', 'completed', 'failed', 'cancelled'],
   uploading: ['paused', 'merging', 'failed', 'cancelled'],
-  paused: ['uploading', 'cancelled'],
+  downloading: ['paused', 'completed', 'failed', 'cancelled'],
+  paused: ['uploading', 'downloading', 'cancelled'],
   merging: ['completed', 'failed'],
   completed: [],
-  failed: ['initialized'],
+  failed: ['initialized', 'downloading'],
   cancelled: [],
 }
 

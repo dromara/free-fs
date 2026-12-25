@@ -10,13 +10,13 @@ import {
   Inbox,
   Info,
   Loader2,
-  MoreHorizontal,
+  MoreVertical,
   Move,
   Share2,
   Trash2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { formatTime } from '@/utils/format'
+import { formatDate, formatFileSize } from '@/utils/format'
 import { usePermission } from '@/hooks/use-permission'
 import { Button } from '@/components/ui/button'
 import {
@@ -157,9 +157,9 @@ export function FileGridView({
     !hasMore && !loadingMore && fileList.length > 12
 
   return (
-    <div className='p-2'>
+    <div>
       <div className='relative'>
-        <div className='grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-3'>
+        <div className='grid grid-cols-[repeat(auto-fill,minmax(164px,1fr))] items-stretch gap-3'>
         {fileList.map((file) => {
           const isSelected = selectedSet.has(file.id)
           const isDragging = dragState.draggedItems.some(
@@ -173,13 +173,15 @@ export function FileGridView({
               <ContextMenuTrigger asChild>
                 <div
                   data-file-id={file.id}
-                  style={{ contentVisibility: 'auto', containIntrinsicSize: '150px 150px' }}
+                  style={{ contentVisibility: 'auto', containIntrinsicSize: '176px 176px' }}
                   className={cn(
-                    'group relative cursor-pointer rounded-xl px-3 pt-4 pb-2.5 text-center transition-[background-color,box-shadow] duration-150 select-none',
-                    'hover:bg-muted/70',
-                    isSelected && 'bg-[var(--brand-soft)] ring-1 ring-[var(--brand-solid)]/45 dark:bg-[var(--brand-soft)]/50 selected',
+                    'group relative flex cursor-pointer flex-col rounded-xl p-2 transition-colors duration-150 select-none',
+                    'hover:bg-muted/50',
+                    isSelected &&
+                      'bg-brand-soft/60 ring-1 ring-brand/35 hover:bg-brand-soft/70 selected',
                     isDragging && 'cursor-move opacity-50',
-                    isDropTarget && 'bg-[var(--brand-soft)] ring-2 ring-[var(--brand-solid)]/60 is-folder-drop-target'
+                    isDropTarget &&
+                      'bg-brand-soft ring-2 ring-brand/50 is-folder-drop-target'
                   )}
                   draggable={canWrite && !openMenuId}
                   onDragStart={(e) => canWrite && handleDragStart(e, file)}
@@ -195,9 +197,9 @@ export function FileGridView({
                   {canWrite && (
                     <div
                       className={cn(
-                        'absolute top-2.5 left-2.5 z-10 flex size-5 items-center justify-center rounded-full border transition-all duration-150',
+                        'absolute top-2.5 left-2.5 z-10 flex size-5 items-center justify-center rounded-full border transition-colors duration-150',
                         isSelected
-                          ? 'border-[var(--brand-solid)] bg-[var(--brand-solid)] text-white opacity-100 shadow-xs'
+                          ? 'border-brand bg-brand text-white opacity-100 shadow-xs'
                           : 'border-border bg-background/90 opacity-0 shadow-xs group-hover:opacity-100'
                       )}
                       aria-hidden
@@ -233,10 +235,10 @@ export function FileGridView({
                         <Button
                           variant='ghost'
                           size='icon'
-                          className='h-7 w-7 bg-background/95 shadow-sm backdrop-blur-sm hover:scale-105 hover:bg-background hover:shadow-md'
+                          className='h-7 w-7 bg-background/95 shadow-sm backdrop-blur-sm transition-colors hover:bg-background'
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <MoreHorizontal className='h-4 w-4' />
+                          <MoreVertical className='h-4 w-4' />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align='end'>
@@ -285,7 +287,7 @@ export function FileGridView({
                             <Heart
                               className={cn(
                                 'h-3.5 w-3.5',
-                                file.isFavorite && 'fill-current text-red-500'
+                                file.isFavorite && 'fill-current text-danger'
                               )}
                             />
                             {file.isFavorite
@@ -366,9 +368,9 @@ export function FileGridView({
                     </DropdownMenu>
                   </div>
 
-                  {/* 统一高度 84px 的缩略图/图标舞台，保证文件夹与图片严格对齐同一基线 */}
+                  {/* 无底框居中舞台：图标/文件夹与下方文字严格沿同一条垂直中轴对齐 */}
                   <div
-                    className='mb-2.5 flex h-[84px] items-center justify-center overflow-visible'
+                    className='mb-1.5 flex h-24 w-full items-center justify-center'
                     onDoubleClick={(event) =>
                       handleThumbnailDoubleClick(file, event)
                     }
@@ -377,49 +379,47 @@ export function FileGridView({
                       <GifThumbnail
                         src={resolveResourceUrl(file.thumbnailUrl)}
                         alt={file.displayName}
-                        className='h-[74px] w-[96px] shrink-0 rounded-lg ring-1 ring-black/[0.06] shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition-transform duration-200 group-hover:scale-[1.03] dark:ring-white/10'
+                        className='h-[84px] w-[124px] overflow-hidden rounded-xl ring-1 ring-border/50'
                       />
                     ) : file.thumbnailUrl ? (
-                      <div className='h-[74px] w-[96px] shrink-0 overflow-hidden rounded-lg ring-1 ring-black/[0.06] shadow-[0_2px_8px_rgba(15,23,42,0.08)] transition-transform duration-200 group-hover:scale-[1.03] dark:ring-white/10'>
+                      <div className='h-[84px] w-[124px] overflow-hidden rounded-xl ring-1 ring-border/50'>
                         <img
                           src={resolveResourceUrl(file.thumbnailUrl)}
                           alt={file.displayName}
                           loading='lazy'
                           decoding='async'
                           fetchPriority='low'
-                          className='h-full w-full object-cover object-center pointer-events-none select-none'
+                          className='pointer-events-none h-full w-full object-cover object-center select-none transition-transform duration-200 group-hover:scale-[1.03]'
                           draggable={false}
                           onContextMenu={(e) => e.preventDefault()}
                         />
                       </div>
                     ) : file.isDir ? (
-                      <div className='flex h-[74px] w-[96px] shrink-0 items-center justify-center overflow-visible'>
-                        <FileIcon
-                          type='dir'
-                          size={78}
-                          className='transition-transform duration-200 group-hover:scale-[1.02]'
-                        />
-                      </div>
+                      <FileIcon type='dir' size={68} />
                     ) : (
-                      <FileIcon
-                        type={file.suffix || ''}
-                        size={56}
-                        className='drop-shadow-[0_4px_10px_rgba(15,23,42,0.08)] transition-transform duration-200 group-hover:scale-105'
-                      />
+                      <FileIcon type={file.suffix || ''} size={58} />
                     )}
                   </div>
 
-                  {/* 文件名（固定 2 行高度，确保整行下方时间戳严格齐平） */}
-                  <div
-                    className='mb-1 line-clamp-2 h-[2.5rem] break-words px-0.5 text-center text-[13px] leading-[1.25rem] font-medium text-foreground/90'
-                    title={file.displayName}
-                  >
-                    {file.displayName}
+                  {/* 居中文件名 + 居中紧凑元信息（与上方图标共轴） */}
+                  <div className='flex items-center justify-center gap-1 px-1'>
+                    <span
+                      className={cn(
+                        'max-w-full truncate text-center text-compact font-medium transition-colors',
+                        isSelected ? 'text-brand-text' : 'text-foreground'
+                      )}
+                      title={file.displayName}
+                    >
+                      {file.displayName}
+                    </span>
+                    {file.isFavorite && (
+                      <Heart className='size-3 shrink-0 fill-danger text-danger' />
+                    )}
                   </div>
-
-                  {/* 修改时间 */}
-                  <div className='text-[11px] tabular-nums text-muted-foreground/80'>
-                    {formatTime(file.updateTime)}
+                  <div className='mt-0.5 truncate px-1 text-center text-[11px] tabular-nums text-muted-foreground'>
+                    {file.isDir
+                      ? `${t('table.folderType')} · ${formatDate(file.updateTime, 'YYYY/MM/DD')}`
+                      : `${formatFileSize(file.size)} · ${formatDate(file.updateTime, 'YYYY/MM/DD')}`}
                   </div>
                 </div>
               </ContextMenuTrigger>
@@ -470,7 +470,7 @@ export function FileGridView({
                         <Heart
                           className={cn(
                             'h-3.5 w-3.5',
-                            !hasUnfavorited && 'fill-current text-red-500'
+                            !hasUnfavorited && 'fill-current text-danger'
                           )}
                         />
                         {hasUnfavorited
@@ -551,7 +551,7 @@ export function FileGridView({
                         <Heart
                           className={cn(
                             'h-3.5 w-3.5',
-                            file.isFavorite && 'fill-current text-red-500'
+                            file.isFavorite && 'fill-current text-danger'
                           )}
                         />
                         {file.isFavorite
@@ -653,7 +653,7 @@ export function FileGridView({
         </div>
       )}
       {showNoMoreHint && (
-        <p className='mt-6 pb-2 text-center text-sm text-muted-foreground/55'>
+        <p className='mt-6 pb-2 text-center text-sm text-muted-foreground'>
           {t('index.noMore')}
         </p>
       )}

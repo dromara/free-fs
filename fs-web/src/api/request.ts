@@ -121,7 +121,7 @@ service.interceptors.response.use(
   (response: AxiosResponse<HttpResponse>) => {
     const { data: res, config } = response
 
-    if (config.responseType === 'blob') {
+    if (config.responseType === 'blob' || config.responseType === 'arraybuffer') {
       return response
     }
 

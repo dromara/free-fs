@@ -24,9 +24,9 @@ import {
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state'
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = '14.5rem'
+const SIDEBAR_WIDTH = '13.75rem'
 const SIDEBAR_WIDTH_MOBILE = '18rem'
-const SIDEBAR_WIDTH_ICON = '5.5rem'
+const SIDEBAR_WIDTH_ICON = '3.5rem'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
 const LAYOUT_STORAGE_KEY = 'app-layout'
 
@@ -248,7 +248,7 @@ function Sidebar({
         <div
           data-sidebar='sidebar'
           data-slot='sidebar-inner'
-          className='flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm'
+          className='flex h-full w-full flex-col bg-sidebar backdrop-blur-xl group-data-[variant=floating]:rounded-[var(--surface-radius)] group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-[var(--cast-card)]'
         >
           {children}
         </div>
@@ -295,7 +295,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
       onClick={toggleSidebar}
       title='Toggle Sidebar'
       className={cn(
-        'absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear group-data-[side=left]:-end-4 group-data-[side=right]:start-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex',
+        'absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-colors ease-linear group-data-[side=left]:-end-4 group-data-[side=right]:start-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex',
         'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',
         '[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize',
         'group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:start-full hover:group-data-[collapsible=offcanvas]:bg-sidebar',
@@ -347,7 +347,7 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot='sidebar-header'
       data-sidebar='header'
       className={cn(
-        'flex flex-col gap-2 p-2 group-data-[collapsible=icon]:items-center',
+        'flex flex-col gap-1.5 px-2.5 py-2.5 group-data-[collapsible=icon]:items-center',
         className
       )}
       {...props}
@@ -361,7 +361,7 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot='sidebar-footer'
       data-sidebar='footer'
       className={cn(
-        'flex flex-col gap-2 p-2 group-data-[collapsible=icon]:items-center',
+        'flex flex-col gap-1.5 border-t border-sidebar-border p-2.5 group-data-[collapsible=icon]:items-center',
         className
       )}
       {...props}
@@ -389,7 +389,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot='sidebar-content'
       data-sidebar='content'
       className={cn(
-        'flex min-h-0 flex-1 flex-col gap-3 overflow-auto group-data-[collapsible=icon]:overflow-hidden',
+        'flex min-h-0 flex-1 flex-col gap-4 overflow-auto pt-2 pb-4 group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:overflow-y-auto',
         className
       )}
       {...props}
@@ -403,7 +403,7 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<'div'>) {
       data-slot='sidebar-group'
       data-sidebar='group'
       className={cn(
-        'relative flex w-full min-w-0 flex-col px-3 py-0 group-data-[collapsible=icon]:px-2',
+        'relative flex w-full min-w-0 flex-col px-2.5 py-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:[&:not(:first-child)]:before:mx-auto group-data-[collapsible=icon]:[&:not(:first-child)]:before:mb-2 group-data-[collapsible=icon]:[&:not(:first-child)]:before:block group-data-[collapsible=icon]:[&:not(:first-child)]:before:h-px group-data-[collapsible=icon]:[&:not(:first-child)]:before:w-5 group-data-[collapsible=icon]:[&:not(:first-child)]:before:bg-border/70',
         className
       )}
       {...props}
@@ -423,7 +423,7 @@ function SidebarGroupLabel({
       data-slot='sidebar-group-label'
       data-sidebar='group-label'
       className={cn(
-        'mt-3 mb-0.5 flex h-7 shrink-0 items-center rounded-md px-2.5 text-xs font-medium text-sidebar-foreground/60 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
+        'flex shrink-0 items-center px-2.5 pt-1 pb-1.5 text-[11px] leading-none font-medium tracking-[0.02em] text-muted-foreground/80 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-3.5 [&>svg]:shrink-0',
         'group-data-[collapsible=icon]:hidden',
         className
       )}
@@ -475,7 +475,7 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<'ul'>) {
       data-slot='sidebar-menu'
       data-sidebar='menu'
       className={cn(
-        'flex w-full min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-2',
+        'flex w-full min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-1',
         className
       )}
       {...props}
@@ -498,7 +498,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button flex w-full items-center gap-2.5 overflow-hidden rounded-[var(--radius)] px-2.5 py-1.5 text-start text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding,background-color,color,box-shadow] duration-[var(--transition-duration)] text-sidebar-foreground hover:bg-foreground/[0.045] hover:text-foreground focus-visible:ring-2 active:bg-foreground/[0.06] disabled:pointer-events-none disabled:opacity-40 group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-40 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-primary data-[active=true]:font-medium data-[active=true]:shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.05)] dark:data-[active=true]:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_0_0_1px_rgba(255,255,255,0.06)] data-[active=true]:hover:bg-sidebar-accent data-[active=true]:hover:text-sidebar-primary data-[state=open]:hover:bg-foreground/[0.045] data-[state=open]:hover:text-foreground group-data-[collapsible=icon]:min-h-16! group-data-[collapsible=icon]:h-auto! group-data-[collapsible=icon]:max-h-[4.75rem]! group-data-[collapsible=icon]:flex-col! group-data-[collapsible=icon]:w-16! group-data-[collapsible=icon]:p-2! group-data-[collapsible=icon]:gap-1! group-data-[collapsible=icon]:py-1.5! group-data-[collapsible=icon]:text-xs! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:data-[active=true]:bg-sidebar-accent group-data-[collapsible=icon]:data-[active=true]:text-sidebar-primary [&_.sidebar-nav-label]:min-w-0 [&_.sidebar-nav-label]:truncate group-data-[collapsible=icon]:[&_.sidebar-nav-label]:!whitespace-normal group-data-[collapsible=icon]:[&_.sidebar-nav-label]:!overflow-hidden group-data-[collapsible=icon]:[&_.sidebar-nav-label]:line-clamp-2 group-data-[collapsible=icon]:[&_.sidebar-nav-label]:break-words group-data-[collapsible=icon]:[&_.sidebar-nav-label]:text-center group-data-[collapsible=icon]:[&_.sidebar-nav-label]:leading-tight group-data-[collapsible=icon]:[&_.sidebar-nav-label]:text-[11px] group-data-[collapsible=icon]:[&_.sidebar-nav-label]:font-normal [&>svg]:size-4 [&>svg]:shrink-0 group-data-[collapsible=icon]:[&>svg]:size-5',
+  'peer/menu-button flex w-full items-center gap-[9px] overflow-hidden rounded-[var(--radius)] px-2.5 text-start text-[13.5px] font-medium outline-hidden ring-sidebar-ring transition-[width,height,padding,background-color,color,box-shadow] duration-[var(--transition-duration)] text-sidebar-foreground hover:bg-foreground/[0.045] hover:text-foreground focus-visible:ring-2 active:bg-foreground/[0.06] disabled:pointer-events-none disabled:opacity-40 group-has-data-[sidebar=menu-action]/menu-item:pe-8 aria-disabled:pointer-events-none aria-disabled:opacity-40 data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-semibold data-[active=true]:hover:bg-sidebar-accent data-[active=true]:hover:text-sidebar-accent-foreground data-[state=open]:hover:bg-foreground/[0.045] data-[state=open]:hover:text-foreground group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:gap-0! group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:rounded-[10px] [&_.sidebar-nav-label]:min-w-0 [&_.sidebar-nav-label]:truncate group-data-[collapsible=icon]:[&_.sidebar-nav-label]:hidden [&>svg]:size-[15.5px] [&>svg]:shrink-0 group-data-[collapsible=icon]:[&>svg]:size-[17px]',
   {
     variants: {
       variant: {
@@ -507,8 +507,8 @@ const sidebarMenuButtonVariants = cva(
           'bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-accent hover:text-foreground',
       },
       size: {
-        default: 'h-8 text-sm',
-        sm: 'h-7 text-[13px]',
+        default: 'h-[34px] text-[13.5px]',
+        sm: 'h-[30px] text-compact',
         lg: 'h-10 text-sm group-data-[collapsible=icon]:p-0!',
       },
     },

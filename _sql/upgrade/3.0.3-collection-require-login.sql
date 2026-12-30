@@ -1,0 +1,5 @@
+-- Free FS 3.0.3 File Collection require_login Migration
+-- MySQL:
+-- ALTER TABLE file_collections ADD COLUMN require_login TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否仅限系统内已登录用户提交';
+-- PostgreSQL:
+-- ALTER TABLE file_collections ADD COLUMN IF NOT EXISTS require_login BOOLEAN NOT NULL DEFAULT false;

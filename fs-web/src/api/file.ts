@@ -113,15 +113,19 @@ export function restoreFiles(fileIds: string[]) {
 /**
  * 彻底删除文件
  */
-export function permanentDeleteFiles(fileIds: string[]) {
-  return request.delete('/apis/file/recycles', { data: fileIds })
+export async function permanentDeleteFiles(fileIds: string[]) {
+  const res = await request.delete('/apis/file/recycles', { data: fileIds })
+  window.dispatchEvent(new Event('fs:quota-refresh'))
+  return res
 }
 
 /**
  * 清空回收站
  */
-export function clearRecycle() {
-  return request.delete('/apis/file/recycles/clear')
+export async function clearRecycle() {
+  const res = await request.delete('/apis/file/recycles/clear')
+  window.dispatchEvent(new Event('fs:quota-refresh'))
+  return res
 }
 
 /**

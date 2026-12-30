@@ -1,6 +1,7 @@
 package com.xddcodec.fs.system.controller;
 
 import com.xddcodec.fs.framework.common.domain.Result;
+import com.xddcodec.fs.system.auth.SuperAdminService;
 import com.xddcodec.fs.system.domain.SysUserTransferSetting;
 import com.xddcodec.fs.system.domain.dto.*;
 import com.xddcodec.fs.system.domain.vo.SysUserVO;
@@ -30,10 +31,15 @@ public class UserController {
 
     private final SysUserTransferSettingService userTransferSettingService;
 
+    private final SuperAdminService superAdminService;
+
     @Operation(summary = "获取用户详细信息")
     @GetMapping("/info")
     public Result<SysUserVO> getDetail() {
         SysUserVO user = userService.getDetail();
+        if (user != null) {
+            user.setIsSuperAdmin(superAdminService.isCurrentUserSuperAdmin());
+        }
         return Result.ok(user);
     }
 

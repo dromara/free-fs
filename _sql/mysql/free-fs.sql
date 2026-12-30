@@ -70,6 +70,7 @@ CREATE TABLE `file_collections` (
   `collection_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '收集名称',
   `description` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '收集说明',
   `access_code_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '访问码哈希',
+  `require_login` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否仅限系统内已登录用户提交',
   `expire_time` datetime DEFAULT NULL COMMENT '截止时间，空表示永久',
   `max_file_size` bigint NOT NULL DEFAULT '1073741824' COMMENT '单文件大小限制（字节）',
   `allowed_extensions` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '允许扩展名，逗号分隔',
@@ -498,7 +499,6 @@ CREATE TABLE `sys_role` (
 
 LOCK TABLES `sys_role` WRITE;
 /*!40000 ALTER TABLE `sys_role` DISABLE KEYS */;
-INSERT INTO `sys_role` VALUES (100015,'01kpq1bqzq1z99r0vd2xxqr3yk','admin','空间管理员','拥有全部权限',0,'2026-04-21 11:29:22','2026-04-21 11:29:22'),(100016,'01kpq1bqzq1z99r0vd2xxqr3yk','member','普通成员','可读写文件与分享，不可管理存储与成员',0,'2026-04-21 11:29:22','2026-04-21 11:29:22'),(100017,'01kpq1bqzq1z99r0vd2xxqr3yk','viewer','受限成员','仅可浏览、预览与下载',0,'2026-04-21 11:29:23','2026-04-21 11:29:23');
 /*!40000 ALTER TABLE `sys_role` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -525,7 +525,6 @@ CREATE TABLE `sys_role_permission` (
 
 LOCK TABLES `sys_role_permission` WRITE;
 /*!40000 ALTER TABLE `sys_role_permission` DISABLE KEYS */;
-INSERT INTO `sys_role_permission` VALUES (49,100015,'admin','file:read'),(50,100015,'admin','file:write'),(51,100015,'admin','file:share'),(52,100015,'admin','storage:manage'),(53,100015,'admin','member:manage'),(54,100016,'member','file:read'),(55,100016,'member','file:write'),(56,100016,'member','file:share'),(57,100017,'viewer','file:read'),(67,100015,'admin','log:read');
 /*!40000 ALTER TABLE `sys_role_permission` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -544,6 +543,7 @@ CREATE TABLE `sys_user` (
   `nickname` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '昵称',
   `avatar` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '头像',
   `status` int NOT NULL DEFAULT '0' COMMENT '用户状态 0正常 1禁用',
+  `is_super_admin` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否为系统超级管理员 0否 1是',
   `created_at` datetime NOT NULL COMMENT '创建时间',
   `updated_at` datetime NOT NULL COMMENT '更新时间',
   `last_login_at` datetime DEFAULT NULL COMMENT '最后登录时间',
@@ -557,7 +557,6 @@ CREATE TABLE `sys_user` (
 
 LOCK TABLES `sys_user` WRITE;
 /*!40000 ALTER TABLE `sys_user` DISABLE KEYS */;
-INSERT INTO `sys_user` VALUES ('01jrvgs943q0f43h0aa5mjde0y','admin','8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918','admin@example.com','Administrator',NULL,0,'2026-07-23 14:38:36','2026-07-23 14:38:36',NULL);
 /*!40000 ALTER TABLE `sys_user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -607,6 +606,7 @@ CREATE TABLE `sys_workspace` (
   `description` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '工作空间描述',
   `owner_id` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '创建者/拥有者用户ID',
   `member_count` int NOT NULL DEFAULT '1' COMMENT '成员数量（冗余字段，便于列表展示）',
+  `storage_quota` bigint DEFAULT NULL COMMENT '工作空间存储配额（字节），NULL表示不限制',
   `created_at` datetime NOT NULL COMMENT '创建时间',
   `updated_at` datetime NOT NULL COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -621,7 +621,6 @@ CREATE TABLE `sys_workspace` (
 
 LOCK TABLES `sys_workspace` WRITE;
 /*!40000 ALTER TABLE `sys_workspace` DISABLE KEYS */;
-INSERT INTO `sys_workspace` VALUES ('01kpq1bqzq1z99r0vd2xxqr3yk','Default Workspace','default-workspace',NULL,'01jrvgs943q0f43h0aa5mjde0y',1,'2026-07-23 14:38:36','2026-07-23 14:38:36');
 /*!40000 ALTER TABLE `sys_workspace` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -672,6 +671,7 @@ CREATE TABLE `sys_workspace_member` (
   `workspace_id` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '工作空间ID',
   `user_id` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '用户ID',
   `role_id` int NOT NULL COMMENT '该成员在此工作空间的角色ID',
+  `storage_quota` bigint DEFAULT NULL COMMENT '成员存储配额（字节），NULL表示不限制',
   `joined_at` datetime NOT NULL COMMENT '加入时间',
   `updated_at` datetime NOT NULL COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -687,7 +687,6 @@ CREATE TABLE `sys_workspace_member` (
 
 LOCK TABLES `sys_workspace_member` WRITE;
 /*!40000 ALTER TABLE `sys_workspace_member` DISABLE KEYS */;
-INSERT INTO `sys_workspace_member` VALUES (1,'01kpq1bqzq1z99r0vd2xxqr3yk','01jrvgs943q0f43h0aa5mjde0y',100015,'2026-07-23 14:38:36','2026-07-23 14:38:36');
 /*!40000 ALTER TABLE `sys_workspace_member` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -709,3 +708,13 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-07-23 14:39:12
+
+-- Table structure for sys_config
+DROP TABLE IF EXISTS `sys_config`;
+CREATE TABLE `sys_config` (
+  `config_key` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '配置键',
+  `config_value` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT '配置值',
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '配置说明',
+  `updated_at` datetime NOT NULL COMMENT '更新时间',
+  PRIMARY KEY (`config_key`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='系统全局配置表';

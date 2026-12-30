@@ -44,6 +44,11 @@ public class SysWorkspaceMember implements Serializable {
     private Long roleId;
 
     /**
+     * 成员在该工作空间的存储配额（字节），null 表示不限制
+     */
+    private Long storageQuota;
+
+    /**
      * 加入时间
      */
     private LocalDateTime joinedAt;

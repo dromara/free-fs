@@ -57,4 +57,7 @@ public class SysUserVO implements Serializable {
 
     @Schema(description = "是否设置密码")
     private Boolean isSetPassword;
+
+    @Schema(description = "是否为系统超级管理员")
+    private Boolean isSuperAdmin;
 }

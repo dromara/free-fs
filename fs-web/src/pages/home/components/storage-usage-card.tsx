@@ -1,11 +1,9 @@
 import { ArrowUpRight, Files, Layers } from 'lucide-react'
 import { HardDrive } from 'kubai-icons-react/duotone'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import {
-  getHomeInfo,
-  HOME_INFO_REFETCH_INTERVAL_MS,
+  type HomeInfo,
   type HomeUsedBytesUnit,
 } from '@/api/home'
 import { formatHomeStorageDisplay } from '@/utils/format'
@@ -42,19 +40,18 @@ const DIAL_TICKS = Array.from({ length: 48 }, (_, i) => {
 export function StorageOverviewCard({
   className,
   storageUnit,
+  homeData: data,
+  isLoading = false,
+  isError = false,
 }: {
   className?: string
   storageUnit: HomeUsedBytesUnit
+  homeData?: HomeInfo
+  isLoading?: boolean
+  isError?: boolean
 }) {
   const { t } = useTranslation('home')
   const { slug } = useParams<{ slug: string }>()
-
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['homeInfo', 'summary', slug, storageUnit],
-    queryFn: () => getHomeInfo({ unit: storageUnit }),
-    staleTime: 30_000,
-    refetchInterval: HOME_INFO_REFETCH_INTERVAL_MS,
-  })
 
   const usedStorage = data?.usedStorage
   const unitLabel = data?.unit || UNIT_FALLBACK[storageUnit]

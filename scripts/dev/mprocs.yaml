@@ -1,0 +1,5 @@
+procs:
+  server:
+    shell: mvn -B -DskipTests package -pl fs-admin -am && java --enable-native-access=ALL-UNNAMED -jar fs-admin/target/fs-admin.jar --spring.profiles.active=dev
+  web:
+    shell: cd fs-web && pnpm dev --port 5173

@@ -50,6 +50,10 @@ export const workspaceApi = {
   updateMemberRole: (userId: string, roleId: number) =>
     request.put(`/apis/workspace/members/${userId}/role`, { roleId }),
 
+  /** 更新成员存储配额（字节），null 或 <= 0 表示不限制 */
+  updateMemberQuota: (userId: string, storageQuota: number | null) =>
+    request.put(`/apis/workspace/members/${userId}/quota`, { storageQuota }),
+
   /** 移除成员 */
   removeMember: (userId: string) =>
     request.delete(`/apis/workspace/members/${userId}`),

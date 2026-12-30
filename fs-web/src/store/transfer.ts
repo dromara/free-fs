@@ -457,6 +457,7 @@ export const useTransferStore = create<TransferStore>((set, get) => ({
         detail: { parentId: task.parentId },
       })
     )
+    window.dispatchEvent(new Event('fs:quota-refresh'))
 
     progressCalculator.clear(task.taskId)
     fileCache.delete(task.taskId)

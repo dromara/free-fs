@@ -37,6 +37,9 @@ public class WorkspaceInterceptor implements HandlerInterceptor {
     private static final Set<String> WHITELIST = Set.of(
             "/apis/auth/login",
             "/apis/auth/logout",
+            "/apis/auth/oidc",          // OIDC 单点登录接口
+            "/apis/setup",              // 首次部署引导初始化接口
+            "/apis/admin",              // 系统超级管理员全局控制台接口
             "/apis/user/register",
             "/apis/user/info",
             "/apis/user/password",

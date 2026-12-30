@@ -10,6 +10,7 @@ import com.xddcodec.fs.log.constant.OperationType;
 import com.xddcodec.fs.log.service.SysOperationLogService;
 import com.xddcodec.fs.system.domain.dto.CreateInvitationCmd;
 import com.xddcodec.fs.system.domain.dto.CreateWorkspaceCmd;
+import com.xddcodec.fs.system.domain.dto.UpdateMemberQuotaCmd;
 import com.xddcodec.fs.system.domain.dto.UpdateMemberRoleCmd;
 import com.xddcodec.fs.system.domain.dto.UpdateWorkspaceCmd;
 import com.xddcodec.fs.system.domain.vo.WorkspaceDetailVO;
@@ -151,6 +152,26 @@ public class WorkspaceController {
                 userId,
                 userId,
                 "角色 ID: " + cmd.getRoleId()
+        );
+        return Result.ok();
+    }
+
+    @Operation(summary = "更新成员存储配额")
+    @PutMapping("/members/{userId}/quota")
+    @SaCheckPermission("member:manage")
+    public Result<Void> updateMemberQuota(
+            @PathVariable String userId,
+            @RequestBody UpdateMemberQuotaCmd cmd) {
+        String wsId = WorkspaceContext.getWorkspaceId();
+        Long quota = cmd == null ? null : cmd.getStorageQuota();
+        memberService.updateMemberQuota(wsId, userId, quota);
+        operationLogService.recordSuccess(
+                OperationType.UPDATE_WORKSPACE,
+                "调整成员存储配额",
+                "MEMBER",
+                userId,
+                userId,
+                quota == null || quota <= 0 ? "配额: 不限制" : "配额(字节): " + quota
         );
         return Result.ok();
     }

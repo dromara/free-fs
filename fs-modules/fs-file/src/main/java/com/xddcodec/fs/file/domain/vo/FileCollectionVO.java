@@ -18,6 +18,7 @@ public class FileCollectionVO {
     private Boolean permanent;
     private Boolean expired;
     private Boolean hasAccessCode;
+    private Boolean requireLogin;
     /** 仅创建成功时返回一次，列表和详情不会返回。 */
     private String accessCode;
     private Long maxFileSize;

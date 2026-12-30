@@ -1,0 +1,23 @@
+-- Free FS 3.0.2 System Config & Super Admin Migration (MySQL & PostgreSQL)
+-- 1. sys_user 增加 is_super_admin 字段
+-- 2. 新增 sys_config 系统配置表（是否开放注册、默认空间配额、默认成员配额等）
+
+-- MySQL:
+-- ALTER TABLE sys_user ADD COLUMN is_super_admin TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否为系统超级管理员';
+-- UPDATE sys_user SET is_super_admin = 1 WHERE username = 'admin';
+-- CREATE TABLE IF NOT EXISTS sys_config (
+--   config_key VARCHAR(100) NOT NULL PRIMARY KEY,
+--   config_value TEXT DEFAULT NULL,
+--   description VARCHAR(255) DEFAULT NULL,
+--   updated_at DATETIME NOT NULL
+-- );
+
+-- PostgreSQL:
+-- ALTER TABLE sys_user ADD COLUMN IF NOT EXISTS is_super_admin SMALLINT NOT NULL DEFAULT 0;
+-- UPDATE sys_user SET is_super_admin = 1 WHERE username = 'admin';
+-- CREATE TABLE IF NOT EXISTS sys_config (
+--   config_key VARCHAR(100) NOT NULL PRIMARY KEY,
+--   config_value TEXT DEFAULT NULL,
+--   description VARCHAR(255) DEFAULT NULL,
+--   updated_at TIMESTAMP NOT NULL
+-- );

@@ -13,6 +13,7 @@ export interface FileCollection {
   permanent: boolean
   expired: boolean
   hasAccessCode: boolean
+  requireLogin?: boolean
   /** Only returned once, immediately after creation. */
   accessCode?: string | null
   maxFileSize: number
@@ -32,6 +33,9 @@ export interface FileCollectionPublic {
   expireTime: string | null
   expired: boolean
   hasAccessCode: boolean
+  requireLogin?: boolean
+  loggedIn?: boolean
+  currentUserDisplayName?: string | null
   maxFileSize: number
   allowedExtensions: string | null
   status: FileCollectionStatus
@@ -57,6 +61,7 @@ export interface CreateFileCollectionParams {
   expireTime?: string
   needAccessCode: boolean
   accessCode?: string
+  requireLogin?: boolean
   maxFileSize: number
   allowedExtensions?: string
 }
@@ -84,6 +89,7 @@ export interface FileCollectionSubmissionSession {
 
 export interface CollectionUploadInitParams {
   fileName: string
+  relativePath?: string
   fileSize: number
   totalChunks: number
   chunkSize: number

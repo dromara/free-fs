@@ -85,6 +85,7 @@ CREATE TABLE "file_collections" (
                                       "collection_name" varchar(255) NOT NULL,
                                       "description" varchar(1000) DEFAULT NULL,
                                       "access_code_hash" varchar(255) DEFAULT NULL,
+                                      "require_login" boolean NOT NULL DEFAULT false,
                                       "expire_time" timestamp DEFAULT NULL,
                                       "max_file_size" bigint NOT NULL DEFAULT 1073741824,
                                       "allowed_extensions" varchar(1000) DEFAULT NULL,
@@ -289,6 +290,7 @@ CREATE TABLE "sys_workspace" (
                                  "description" varchar(500) DEFAULT NULL,
                                  "owner_id" varchar(128) NOT NULL,
                                  "member_count" int NOT NULL DEFAULT 1,
+                                 "storage_quota" bigint DEFAULT NULL,
                                  "created_at" timestamp NOT NULL,
                                  "updated_at" timestamp NOT NULL,
                                  PRIMARY KEY ("id"),
@@ -320,6 +322,7 @@ CREATE TABLE "sys_workspace_member" (
                                         "workspace_id" varchar(128) NOT NULL,
                                         "user_id" varchar(128) NOT NULL,
                                         "role_id" int NOT NULL,
+                                        "storage_quota" bigint DEFAULT NULL,
                                         "joined_at" timestamp NOT NULL,
                                         "updated_at" timestamp NOT NULL,
                                         CONSTRAINT "uk_workspace_user" UNIQUE ("workspace_id", "user_id")
@@ -339,34 +342,7 @@ INSERT INTO "sys_permission" ("id", "permission_code", "permission_name", "modul
                                                                                                                                            (5, 'member:manage', '成员管理', '系统管理', '邀请/移除成员、角色管理、权限查看', 5, '2026-04-01 02:44:26', '2026-04-01 02:44:26'),
                                                                                                                                            (6, 'log:read', '查看操作日志', '系统管理', '查看当前工作空间的文件、分享、成员、角色和存储操作记录', 6, '2026-07-22 00:00:00', '2026-07-22 00:00:00');
 
--- 用户
-INSERT INTO "sys_user" ("id", "username", "password", "email", "nickname", "avatar", "status", "created_at", "updated_at", "last_login_at")
-VALUES ('01jrvgs943q0f43h0aa5mjde0y', 'admin', '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', '18202969762@163.com', 'xddcode', 'http://localhost:8080/files/free-fs/avatar/01jrvgs943q0f43h0aa5mjde0y/01jrvgs943q0f43h0aa5mjde0y_1775094747262.png', 0, '2025-04-15 09:25:22', '2026-04-21 11:29:18', '2026-04-21 11:29:18');
-
--- 工作空间
-INSERT INTO "sys_workspace" ("id", "name", "slug", "description", "owner_id", "member_count", "created_at", "updated_at")
-VALUES ('01kpq1bqzq1z99r0vd2xxqr3yk', 'xddcode的工作空间', 'xddcode-ws', NULL, '01jrvgs943q0f43h0aa5mjde0y', 1, '2026-04-21 11:29:22', '2026-04-21 11:29:22');
-
--- 角色
-INSERT INTO "sys_role" ("id", "workspace_id", "role_code", "role_name", "description", "role_type", "created_at", "updated_at") VALUES
-                                                                                                                                    (100015, '01kpq1bqzq1z99r0vd2xxqr3yk', 'admin', '空间管理员', '拥有全部权限', 0, '2026-04-21 11:29:22', '2026-04-21 11:29:22'),
-                                                                                                                                    (100016, '01kpq1bqzq1z99r0vd2xxqr3yk', 'member', '普通成员', '可读写文件与分享，不可管理存储与成员', 0, '2026-04-21 11:29:22', '2026-04-21 11:29:22'),
-                                                                                                                                    (100017, '01kpq1bqzq1z99r0vd2xxqr3yk', 'viewer', '受限成员', '仅可浏览、预览与下载', 0, '2026-04-21 11:29:23', '2026-04-21 11:29:23');
-
--- 角色权限关联
-INSERT INTO "sys_role_permission" ("id", "role_id", "role_code", "permission_code") VALUES
-                                                                                        (49, 100015, 'admin', 'file:read'), (50, 100015, 'admin', 'file:write'), (51, 100015, 'admin', 'file:share'),
-                                                                                        (52, 100015, 'admin', 'storage:manage'), (53, 100015, 'admin', 'member:manage'), (54, 100016, 'member', 'file:read'),
-                                                                                        (55, 100016, 'member', 'file:write'), (56, 100016, 'member', 'file:share'), (57, 100017, 'viewer', 'file:read'),
-                                                                                        (58, 100015, 'admin', 'log:read');
-
--- 工作空间成员
-INSERT INTO "sys_workspace_member" ("id", "workspace_id", "user_id", "role_id", "joined_at", "updated_at")
-VALUES (8, '01kpq1bqzq1z99r0vd2xxqr3yk', '01jrvgs943q0f43h0aa5mjde0y', 100015, '2026-04-21 11:29:23', '2026-04-21 11:29:23');
-
--- 用户传输设置
-INSERT INTO "sys_user_transfer_setting" ("id", "user_id", "download_location", "is_default_download_location", "download_speed_limit", "concurrent_upload_quantity", "concurrent_download_quantity", "chunk_size", "created_at", "updated_at")
-VALUES (1, '01jrvgs943q0f43h0aa5mjde0y', 'C:\Users\insentek\Downloads', 1, -1, 3, 3, 5242880, '2025-11-11 14:45:27', '2026-04-03 11:19:24');
+-- 首次部署由 /setup 引导向导创建超级管理员与默认工作空间，此处不再预置硬编码弱口令账号。
 
 -- 重置序列
 DROP TABLE IF EXISTS "sys_operation_log";
@@ -391,11 +367,16 @@ CREATE INDEX "idx_operation_workspace_time" ON "sys_operation_log" ("workspace_i
 CREATE INDEX "idx_operation_operator_time" ON "sys_operation_log" ("operator_id", "operation_time");
 CREATE INDEX "idx_operation_type_time" ON "sys_operation_log" ("operation_type", "operation_time");
 
--- 重置序列
-SELECT setval('sys_permission_id_seq', (SELECT MAX(id) FROM sys_permission));
-SELECT setval('sys_role_id_seq', (SELECT MAX(id) FROM sys_role));
-SELECT setval('sys_role_permission_id_seq', (SELECT MAX(id) FROM sys_role_permission));
-SELECT setval('sys_workspace_member_id_seq', (SELECT MAX(id) FROM sys_workspace_member));
-SELECT setval('sys_user_transfer_setting_id_seq', (SELECT MAX(id) FROM sys_user_transfer_setting));
+-- 重置权限序列
+SELECT setval('sys_permission_id_seq', COALESCE((SELECT MAX(id) FROM sys_permission), 1));
 
 SET session_replication_role = 'origin';
+
+-- 18. sys_config
+DROP TABLE IF EXISTS "sys_config";
+CREATE TABLE "sys_config" (
+  "config_key" varchar(100) NOT NULL PRIMARY KEY,
+  "config_value" text DEFAULT NULL,
+  "description" varchar(255) DEFAULT NULL,
+  "updated_at" timestamp NOT NULL
+);

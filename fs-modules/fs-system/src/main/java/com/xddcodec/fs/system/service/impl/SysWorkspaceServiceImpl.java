@@ -2,9 +2,12 @@ package com.xddcodec.fs.system.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.update.UpdateChain;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.xddcodec.fs.framework.common.exception.BusinessException;
+import com.xddcodec.fs.framework.common.quota.StorageUsageProvider;
 import com.xddcodec.fs.framework.common.utils.I18nUtils;
+import com.xddcodec.fs.system.auth.SuperAdminService;
 import com.xddcodec.fs.system.constant.WorkspaceRoleConstants;
 import com.xddcodec.fs.system.domain.*;
 import com.xddcodec.fs.system.domain.dto.BatchCreateRolePermissionsCmd;
@@ -19,6 +22,8 @@ import com.xddcodec.fs.system.mapper.SysWorkspaceMapper;
 import com.xddcodec.fs.system.service.*;
 import io.github.linpeilie.Converter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,18 +52,26 @@ public class SysWorkspaceServiceImpl extends ServiceImpl<SysWorkspaceMapper, Sys
     private final SysRolePermissionService rolePermissionService;
     private final SysWorkspaceMemberService memberService;
     private final SysWorkspaceInvitationMapper invitationMapper;
+    private final ObjectProvider<StorageUsageProvider> storageUsageProvider;
+    private final SuperAdminService superAdminService;
+    private final SystemConfigService systemConfigService;
 
     @Override
     public List<WorkspaceVO> getWorkspacesByUser(String userId) {
-        // 查询用户加入的所有工作空间
-        List<SysWorkspace> workspaces = mapper.selectListByQuery(
+        // 查询用户加入的所有工作空间及其在各空间的角色
+        return mapper.selectListByQueryAs(
                 QueryWrapper.create()
-                        .select(SYS_WORKSPACE.ALL_COLUMNS)
+                        .select(
+                                SYS_WORKSPACE.ALL_COLUMNS,
+                                SYS_ROLE.ROLE_CODE.as("roleCode"),
+                                SYS_ROLE.ROLE_NAME.as("roleName")
+                        )
                         .from(SYS_WORKSPACE)
                         .innerJoin(SYS_WORKSPACE_MEMBER).on(SYS_WORKSPACE.ID.eq(SYS_WORKSPACE_MEMBER.WORKSPACE_ID))
-                        .where(SYS_WORKSPACE_MEMBER.USER_ID.eq(userId))
+                        .leftJoin(SYS_ROLE).on(SYS_WORKSPACE_MEMBER.ROLE_ID.eq(SYS_ROLE.ID))
+                        .where(SYS_WORKSPACE_MEMBER.USER_ID.eq(userId)),
+                WorkspaceVO.class
         );
-        return converter.convert(workspaces, WorkspaceVO.class);
     }
 
     @Override
@@ -73,6 +86,10 @@ public class SysWorkspaceServiceImpl extends ServiceImpl<SysWorkspaceMapper, Sys
         workspace.setDescription(cmd.getDescription());
         workspace.setOwnerId(userId);
         workspace.setMemberCount(1);
+        long defaultQuota = systemConfigService.getDefaultWorkspaceQuota();
+        if (defaultQuota > 0) {
+            workspace.setStorageQuota(defaultQuota);
+        }
         this.save(workspace);
 
         // 2. 创建系统预设角色：管理员、普通成员、受限成员
@@ -147,6 +164,30 @@ public class SysWorkspaceServiceImpl extends ServiceImpl<SysWorkspaceMapper, Sys
         vo.setMemberCount(workspace.getMemberCount());
         vo.setCreatedAt(workspace.getCreatedAt());
         vo.setUpdatedAt(workspace.getUpdatedAt());
+        vo.setStorageQuota(workspace.getStorageQuota());
+        vo.setMemberStorageQuota(member.getStorageQuota());
+
+        StorageUsageProvider usageProvider = storageUsageProvider.getIfAvailable();
+        if (usageProvider != null) {
+            vo.setUsedStorage(usageProvider.getWorkspaceUsedBytes(workspaceId));
+            vo.setMemberUsedStorage(usageProvider.getMemberUsedBytes(workspaceId, userId));
+            vo.setIsLocalStorage(usageProvider.isActiveStorageLocal());
+            vo.setActiveStorageName(usageProvider.getActiveStorageName());
+            if (Boolean.TRUE.equals(vo.getIsLocalStorage())) {
+                vo.setLocalDiskTotalBytes(usageProvider.getLocalDiskTotalBytes());
+                vo.setLocalDiskUsableBytes(usageProvider.getLocalDiskUsableBytes());
+            } else {
+                vo.setLocalDiskTotalBytes(-1L);
+                vo.setLocalDiskUsableBytes(-1L);
+            }
+        } else {
+            vo.setUsedStorage(0L);
+            vo.setMemberUsedStorage(0L);
+            vo.setIsLocalStorage(true);
+            vo.setActiveStorageName("本地存储");
+            vo.setLocalDiskTotalBytes(-1L);
+            vo.setLocalDiskUsableBytes(-1L);
+        }
 
         SysRole role = roleService.getRoleById(member.getRoleId());
         if (role != null) {
@@ -169,6 +210,16 @@ public class SysWorkspaceServiceImpl extends ServiceImpl<SysWorkspaceMapper, Sys
         workspace.setName(cmd.getName());
         workspace.setDescription(cmd.getDescription());
         this.updateById(workspace);
+
+        if (cmd.getStorageQuota() != null) {
+            superAdminService.requireSuperAdmin();
+            Long normalizedQuota = cmd.getStorageQuota() <= 0 ? null : cmd.getStorageQuota();
+            UpdateChain.of(SysWorkspace.class)
+                    .set(SYS_WORKSPACE.STORAGE_QUOTA, normalizedQuota)
+                    .where(SYS_WORKSPACE.ID.eq(workspaceId))
+                    .update();
+            workspace.setStorageQuota(normalizedQuota);
+        }
 
         return converter.convert(workspace, WorkspaceVO.class);
     }

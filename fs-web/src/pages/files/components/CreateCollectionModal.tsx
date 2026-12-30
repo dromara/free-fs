@@ -57,6 +57,7 @@ export function CreateCollectionModal({
   const [expireTime, setExpireTime] = useState('')
   const [needAccessCode, setNeedAccessCode] = useState(false)
   const [accessCode, setAccessCode] = useState('')
+  const [requireLogin, setRequireLogin] = useState(false)
   const [maxFileSize, setMaxFileSize] = useState(String(SIZE_OPTIONS[2]))
   const [allowedExtensions, setAllowedExtensions] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -76,6 +77,7 @@ export function CreateCollectionModal({
     setExpireTime('')
     setNeedAccessCode(false)
     setAccessCode('')
+    setRequireLogin(false)
     setMaxFileSize(String(SIZE_OPTIONS[2]))
     setAllowedExtensions('')
     setCreated(null)
@@ -108,6 +110,7 @@ export function CreateCollectionModal({
             : undefined,
         needAccessCode,
         accessCode: needAccessCode ? accessCode.trim() || undefined : undefined,
+        requireLogin,
         maxFileSize: Number(maxFileSize),
         allowedExtensions: allowedExtensions.trim() || undefined,
       })
@@ -255,6 +258,20 @@ export function CreateCollectionModal({
                   onChange={(event) => setAccessCode(event.target.value)}
                 />
               )}
+            </div>
+
+            <div className='space-y-1.5 rounded-lg border p-3'>
+              <div className='flex items-center gap-2'>
+                <Checkbox
+                  id='collection-require-login'
+                  checked={requireLogin}
+                  onCheckedChange={(checked) => setRequireLogin(checked === true)}
+                />
+                <Label htmlFor='collection-require-login'>{t('create.requireLogin')}</Label>
+              </div>
+              <p className='pl-6 text-xs text-muted-foreground'>
+                {t('create.requireLoginHint')}
+              </p>
             </div>
 
             <div className='space-y-2'>

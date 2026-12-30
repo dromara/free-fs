@@ -15,6 +15,9 @@ public class FileCollectionPublicVO {
     private LocalDateTime expireTime;
     private Boolean expired;
     private Boolean hasAccessCode;
+    private Boolean requireLogin;
+    private Boolean loggedIn;
+    private String currentUserDisplayName;
     private Long maxFileSize;
     private String allowedExtensions;
     private FileCollectionStatus status;

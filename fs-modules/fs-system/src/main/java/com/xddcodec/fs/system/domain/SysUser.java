@@ -62,6 +62,11 @@ public class SysUser extends BaseEntity {
     private Integer status;
 
     /**
+     * 是否为系统超级管理员
+     */
+    private Boolean isSuperAdmin;
+
+    /**
      * 最后登录时间
      */
     private LocalDateTime lastLoginAt;

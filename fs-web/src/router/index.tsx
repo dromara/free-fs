@@ -24,6 +24,7 @@ import { NoPermission } from '@/components/no-permission'
 const FileManagerPage = lazy(() => import('@/pages/files'))
 const HomePage = lazy(() => import('@/pages/home'))
 const LoginPage = lazy(() => import('@/pages/login'))
+const SetupWizardPage = lazy(() => import('@/pages/setup'))
 const InvitePage = lazy(() => import('@/pages/invite'))
 const NewWorkspacePage = lazy(() => import('@/pages/workspace/new'))
 const SharePage = lazy(() => import('@/pages/share'))
@@ -31,6 +32,7 @@ const FileCollectionPublicPage = lazy(() => import('@/pages/collection'))
 const StoragePage = lazy(() => import('@/pages/storage'))
 const TransferPage = lazy(() => import('@/pages/transfer'))
 const AccountSettingsPage = lazy(() => import('@/pages/settings/account'))
+const SystemAdminPage = lazy(() => import('@/pages/admin'))
 const StandalonePreviewPage = lazy(() => import('@/pages/preview'))
 const MembersPage = lazy(() =>
   import('@/pages/workspace/management-pages').then((m) => ({
@@ -266,6 +268,14 @@ export const router = createBrowserRouter([
     ),
   },
   {
+    path: '/setup',
+    element: (
+      <LazyPage>
+        <SetupWizardPage />
+      </LazyPage>
+    ),
+  },
+  {
     path: '/invite',
     element: (
       <LazyPage>
@@ -405,6 +415,14 @@ export const router = createBrowserRouter([
         element: (
           <LazyPage fullScreen={false}>
             <AccountSettingsPage />
+          </LazyPage>
+        ),
+      },
+      {
+        path: 'system-admin',
+        element: (
+          <LazyPage fullScreen={false}>
+            <SystemAdminPage />
           </LazyPage>
         ),
       },

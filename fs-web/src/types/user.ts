@@ -20,6 +20,8 @@ export interface UserInfo {
   lastLoginAt: string
   /** 是否已设置登录密码（邮箱验证码注册未设密码时为 false） */
   isSetPassword?: boolean
+  /** 是否为系统超级管理员 */
+  isSuperAdmin?: boolean
 }
 
 export interface LoginRes {

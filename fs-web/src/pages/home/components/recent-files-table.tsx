@@ -1,12 +1,7 @@
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import {
-  getHomeInfo,
-  HOME_INFO_REFETCH_INTERVAL_MS,
-  type HomeUsedBytesUnit,
-} from '@/api/home'
+import type { HomeInfo } from '@/api/home'
 import type { FileItem } from '@/types/file'
 import { formatFileListDisplayTime, formatFileSize } from '@/utils/format'
 import { openFilePreviewWithToken } from '@/utils/preview'
@@ -183,16 +178,18 @@ function TableSkeleton() {
   )
 }
 
-export function RecentFilesTable({ unit }: { unit: HomeUsedBytesUnit }) {
+export function RecentFilesTable({
+  homeData: data,
+  isLoading = false,
+  isError = false,
+  onRetry,
+}: {
+  homeData?: HomeInfo
+  isLoading?: boolean
+  isError?: boolean
+  onRetry?: () => void
+}) {
   const { t } = useTranslation('home')
-  const { slug } = useParams<{ slug: string }>()
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['homeInfo', 'summary', slug, unit],
-    queryFn: () => getHomeInfo({ unit }),
-    staleTime: 30_000,
-    refetchInterval: HOME_INFO_REFETCH_INTERVAL_MS,
-  })
-
   const files = data?.recentFiles ?? []
 
   return (
@@ -207,7 +204,7 @@ export function RecentFilesTable({ unit }: { unit: HomeUsedBytesUnit }) {
               variant='outline'
               size='sm'
               className='mt-3'
-              onClick={() => void refetch()}
+              onClick={() => onRetry?.()}
             >
               {t('recentFiles.retry')}
             </Button>

@@ -1,11 +1,8 @@
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import {
-  getHomeInfo,
-  HOME_INFO_REFETCH_INTERVAL_MS,
-  type HomeUsedBytesDateType,
+  type HomeInfo,
   type HomeUsedBytesUnit,
 } from '@/api/home'
 import {
@@ -13,7 +10,6 @@ import {
   formatHomeStorageNumber,
 } from '@/utils/format'
 import { cn } from '@/lib/utils'
-import { useIsMobile } from '@/hooks/use-mobile'
 import {
   Card,
   CardAction,
@@ -49,12 +45,6 @@ const Y_AXIS_WIDTH: Record<HomeUsedBytesUnit, number> = {
   3: 44,
 }
 
-function timeRangeToDateType(range: string): HomeUsedBytesDateType {
-  if (range === '30d') return 1
-  if (range === '7d') return 2
-  return 0
-}
-
 /** 将 Y 轴最大值向上取整到整洁刻度（消除类似 16.072 的杂乱刻度） */
 function getNiceCeiling(max: number): number {
   if (!Number.isFinite(max) || max <= 0) return 10
@@ -76,35 +66,25 @@ type ChartAreaInteractiveProps = {
   /** 由首页提升状态，与存储概览等单位联动 */
   unit: HomeUsedBytesUnit
   onUnitChange: (unit: HomeUsedBytesUnit) => void
+  timeRange: string
+  onTimeRangeChange: (range: string) => void
+  homeData?: HomeInfo
+  isLoading?: boolean
+  isError?: boolean
 }
 
 export function ChartAreaInteractive({
   className,
   unit,
   onUnitChange,
+  timeRange,
+  onTimeRangeChange,
+  homeData: home,
+  isLoading = false,
+  isError = false,
 }: ChartAreaInteractiveProps) {
   const { t, i18n } = useTranslation('home')
-  const isMobile = useIsMobile()
-  const [timeRange, setTimeRange] = React.useState('90d')
   const dateLocale = i18n.language?.startsWith('zh') ? 'zh-CN' : 'en-US'
-
-  React.useEffect(() => {
-    if (isMobile) {
-      setTimeRange('7d')
-    }
-  }, [isMobile])
-
-  const { data: home, isLoading, isError } = useQuery({
-    queryKey: ['homeInfo', 'chart', timeRange, unit],
-    queryFn: () =>
-      getHomeInfo({
-        unit,
-        dateType: timeRangeToDateType(timeRange),
-      }),
-    /** 切换单位/时间范围后需重新请求，避免命中旧缓存不发起网络请求 */
-    staleTime: 0,
-    refetchInterval: HOME_INFO_REFETCH_INTERVAL_MS,
-  })
 
   const unitLabel = home?.unit ?? UNIT_LABELS[unit]
 
@@ -184,7 +164,7 @@ export function ChartAreaInteractive({
                 <button
                   key={opt.value}
                   type='button'
-                  onClick={() => setTimeRange(opt.value)}
+                  onClick={() => onTimeRangeChange(opt.value)}
                   className={cn(
                     'h-7 rounded-md px-3 text-xs font-medium transition-[background-color,color,box-shadow] duration-150',
                     active
@@ -224,7 +204,7 @@ export function ChartAreaInteractive({
             </SelectContent>
           </Select>
 
-          <Select value={timeRange} onValueChange={setTimeRange}>
+          <Select value={timeRange} onValueChange={onTimeRangeChange}>
             <SelectTrigger
               className='flex h-8 w-32 rounded-lg text-xs @[640px]/card:hidden'
               size='sm'

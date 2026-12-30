@@ -93,6 +93,8 @@ class FileTransferTaskUploadDownloadTests {
     @Mock
     private SysOperationLogService operationLogService;
     @Mock
+    private StorageQuotaService storageQuotaService;
+    @Mock
     private FileTransferTaskMapper fileTransferTaskMapper;
     @Mock
     private IStorageOperationService storageService;
@@ -115,7 +117,8 @@ class FileTransferTaskUploadDownloadTests {
                 storageServiceFacade,
                 sysUserService,
                 userTransferSettingService,
-                operationLogService
+                operationLogService,
+                storageQuotaService
         );
         ReflectionTestUtils.setField(service, "mapper", fileTransferTaskMapper);
         ReflectionTestUtils.setField(service, "applicationName", "free-fs");

@@ -195,6 +195,7 @@ export function NavUser({ user }: NavUserProps) {
                             {t('workspaceSwitcher.memberCount', {
                               count: ws.memberCount,
                             })}
+                            {ws.roleName ? ` · ${ws.roleName}` : ''}
                           </span>
                         </div>
                         {isCurrent && (

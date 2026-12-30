@@ -39,6 +39,11 @@ public interface SysWorkspaceMemberService extends IService<SysWorkspaceMember> 
     void updateMemberRole(String workspaceId, String userId, Long roleId, String currentUserId);
 
     /**
+     * 更新成员存储配额（字节）；null 或 <= 0 表示不限制
+     */
+    void updateMemberQuota(String workspaceId, String userId, Long storageQuota);
+
+    /**
      * 移除成员
      *
      * @param workspaceId 工作空间ID

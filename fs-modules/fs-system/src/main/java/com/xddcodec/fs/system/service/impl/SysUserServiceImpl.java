@@ -22,6 +22,7 @@ import com.xddcodec.fs.system.auth.PasswordHashService;
 import com.xddcodec.fs.system.service.SysUserService;
 import com.xddcodec.fs.system.service.SysUserTransferSettingService;
 import com.xddcodec.fs.system.service.SysWorkspaceInvitationService;
+import com.xddcodec.fs.system.service.SystemConfigService;
 import io.github.linpeilie.Converter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -60,6 +61,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     private final SysUserTransferSettingService userTransferSettingService;
 
     private final SysWorkspaceInvitationService workspaceInvitationService;
+    private final SystemConfigService systemConfigService;
 
     private final StoragePluginManager pluginManager;
 
@@ -96,6 +98,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void register(UserRegisterCmd cmd) {
+        boolean hasInvite = cmd.getInviteToken() != null && !cmd.getInviteToken().isBlank();
+        if (!hasInvite && !systemConfigService.isAllowRegister()) {
+            throw new BusinessException(403, "当前系统已关闭公开注册，请联系管理员发送邀请链接");
+        }
         SysUser user = this.getByUsername(cmd.getUsername());
         if (user != null) {
             throw new BusinessException(I18nUtils.getMessage("user.username.exists"));

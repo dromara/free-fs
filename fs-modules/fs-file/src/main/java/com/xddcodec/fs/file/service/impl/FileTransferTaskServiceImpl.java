@@ -25,6 +25,7 @@ import com.xddcodec.fs.file.mapper.FileTransferTaskMapper;
 import com.xddcodec.fs.file.service.FileInfoService;
 import com.xddcodec.fs.file.service.FileObjectReferenceService;
 import com.xddcodec.fs.file.service.FileTransferTaskService;
+import com.xddcodec.fs.file.service.StorageQuotaService;
 import com.xddcodec.fs.file.enums.TransferTaskStatus;
 import com.xddcodec.fs.framework.common.context.WorkspaceContext;
 import com.xddcodec.fs.framework.common.exception.BusinessException;
@@ -103,6 +104,7 @@ public class FileTransferTaskServiceImpl extends ServiceImpl<FileTransferTaskMap
     private final SysUserService sysUserService;
     private final SysUserTransferSettingService userTransferSettingService;
     private final SysOperationLogService operationLogService;
+    private final StorageQuotaService storageQuotaService;
     @Value("${spring.application.name:free-fs}")
     private String applicationName;
     @Value("${fs.folder-download.temp-dir:${java.io.tmpdir}/free-fs-folder-download}")
@@ -270,6 +272,8 @@ public class FileTransferTaskServiceImpl extends ServiceImpl<FileTransferTaskMap
             throw new BusinessException(I18nUtils.getMessage("task.file.size.invalid"));
         }
         long fileSize = cmd.getFileSize();
+        // 校验成员与工作空间存储配额
+        storageQuotaService.checkQuota(workspaceId, userId, fileSize);
         long chunkSize = cmd.getChunkSize() != null ? cmd.getChunkSize() : MIN_MULTIPART_CHUNK_SIZE;
         int totalChunks;
         if (fileSize == 0) {

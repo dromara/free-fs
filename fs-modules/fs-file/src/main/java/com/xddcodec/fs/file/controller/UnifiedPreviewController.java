@@ -92,7 +92,7 @@ public class UnifiedPreviewController {
             @PathVariable String fileId,
             @RequestHeader(value = HttpHeaders.RANGE, required = false) String rangeHeader) {
         fileInfoService.getAuthorizedFile(fileId);
-        return fileStreamController.preview(fileId, rangeHeader);
+        return fileStreamController.preview(fileId, rangeHeader, null);
     }
 
     @GetMapping("/{fileId}/archive/tree")

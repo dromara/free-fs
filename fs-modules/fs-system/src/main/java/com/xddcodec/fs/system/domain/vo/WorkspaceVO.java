@@ -51,4 +51,10 @@ public class WorkspaceVO implements Serializable {
     @Schema(description = "更新时间")
     @JsonFormat(pattern = DateUtils.DATE_TIME_PATTERN)
     private LocalDateTime updatedAt;
+
+    @Schema(description = "当前用户在该空间的角色编码")
+    private String roleCode;
+
+    @Schema(description = "当前用户在该空间的角色名称")
+    private String roleName;
 }

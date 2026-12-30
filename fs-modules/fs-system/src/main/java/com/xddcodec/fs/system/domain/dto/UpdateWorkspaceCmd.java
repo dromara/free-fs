@@ -28,4 +28,9 @@ public class UpdateWorkspaceCmd implements Serializable {
      * 描述
      */
     private String description;
+
+    /**
+     * 工作空间存储配额（字节）；null 表示不修改，<= 0 表示不限制
+     */
+    private Long storageQuota;
 }

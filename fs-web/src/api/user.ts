@@ -27,6 +27,13 @@ export const userApi = {
     })
   },
 
+  /** 获取 OIDC 单点登录公开配置 */
+  getOidcConfig: () => {
+    return request.get<{ enabled: boolean; displayName: string }>(
+      '/apis/auth/oidc/config'
+    )
+  },
+
   // 注册
   register: (data: UserRegisterParams) => {
     return request.post<UserInfo>('/apis/user/register', data)

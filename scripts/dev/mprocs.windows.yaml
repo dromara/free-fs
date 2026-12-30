@@ -1,0 +1,5 @@
+procs:
+  server:
+    cmd: ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "./scripts/dev/win-job.ps1", "server"]
+  web:
+    cmd: ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "./scripts/dev/win-job.ps1", "web"]

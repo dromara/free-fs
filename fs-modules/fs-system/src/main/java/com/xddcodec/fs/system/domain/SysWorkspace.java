@@ -49,4 +49,9 @@ public class SysWorkspace extends BaseEntity {
      * 成员数量
      */
     private Integer memberCount;
+
+    /**
+     * 工作空间存储配额（字节），null 表示不限制
+     */
+    private Long storageQuota;
 }

@@ -33,6 +33,8 @@ public class FileCollection extends BaseEntity {
 
     private String accessCodeHash;
 
+    private Boolean requireLogin;
+
     private LocalDateTime expireTime;
 
     private Long maxFileSize;

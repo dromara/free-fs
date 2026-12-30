@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { userApi } from '@/api'
+import { setupApi } from '@/api/setup'
 import { useAuth } from '@/contexts/auth-context'
 import type { LoginParams, LoginType } from '@/types/user'
-import { User, Mail, Lock, KeyRound } from 'lucide-react'
+import { User, Mail, Lock, KeyRound, ShieldCheck } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -43,9 +44,74 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
   const [isRemember, setIsRemember] = useState(true)
   const [codeSending, setCodeSending] = useState(false)
   const [countdown, setCountdown] = useState(0)
+  const [oidcConfig, setOidcConfig] = useState<{
+    enabled: boolean
+    displayName: string
+  }>({ enabled: false, displayName: 'OIDC 单点登录' })
+  const [allowRegister, setAllowRegister] = useState(true)
 
   // 获取URL中的邮箱参数（来自邀请流程）
   const suggestedEmail = searchParams.get('email')
+
+  // 检查系统初始化状态与公开注册开关
+  useEffect(() => {
+    setupApi
+      .getStatus()
+      .then((res) => {
+        if (!res.initialized) {
+          navigate('/setup', { replace: true })
+          return
+        }
+        setAllowRegister(res.allowRegister)
+      })
+      .catch(() => {
+        // 忽略网络异常
+      })
+  }, [navigate])
+
+  // 加载 OIDC 单点登录配置
+  useEffect(() => {
+    userApi
+      .getOidcConfig()
+      .then((cfg) => {
+        if (cfg) setOidcConfig(cfg)
+      })
+      .catch(() => {
+        // 忽略未启用或网络异常
+      })
+  }, [])
+
+  // 处理 OIDC 回调结果
+  useEffect(() => {
+    const oidcState = searchParams.get('oidc')
+    const oidcError = searchParams.get('oidc_error')
+    if (oidcError) {
+      toast.error(oidcError)
+      return
+    }
+    if (oidcState === 'success') {
+      setLoading(true)
+      userApi
+        .getUserInfo()
+        .then(async (userInfo) => {
+          await login(userInfo, true)
+          toast.success(t('toast.loginSuccess'))
+          const next = getSafeRedirectPath(searchParams) ?? '/'
+          navigate(next, { replace: true })
+        })
+        .catch(() => {
+          toast.error('OIDC 登录会话校验失败，请重试')
+        })
+        .finally(() => {
+          setLoading(false)
+        })
+    }
+  }, [searchParams, login, navigate, t])
+
+  const handleOidcLogin = () => {
+    const next = getSafeRedirectPath(searchParams) ?? '/'
+    window.location.href = `/apis/auth/oidc/authorize?redirect=${encodeURIComponent(next)}`
+  }
 
   useEffect(() => {
     if (countdown <= 0) return
@@ -272,16 +338,18 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
         >
           {t('forgotPassword')}
         </button>
-        <span className='text-muted-foreground'>
-          {t('noAccount')}{' '}
-          <button
-            type='button'
-            className='font-medium text-brand-text underline-offset-4 hover:underline'
-            onClick={() => onSwitchForm('register')}
-          >
-            {t('registerNow')}
-          </button>
-        </span>
+        {allowRegister && (
+          <span className='text-muted-foreground'>
+            {t('noAccount')}{' '}
+            <button
+              type='button'
+              className='font-medium text-brand-text underline-offset-4 hover:underline'
+              onClick={() => onSwitchForm('register')}
+            >
+              {t('registerNow')}
+            </button>
+          </span>
+        )}
       </div>
 
       <div className='relative py-1'>
@@ -290,6 +358,19 @@ export default function LoginFormContent({ onSwitchForm }: Props) {
           {t('orContinueWith')}
         </span>
       </div>
+
+      {oidcConfig.enabled && (
+        <Button
+          type='button'
+          variant='outline'
+          className='h-10 w-full gap-2 border-brand/35 bg-brand/5 text-foreground hover:bg-brand/10'
+          onClick={handleOidcLogin}
+          disabled={loading}
+        >
+          <ShieldCheck className='size-4 text-brand' />
+          <span>使用 {oidcConfig.displayName}</span>
+        </Button>
+      )}
 
       <div className='grid grid-cols-3 gap-2.5'>
         <button

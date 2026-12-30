@@ -30,6 +30,9 @@ public class CreateFileCollectionCmd {
 
     private Boolean needAccessCode;
 
+    /** 是否仅限系统内已登录用户提交（开启后自动使用真实账号身份，防止乱填名字） */
+    private Boolean requireLogin;
+
     @Size(max = 32, message = "访问码不能超过32个字符")
     private String accessCode;
 

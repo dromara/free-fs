@@ -57,4 +57,28 @@ public class WorkspaceDetailVO implements Serializable {
 
     @Schema(description = "当前用户权限列表")
     private List<String> permissions;
+
+    @Schema(description = "工作空间存储配额（字节），null表示不限制")
+    private Long storageQuota;
+
+    @Schema(description = "工作空间已用存储（字节）")
+    private Long usedStorage;
+
+    @Schema(description = "当前成员在空间内的存储配额（字节），null表示不限制")
+    private Long memberStorageQuota;
+
+    @Schema(description = "当前成员在空间内已用存储（字节）")
+    private Long memberUsedStorage;
+
+    @Schema(description = "本地磁盘物理总容量（字节），不可用时为 -1")
+    private Long localDiskTotalBytes;
+
+    @Schema(description = "本地磁盘物理可用容量（字节），不可用时为 -1")
+    private Long localDiskUsableBytes;
+
+    @Schema(description = "当前启用的存储引擎是否为本地存储")
+    private Boolean isLocalStorage;
+
+    @Schema(description = "当前启用的存储引擎名称")
+    private String activeStorageName;
 }

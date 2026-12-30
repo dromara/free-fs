@@ -124,6 +124,8 @@ security:
   excludes:
     - /apis/auth/login
     - /apis/auth/login/**
+    - /apis/auth/oidc/**
+    - /apis/setup/**
     - /apis/transfer/sse
     - /apis/user/register
     - /apis/user/forget-password/code/**
@@ -178,3 +180,20 @@ fs:
       # local（本机 LibreOffice）或 gotenberg（Docker 容器化转换服务）
       converter-type: ${FS_PREVIEW_OFFICE_CONVERTER_TYPE:local}
       gotenberg-url: ${FS_PREVIEW_OFFICE_GOTENBERG_URL:http://localhost:3000}
+  quota:
+    # 新建工作空间默认存储配额（字节），-1 表示不限制
+    default-workspace-quota: ${FS_DEFAULT_WORKSPACE_QUOTA:-1}
+    # 新加入成员默认存储配额（字节），-1 表示不限制
+    default-member-quota: ${FS_DEFAULT_MEMBER_QUOTA:-1}
+  security:
+    # 系统超级管理员用户名列表（逗号分隔，拥有系统管理控制台与全局空间配额分配权限）
+    super-admins: ${FS_SUPER_ADMINS:admin}
+  oidc:
+    enabled: ${FS_OIDC_ENABLED:false}
+    display-name: ${FS_OIDC_DISPLAY_NAME:OIDC 单点登录}
+    issuer-uri: ${FS_OIDC_ISSUER_URI:}
+    client-id: ${FS_OIDC_CLIENT_ID:}
+    client-secret: ${FS_OIDC_CLIENT_SECRET:}
+    redirect-uri: ${FS_OIDC_REDIRECT_URI:}
+    scopes: ${FS_OIDC_SCOPES:openid profile email}
+    auto-register: ${FS_OIDC_AUTO_REGISTER:true}

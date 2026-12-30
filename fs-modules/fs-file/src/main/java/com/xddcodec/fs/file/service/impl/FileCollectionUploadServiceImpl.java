@@ -23,6 +23,7 @@ import com.xddcodec.fs.file.service.FileCollectionUploadService;
 import com.xddcodec.fs.file.service.FileInfoService;
 import com.xddcodec.fs.file.service.FileObjectReferenceService;
 import com.xddcodec.fs.file.service.FileTransferTaskService;
+import com.xddcodec.fs.file.service.StorageQuotaService;
 import com.xddcodec.fs.file.util.CollectionUploadPath;
 import com.xddcodec.fs.framework.common.exception.BusinessException;
 import com.xddcodec.fs.framework.common.exception.StorageOperationException;
@@ -70,6 +71,7 @@ public class FileCollectionUploadServiceImpl implements FileCollectionUploadServ
     private final TransferTaskCacheManager cacheManager;
     private final StorageServiceFacade storageServiceFacade;
     private final SysOperationLogService operationLogService;
+    private final StorageQuotaService storageQuotaService;
 
     @Value("${spring.application.name:free-fs}")
     private String applicationName;
@@ -93,6 +95,9 @@ public class FileCollectionUploadServiceImpl implements FileCollectionUploadServ
 
         String fileName = sanitizeFileName(cmd.getFileName());
         validateUploadMetadata(collection, fileName, cmd);
+        if (cmd.getFileSize() != null && cmd.getFileSize() > 0) {
+            storageQuotaService.checkQuota(collection.getWorkspaceId(), collection.getUserId(), cmd.getFileSize());
+        }
         List<String> directories = CollectionUploadPath.directories(
                 cmd.getRelativePath(), cmd.getFileName());
         String parentId = resolveParentDirectory(context, directories);

@@ -9,6 +9,8 @@ export interface Workspace {
   memberCount: number
   createdAt: string
   updatedAt: string
+  roleCode?: string
+  roleName?: string
 }
 
 /** GET `/apis/workspace/current` 返回，附带当前用户在该空间内的角色与权限 */
@@ -16,6 +18,14 @@ export interface WorkspaceDetail extends Workspace {
   roleCode: string
   roleName: string
   permissions: PermissionCodeType[]
+  storageQuota?: number | null
+  usedStorage?: number
+  memberStorageQuota?: number | null
+  memberUsedStorage?: number
+  localDiskTotalBytes?: number
+  localDiskUsableBytes?: number
+  isLocalStorage?: boolean
+  activeStorageName?: string
 }
 
 export interface WorkspaceMember {
@@ -32,6 +42,8 @@ export interface WorkspaceMember {
   status: number
   joinedAt: string
   lastLoginAt?: string
+  storageQuota?: number | null
+  usedStorage?: number
 }
 
 export interface CreateWorkspaceParams {
@@ -44,6 +56,7 @@ export interface UpdateWorkspaceParams {
   name?: string
   slug?: string
   description?: string
+  storageQuota?: number | null
 }
 
 export interface WorkspaceInvitation {

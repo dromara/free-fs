@@ -67,6 +67,12 @@ public class WorkspaceMemberVO implements Serializable {
     @Schema(description = "是否为所有者")
     private Boolean isOwner;
 
+    @Schema(description = "成员存储配额（字节），null表示不限制")
+    private Long storageQuota;
+
+    @Schema(description = "成员已用存储（字节）")
+    private Long usedStorage;
+
     @JsonIgnore
     private String ownerId;
 

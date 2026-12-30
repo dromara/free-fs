@@ -51,3 +51,7 @@ LibreOffice/
 ### Local Docker secrets ###
 docker/.env
 
+### Local IDE & dev runner logs ###
+.openidea/
+mprocs.log
+

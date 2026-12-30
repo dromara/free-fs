@@ -2,6 +2,30 @@
 
 All notable changes to **Free FS** will be documented in this file.
 
+## [3.0.1] - 2026-12-30
+
+### Added
+- **三级存储空间配额闭环（精简配置 + 物理盘安全水位兜底）**：
+  - 支持工作空间总配额（`sys_workspace.storage_quota`）、成员个人配额（`sys_workspace_member.storage_quota`）与宿主机本地磁盘安全水位（预留 `512 MB`）三重实时校验，全面覆盖 Web 上传、文件收集上传与 WebDAV 写入（`PUT` / `COPY`）；切换至 OSS / MinIO / S3 等云存储时自动按逻辑配额管控，不受本地盘限制。
+  - 侧边栏与空间设置页实时展示已用容量、占比、剩余空间及本地物理盘瓶颈提示；成员管理页支持按空间总额封顶分配个人配额。
+  - 新增机械里程表滚动数字 + 弹簧滑动档位配额控制器（`<QuotaWakeSlider />`），支持步进微调、一键不限制与点击数字直改。
+- **超级管理员控制台与首次部署引导（`/setup` & `/w/:slug/system-admin`）**：
+  - 新增首次部署初始化向导（`/setup`），引导创建首位超级管理员、配置默认工作空间配额与公开注册开关，移除全量 SQL 中的硬编码测试管理员数据。
+  - 新增动态系统配置表 `sys_config`（支持运行期热生效：开放/关闭外部注册、新建空间默认配额、新成员默认配额）。
+  - 系统管理台支持全站存储「三账合一」（全站实际已用、物理盘可用/总量、已分配配额总和与超售比透视）、跨空间配额统一分配与全站用户启禁用管理。
+- **标准 OpenID Connect (OIDC) 单点登录（SSO）**：
+  - 支持对接 Authentik、Authelia、Keycloak、Casdoor、Logto、Okta、GitLab 等任意标准 OIDC 身份源（自动 Discovery + Authorization Code + PKCE + Redis 一次性 `state` + 首次登录自动建号），开启后登录页自动展示 SSO 入口。
+- **文件收集增强（Gitee [#IKBXD8](https://gitee.com/dromara/free-fs/issues/IKBXD8)）**：
+  - 公开收集页新增「选择文件夹」按钮与多文件夹/混合递归拖拽上传，完整保留目录结构。
+  - 新增「仅允许系统内已登录用户提交」开关，未登录自动引导登录并回跳，已登录自动锁定真实账号身份防止冒名提交。
+- **单窗口聚合开发体验（`make dev` + `mprocs`）**：
+  - 新增根目录 `Makefile` 与 `scripts/dev/`（支持 Windows/macOS/Linux 单窗口同时运行并查看前后端彩色日志，退出自动清理子进程）。
+- **工作空间切换器角色标识**：下拉列表直接展示当前用户在各工作空间的角色徽章（所有者 / 管理员 / 成员等）。
+
+### Fixed
+- **首页单位切换不同步修复**：将首页趋势图、存储概览与最近文件统一合并为单一数据源（携带 `slug` 修复切空间串缓存问题），并修复切换 `KB / MB / GB` 时存储概览自动进位导致与下拉单位不一致的问题。
+- 修复公开路由（`/apis/setup`、`/apis/auth/oidc`、`/apis/admin`）被工作空间拦截器误拦截的问题。
+
 ## [3.0.0] - 2026-12-21
 
 ### Added

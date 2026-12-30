@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from 'sonner'
 import {
+  HardDrive,
   RefreshCw,
   UserPlus,
   UserMinus,
   Search,
   X,
 } from 'lucide-react'
+import { formatFileSize } from '@/utils/format'
 import {
   Tooltip,
   TooltipContent,
@@ -61,6 +63,14 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -71,6 +81,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { QuotaWakeSlider } from '@/components/ui/quota-wake-slider'
 
 const DEFAULT_PAGE_SIZE = 10
 
@@ -103,6 +114,64 @@ export function SettingsMembers() {
   const [inviteOpen, setInviteOpen] = useState(false)
 
   const [removeTarget, setRemoveTarget] = useState<WorkspaceMember | null>(null)
+  const [quotaTarget, setQuotaTarget] = useState<WorkspaceMember | null>(null)
+  const [memberQuotaGb, setMemberQuotaGb] = useState('')
+  const [savingMemberQuota, setSavingMemberQuota] = useState(false)
+
+  const GB = 1024 * 1024 * 1024
+  const [wsQuotaBytes, setWsQuotaBytes] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!currentWorkspaceId) return
+    workspaceApi
+      .getCurrent()
+      .then((d) =>
+        setWsQuotaBytes(
+          typeof d.storageQuota === 'number' && d.storageQuota > 0
+            ? d.storageQuota
+            : null
+        )
+      )
+      .catch(() => {})
+  }, [currentWorkspaceId])
+
+  const openQuotaDialog = (member: WorkspaceMember) => {
+    setQuotaTarget(member)
+    if (member.storageQuota && member.storageQuota > 0) {
+      const gb = member.storageQuota / GB
+      setMemberQuotaGb(Number.isInteger(gb) ? String(gb) : gb.toFixed(2))
+    } else {
+      setMemberQuotaGb('')
+    }
+  }
+
+  const handleSaveMemberQuota = async () => {
+    if (!quotaTarget) return
+    const trimmed = memberQuotaGb.trim()
+    let quotaBytes: number | null = null
+    if (trimmed !== '') {
+      const num = Number(trimmed)
+      if (Number.isNaN(num) || num <= 0) {
+        toast.error('请输入大于 0 的有效配额（GB），留空表示不限制')
+        return
+      }
+      quotaBytes = Math.round(num * GB)
+    }
+    setSavingMemberQuota(true)
+    try {
+      await workspaceApi.updateMemberQuota(quotaTarget.userId, quotaBytes)
+      toast.success(
+        quotaBytes ? '成员存储配额已更新' : '已将该成员配额设为不限制'
+      )
+      setQuotaTarget(null)
+      fetchMembers()
+      window.dispatchEvent(new Event('fs:quota-refresh'))
+    } catch (err: any) {
+      if (!err?.handled) toast.error('更新成员存储配额失败')
+    } finally {
+      setSavingMemberQuota(false)
+    }
+  }
 
   type InviteStatusInfo = {
     label: string
@@ -326,8 +395,9 @@ export function SettingsMembers() {
                 <TableRow>
                   <TableHead>{t('members.colUser')}</TableHead>
                   <TableHead>{t('members.colRole')}</TableHead>
+                  <TableHead>存储用量 / 配额</TableHead>
                   <TableHead>{t('members.colJoined')}</TableHead>
-                  {canShowActions && <TableHead className='w-12' />}
+                  {canShowActions && <TableHead className='w-24 text-right' />}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -359,7 +429,7 @@ export function SettingsMembers() {
                 ) : members.records.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={canShowActions ? 4 : 3}
+                      colSpan={canShowActions ? 5 : 4}
                       className='py-8 text-center text-muted-foreground'
                     >
                       {t('members.empty')}
@@ -431,6 +501,61 @@ export function SettingsMembers() {
                           </div>
                         )}
                       </TableCell>
+                      <TableCell>
+                        {(() => {
+                          const used = m.usedStorage ?? 0
+                          const limit =
+                            m.storageQuota && m.storageQuota > 0
+                              ? m.storageQuota
+                              : null
+                          const rawPct = limit
+                            ? Math.min(100, (used / limit) * 100)
+                            : 0
+                          const pctText = !limit
+                            ? null
+                            : rawPct === 0
+                              ? '0%'
+                              : rawPct < 0.1
+                                ? '<0.1%'
+                                : rawPct < 10
+                                  ? `${rawPct.toFixed(1)}%`
+                                  : `${Math.round(rawPct)}%`
+                          return (
+                            <div className='min-w-[155px] space-y-1'>
+                              <div className='flex items-center justify-between gap-2 font-mono text-xs text-foreground tabular-nums'>
+                                <span>
+                                  {formatFileSize(used)}
+                                  <span className='text-muted-foreground'>
+                                    {' / '}
+                                    {limit ? formatFileSize(limit) : '不限制'}
+                                  </span>
+                                </span>
+                                {pctText && (
+                                  <span className='text-[11px] text-muted-foreground'>
+                                    {pctText}
+                                  </span>
+                                )}
+                              </div>
+                              {limit ? (
+                                <div className='h-1.5 w-full overflow-hidden rounded-full bg-muted'>
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      rawPct >= 95
+                                        ? 'bg-destructive'
+                                        : rawPct >= 85
+                                          ? 'bg-amber-500'
+                                          : 'bg-brand'
+                                    }`}
+                                    style={{
+                                      width: `${used > 0 ? Math.max(rawPct, 1.5) : 0}%`,
+                                    }}
+                                  />
+                                </div>
+                              ) : null}
+                            </div>
+                          )
+                        })()}
+                      </TableCell>
                       <TableCell className='text-xs text-muted-foreground'>
                         {m.joinedAt
                           ? dayjs(m.joinedAt).format('YYYY-MM-DD HH:mm')
@@ -438,26 +563,44 @@ export function SettingsMembers() {
                       </TableCell>
                       {canShowActions && (
                         <TableCell className='text-right'>
-                          {!isSelf(m.userId) && !isOwner(m.userId) && canDeleteUser && (
+                          <div className='inline-flex items-center justify-end gap-1'>
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
                                     variant='ghost'
                                     size='icon'
-                                    className='size-8 text-muted-foreground hover:bg-danger-soft hover:text-danger-text'
-                                    onClick={() => setRemoveTarget(m)}
-                                    aria-label={t('members.removeMember')}
+                                    className='size-8 text-muted-foreground hover:text-foreground'
+                                    onClick={() => openQuotaDialog(m)}
+                                    aria-label='调整存储配额'
                                   >
-                                    <UserMinus className='size-4' />
+                                    <HardDrive className='size-4' />
                                   </Button>
                                 </TooltipTrigger>
-                                <TooltipContent>
-                                  {t('members.removeMember')}
-                                </TooltipContent>
+                                <TooltipContent>调整存储配额</TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                          )}
+                            {!isSelf(m.userId) && !isOwner(m.userId) && canDeleteUser && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant='ghost'
+                                      size='icon'
+                                      className='size-8 text-muted-foreground hover:bg-danger-soft hover:text-danger-text'
+                                      onClick={() => setRemoveTarget(m)}
+                                      aria-label={t('members.removeMember')}
+                                    >
+                                      <UserMinus className='size-4' />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    {t('members.removeMember')}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                          </div>
                         </TableCell>
                       )}
                     </TableRow>
@@ -573,6 +716,51 @@ export function SettingsMembers() {
           fetchInvitations()
         }}
       />
+
+      <Dialog
+        open={!!quotaTarget}
+        onOpenChange={(open) => !open && setQuotaTarget(null)}
+      >
+        <DialogContent className='sm:max-w-md'>
+          <DialogHeader>
+            <DialogTitle>调整成员存储配额</DialogTitle>
+            <DialogDescription>
+              为成员{' '}
+              <span className='font-medium text-foreground'>
+                {quotaTarget?.nickname || quotaTarget?.username}
+              </span>{' '}
+              设置当前工作空间内的存储上限（已用{' '}
+              {formatFileSize(quotaTarget?.usedStorage ?? 0)}）。
+            </DialogDescription>
+          </DialogHeader>
+          <div className='py-2'>
+            <QuotaWakeSlider
+              value={memberQuotaGb}
+              onChange={setMemberQuotaGb}
+              preset='member'
+              maxGb={wsQuotaBytes ? wsQuotaBytes / GB : null}
+              disabled={savingMemberQuota}
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              type='button'
+              variant='outline'
+              disabled={savingMemberQuota}
+              onClick={() => setQuotaTarget(null)}
+            >
+              {t('account.cancel')}
+            </Button>
+            <Button
+              type='button'
+              disabled={savingMemberQuota}
+              onClick={() => void handleSaveMemberQuota()}
+            >
+              {savingMemberQuota ? '保存中...' : '保存配额'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog
         open={!!removeTarget}

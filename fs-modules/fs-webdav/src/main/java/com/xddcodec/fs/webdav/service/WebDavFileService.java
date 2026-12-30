@@ -5,6 +5,7 @@ import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.util.UpdateEntity;
 import com.xddcodec.fs.file.domain.FileInfo;
 import com.xddcodec.fs.file.mapper.FileInfoMapper;
+import com.xddcodec.fs.file.service.StorageQuotaService;
 import com.xddcodec.fs.storage.facade.StorageServiceFacade;
 import com.xddcodec.fs.storage.plugin.core.IStorageOperationService;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,7 @@ public class WebDavFileService {
 
     private final FileInfoMapper fileInfoMapper;
     private final StorageServiceFacade storageServiceFacade;
+    private final StorageQuotaService storageQuotaService;
 
     /** WebDAV 默认走本地存储；未来如按工作空间配置，可在此读表 */
     private String resolveStorageConfigId() {
@@ -81,6 +83,14 @@ public class WebDavFileService {
         FileInfo existing = findSibling(workspaceId, parentId, name);
         if (existing != null && Boolean.TRUE.equals(existing.getIsDir())) {
             throw new WebDavConflict("target is a directory: " + name);
+        }
+
+        if (contentLength > 0) {
+            long oldSize = (existing != null && existing.getSize() != null) ? existing.getSize() : 0L;
+            long delta = Math.max(0L, contentLength - oldSize);
+            if (delta > 0) {
+                storageQuotaService.checkQuota(workspaceId, userId, delta);
+            }
         }
 
         String configId = resolveStorageConfigId();
@@ -188,7 +198,30 @@ public class WebDavFileService {
             }
             softDelete(existing);
         }
+        long copyBytes = calculateSubtreeBytes(source);
+        if (copyBytes > 0) {
+            storageQuotaService.checkQuota(source.getWorkspaceId(), userId, copyBytes);
+        }
         deepCopy(source, newParentId, newName, userId);
+    }
+
+    private long calculateSubtreeBytes(FileInfo node) {
+        if (node == null) {
+            return 0L;
+        }
+        if (!Boolean.TRUE.equals(node.getIsDir())) {
+            return node.getSize() != null && node.getSize() > 0 ? node.getSize() : 0L;
+        }
+        long total = 0L;
+        List<FileInfo> children = fileInfoMapper.selectListByQuery(
+                QueryWrapper.create()
+                        .where(FILE_INFO.PARENT_ID.eq(node.getId()))
+                        .and(FILE_INFO.IS_DELETED.eq(false))
+        );
+        for (FileInfo c : children) {
+            total += calculateSubtreeBytes(c);
+        }
+        return total;
     }
 
     private void deepCopy(FileInfo source, String newParentId, String newName, String userId) {

@@ -77,35 +77,17 @@ const HOME_STORAGE_UNIT_INDEX: Record<HomeUsedBytesUnit, number> = {
 
 const HOME_STORAGE_UNIT_LABELS = ['KB', 'MB', 'GB', 'TB']
 
-function formatReadableStorageNumber(value: number): string {
-  if (value === 0) return '0'
-  if (Math.abs(value) >= 100) {
-    return value.toLocaleString('zh-CN', { maximumFractionDigits: 1 })
-  }
-  return value.toLocaleString('zh-CN', { maximumFractionDigits: 2 })
-}
-
-/** 首页存储容量：自动换算到更合适的单位，避免出现“2.44万 MB” */
+/** 首页存储容量：严格遵循当前选中的单位（KB / MB / GB），不再擅自换算成其他单位导致前后端与图表不同步 */
 export function formatHomeStorageDisplay(
   value: number,
   unitLabel: string,
   storageUnit: HomeUsedBytesUnit
 ): string {
   if (!Number.isFinite(value)) return '—'
-  let displayValue = value
-  let unitIndex = HOME_STORAGE_UNIT_INDEX[storageUnit]
-
-  while (
-    Math.abs(displayValue) >= 1024 &&
-    unitIndex < HOME_STORAGE_UNIT_LABELS.length - 1
-  ) {
-    displayValue /= 1024
-    unitIndex += 1
-  }
-
-  const num = formatReadableStorageNumber(displayValue)
-  const fallbackUnit = unitLabel.trim()
-  const unit = HOME_STORAGE_UNIT_LABELS[unitIndex] || fallbackUnit
+  const num = formatHomeStorageNumber(value, storageUnit)
+  const fallbackUnit =
+    HOME_STORAGE_UNIT_LABELS[HOME_STORAGE_UNIT_INDEX[storageUnit]] || ''
+  const unit = unitLabel.trim() || fallbackUnit
   return unit ? `${num} ${unit}` : num
 }
 

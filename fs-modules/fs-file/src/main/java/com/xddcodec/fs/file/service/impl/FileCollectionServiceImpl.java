@@ -36,8 +36,10 @@ import com.xddcodec.fs.framework.common.exception.BusinessException;
 import com.xddcodec.fs.framework.common.utils.IpUtils;
 import com.xddcodec.fs.framework.redis.repository.RedisRepository;
 import com.xddcodec.fs.system.auth.PasswordHashService;
+import com.xddcodec.fs.system.domain.SysUser;
 import com.xddcodec.fs.system.domain.SysWorkspaceMember;
 import com.xddcodec.fs.system.service.SysRolePermissionService;
+import com.xddcodec.fs.system.service.SysUserService;
 import com.xddcodec.fs.system.service.SysWorkspaceMemberService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -78,6 +80,7 @@ public class FileCollectionServiceImpl
     private final RedisRepository redisRepository;
     private final SysWorkspaceMemberService workspaceMemberService;
     private final SysRolePermissionService rolePermissionService;
+    private final SysUserService sysUserService;
 
     @Override
     public PageResult<FileCollectionVO> getPages(FileCollectionQry qry) {
@@ -135,6 +138,7 @@ public class FileCollectionServiceImpl
         collection.setMaxFileSize(cmd.getMaxFileSize() == null
                 ? DEFAULT_MAX_FILE_SIZE : cmd.getMaxFileSize());
         collection.setAllowedExtensions(normalizeAllowedExtensions(cmd.getAllowedExtensions()));
+        collection.setRequireLogin(Boolean.TRUE.equals(cmd.getRequireLogin()));
         collection.setStatus(FileCollectionStatus.OPEN);
         collection.setSubmissionCount(0);
         collection.setFileCount(0);
@@ -241,6 +245,18 @@ public class FileCollectionServiceImpl
         vo.setExpireTime(collection.getExpireTime());
         vo.setExpired(isExpired(collection));
         vo.setHasAccessCode(StrUtil.isNotBlank(collection.getAccessCodeHash()));
+        vo.setRequireLogin(Boolean.TRUE.equals(collection.getRequireLogin()));
+        if (StpUtil.isLogin()) {
+            SysUser currentUser = sysUserService.getById(StpUtil.getLoginIdAsString());
+            if (currentUser != null) {
+                vo.setLoggedIn(true);
+                vo.setCurrentUserDisplayName(formatVerifiedSubmitterName(currentUser));
+            } else {
+                vo.setLoggedIn(false);
+            }
+        } else {
+            vo.setLoggedIn(false);
+        }
         vo.setMaxFileSize(collection.getMaxFileSize());
         vo.setAllowedExtensions(collection.getAllowedExtensions());
         vo.setStatus(collection.getStatus());
@@ -265,7 +281,19 @@ public class FileCollectionServiceImpl
             throw new BusinessException(400, "收集目标文件夹已不存在");
         }
 
-        String submitterName = sanitizeSubmitterName(cmd.getSubmitterName());
+        String submitterName;
+        if (Boolean.TRUE.equals(collection.getRequireLogin())) {
+            if (!StpUtil.isLogin()) {
+                throw new BusinessException(401, "该文件收集仅限系统内已登录用户提交，请先登录后再提交");
+            }
+            SysUser currentUser = sysUserService.getById(StpUtil.getLoginIdAsString());
+            if (currentUser == null || Integer.valueOf(1).equals(currentUser.getStatus())) {
+                throw new BusinessException(403, "当前账号不可用，无法提交");
+            }
+            submitterName = sanitizeSubmitterName(formatVerifiedSubmitterName(currentUser));
+        } else {
+            submitterName = sanitizeSubmitterName(cmd.getSubmitterName());
+        }
         String desiredFolderName = submitterName + "-" + LocalDateTime.now().format(SUBMISSION_FOLDER_TIME);
         String folderName = fileInfoService.generateUniqueName(
                 collection.getWorkspaceId(), collection.getTargetFolderId(), desiredFolderName,
@@ -462,6 +490,7 @@ public class FileCollectionServiceImpl
         vo.setPermanent(collection.getExpireTime() == null);
         vo.setExpired(isExpired(collection));
         vo.setHasAccessCode(StrUtil.isNotBlank(collection.getAccessCodeHash()));
+        vo.setRequireLogin(Boolean.TRUE.equals(collection.getRequireLogin()));
         vo.setMaxFileSize(collection.getMaxFileSize());
         vo.setAllowedExtensions(collection.getAllowedExtensions());
         vo.setStatus(collection.getStatus());
@@ -538,6 +567,13 @@ public class FileCollectionServiceImpl
             }
         }
         return extensions.isEmpty() ? null : extensions.stream().collect(Collectors.joining(","));
+    }
+
+    private String formatVerifiedSubmitterName(SysUser user) {
+        if (StrUtil.isNotBlank(user.getNickname())) {
+            return user.getNickname().trim();
+        }
+        return StrUtil.blankToDefault(user.getUsername(), user.getId());
     }
 
     private String sanitizeSubmitterName(String value) {

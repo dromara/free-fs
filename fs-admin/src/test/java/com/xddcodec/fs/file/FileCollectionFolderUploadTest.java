@@ -14,6 +14,7 @@ import com.xddcodec.fs.file.service.FileCollectionService;
 import com.xddcodec.fs.file.service.FileInfoService;
 import com.xddcodec.fs.file.service.FileObjectReferenceService;
 import com.xddcodec.fs.file.service.FileTransferTaskService;
+import com.xddcodec.fs.file.service.StorageQuotaService;
 import com.xddcodec.fs.file.service.impl.FileCollectionUploadServiceImpl;
 import com.xddcodec.fs.framework.common.exception.BusinessException;
 import com.xddcodec.fs.log.service.SysOperationLogService;
@@ -43,7 +44,7 @@ class FileCollectionFolderUploadTest {
     private final FileCollectionUploadServiceImpl service = new FileCollectionUploadServiceImpl(
             collections, tasks, mock(FileTransferTaskMapper.class), submissions, files,
             mock(FileObjectReferenceService.class), cache, mock(StorageServiceFacade.class),
-            mock(SysOperationLogService.class));
+            mock(SysOperationLogService.class), mock(StorageQuotaService.class));
 
     @BeforeEach
     void setUp() {

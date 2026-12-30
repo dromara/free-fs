@@ -2,8 +2,10 @@ package com.xddcodec.fs.system.service.impl;
 
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.update.UpdateChain;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.xddcodec.fs.framework.common.exception.BusinessException;
+import com.xddcodec.fs.framework.common.quota.StorageUsageProvider;
 import com.xddcodec.fs.framework.common.utils.I18nUtils;
 import com.xddcodec.fs.system.domain.SysWorkspace;
 import com.xddcodec.fs.system.domain.SysWorkspaceMember;
@@ -12,12 +14,17 @@ import com.xddcodec.fs.system.domain.vo.WorkspaceMemberVO;
 import com.xddcodec.fs.system.mapper.SysWorkspaceMapper;
 import com.xddcodec.fs.system.mapper.SysWorkspaceMemberMapper;
 import com.xddcodec.fs.system.service.SysWorkspaceMemberService;
+import com.xddcodec.fs.system.service.SystemConfigService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 import static com.xddcodec.fs.system.domain.table.SysRoleTableDef.SYS_ROLE;
 import static com.xddcodec.fs.system.domain.table.SysUserTableDef.SYS_USER;
@@ -35,6 +42,8 @@ import static com.xddcodec.fs.system.domain.table.SysWorkspaceTableDef.SYS_WORKS
 public class SysWorkspaceMemberServiceImpl extends ServiceImpl<SysWorkspaceMemberMapper, SysWorkspaceMember> implements SysWorkspaceMemberService {
 
     private final SysWorkspaceMapper workspaceMapper;
+    private final ObjectProvider<StorageUsageProvider> storageUsageProvider;
+    private final SystemConfigService systemConfigService;
 
     @Override
     public Page<WorkspaceMemberVO> getMembers(String workspaceId, int pageNumber, int pageSize, String keyword) {
@@ -53,6 +62,7 @@ public class SysWorkspaceMemberServiceImpl extends ServiceImpl<SysWorkspaceMembe
                         SYS_ROLE.ROLE_CODE.as("roleCode"),
                         SYS_ROLE.ROLE_NAME.as("roleName"),
                         SYS_WORKSPACE_MEMBER.JOINED_AT,
+                        SYS_WORKSPACE_MEMBER.STORAGE_QUOTA,
                         SYS_WORKSPACE.OWNER_ID.as("ownerId")
                 )
                 .from(SYS_WORKSPACE_MEMBER)
@@ -76,9 +86,19 @@ public class SysWorkspaceMemberServiceImpl extends ServiceImpl<SysWorkspaceMembe
                 WorkspaceMemberVO.class
         );
         
-        // 设置 isOwner 标识
+        // 设置 isOwner 标识与存储已用量
         page.getRecords().forEach(WorkspaceMemberVO::setIsOwner);
-        
+        StorageUsageProvider usageProvider = storageUsageProvider.getIfAvailable();
+        if (usageProvider != null && !page.getRecords().isEmpty()) {
+            List<String> userIds = page.getRecords().stream()
+                    .map(WorkspaceMemberVO::getUserId)
+                    .toList();
+            Map<String, Long> usageMap = usageProvider.getMembersUsedBytes(workspaceId, userIds);
+            page.getRecords().forEach(vo -> vo.setUsedStorage(usageMap.getOrDefault(vo.getUserId(), 0L)));
+        } else {
+            page.getRecords().forEach(vo -> vo.setUsedStorage(0L));
+        }
+
         return page;
     }
 
@@ -104,6 +124,28 @@ public class SysWorkspaceMemberServiceImpl extends ServiceImpl<SysWorkspaceMembe
         // 更新角色
         member.setRoleId(roleId);
         mapper.update(member);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateMemberQuota(String workspaceId, String userId, Long storageQuota) {
+        SysWorkspaceMember member = mapper.findByWorkspaceAndUser(workspaceId, userId);
+        if (member == null) {
+            throw new BusinessException(I18nUtils.getMessage("member.not.exist"));
+        }
+        Long normalizedQuota = (storageQuota == null || storageQuota <= 0) ? null : storageQuota;
+        if (normalizedQuota != null) {
+            SysWorkspace workspace = workspaceMapper.selectOneById(workspaceId);
+            if (workspace != null && workspace.getStorageQuota() != null && workspace.getStorageQuota() > 0
+                    && normalizedQuota > workspace.getStorageQuota()) {
+                throw new BusinessException(400, "成员个人配额不能超过当前工作空间总配额");
+            }
+        }
+        UpdateChain.of(SysWorkspaceMember.class)
+                .set(SYS_WORKSPACE_MEMBER.STORAGE_QUOTA, normalizedQuota)
+                .set(SYS_WORKSPACE_MEMBER.UPDATED_AT, LocalDateTime.now())
+                .where(SYS_WORKSPACE_MEMBER.ID.eq(member.getId()))
+                .update();
     }
 
     @Override
@@ -145,6 +187,10 @@ public class SysWorkspaceMemberServiceImpl extends ServiceImpl<SysWorkspaceMembe
         member.setWorkspaceId(cmd.getWorkspaceId());
         member.setUserId(cmd.getUserId());
         member.setRoleId(cmd.getRoleId());
+        long defaultQuota = systemConfigService.getDefaultMemberQuota();
+        if (defaultQuota > 0) {
+            member.setStorageQuota(defaultQuota);
+        }
         member.setJoinedAt(LocalDateTime.now());
         member.setUpdatedAt(LocalDateTime.now());
         mapper.insert(member);
